@@ -40,6 +40,7 @@ describe('official 2026 registration pool game integration', () => {
     );
     expect(initial.playerContractProfiles).toHaveLength(621);
     expect(initial.playerContracts).toHaveLength(621);
+    expect(initial.managerRelationships).toHaveLength(10);
     expect(initial.foreignNegotiations).toHaveLength(
       players.filter((player) => player.foreignCategory).length,
     );

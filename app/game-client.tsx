@@ -8,6 +8,7 @@ import {
   type GmJobOffer,
   type KboSeasonRules,
   type LeagueSnapshot,
+  type ManagerDirective,
   type OrganizationLevel,
   type PeopleBlurbsSnapshot,
   type PeopleSnapshot,
@@ -19,6 +20,7 @@ import {
   type PlayerPosition,
   type PlayerScoutingReport,
   type PlayerSimulationSeed,
+  type PlayerUsageIntent,
   type RegisteredPerson,
   type TeamId,
   WEEKLY_ACTIONS,
@@ -38,7 +40,11 @@ import {
   assignPlayerToLevel,
   createNewGame,
   ensureRegisteredPlayers,
+  forceManagerDirective,
   releaseForeignPlayer,
+  requestBattingOrderOpinion,
+  requestCallUp,
+  requestPlayerUsageOpinion,
   scoutForeignPlayerMarket,
   startNextSeason,
   submitForeignRenewalOffer,
@@ -47,8 +53,9 @@ import {
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
 import ForeignContractHub from './foreign-contract-hub';
+import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
 
-const build = createBuildIdentity('0.5.0');
+const build = createBuildIdentity('0.6.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -158,6 +165,31 @@ export default function GameClient({
     }
     return map;
   }, [game]);
+  const managerPlayerOptions = useMemo<ManagerPlayerOption[]>(() => {
+    if (!game || !selectedOrganization) return [];
+    const officialPlayers = selectedOrganization.people.flatMap((person) =>
+      person.kind === 'PLAYER' && isPlayerPosition(person.role)
+        ? [
+            {
+              playerId: person.id as unknown as PlayerId,
+              name: person.displayName,
+              position: person.role,
+              level:
+                assignmentByPlayerId.get(person.id as unknown as PlayerId)?.level ?? 'REGISTERED',
+            },
+          ]
+        : [],
+    );
+    const generatedPlayers = (game.generatedPlayers ?? [])
+      .filter((player) => player.teamId === game.selectedTeamId)
+      .map((player) => ({
+        playerId: player.playerId,
+        name: player.displayName,
+        position: player.position,
+        level: assignmentByPlayerId.get(player.playerId)?.level ?? ('REGISTERED' as const),
+      }));
+    return [...officialPlayers, ...generatedPlayers];
+  }, [assignmentByPlayerId, game, selectedOrganization]);
   const selectedPlayerHealth = useMemo(
     () => game?.playerHealth?.filter((health) => health.teamId === game.selectedTeamId) ?? [],
     [game],
@@ -331,6 +363,49 @@ export default function GameClient({
     } catch (contractError) {
       setError(
         contractError instanceof Error ? contractError.message : '신규 외국인 협상에 실패했습니다.',
+      );
+    }
+  }
+
+  async function requestWeeklyCallUp(playerId: PlayerId) {
+    if (!game) return;
+    await applyManagerConversation(() => requestCallUp(game, playerId), '콜업 협의 자동저장 완료');
+  }
+
+  async function requestWeeklyBattingOrder(playerId: PlayerId, lineupSlot: number) {
+    if (!game) return;
+    await applyManagerConversation(
+      () => requestBattingOrderOpinion(game, playerId, lineupSlot),
+      '타순 협의 자동저장 완료',
+    );
+  }
+
+  async function requestWeeklyUsage(playerId: PlayerId, usage: PlayerUsageIntent) {
+    if (!game) return;
+    await applyManagerConversation(
+      () => requestPlayerUsageOpinion(game, playerId, usage),
+      '선수 기용 협의 자동저장 완료',
+    );
+  }
+
+  async function forceWeeklyDirective(directiveId: ManagerDirective['id']) {
+    if (!game) return;
+    await applyManagerConversation(
+      () => forceManagerDirective(game, directiveId),
+      '단장 강행 지시 자동저장 완료',
+    );
+  }
+
+  async function applyManagerConversation(createNext: () => GameState, successMessage: string) {
+    setError(undefined);
+    try {
+      const persisted = await persist(createNext(), successMessage);
+      if (persisted) setGame(persisted);
+    } catch (conversationError) {
+      setError(
+        conversationError instanceof Error
+          ? conversationError.message
+          : '감독과 이번 주 운영안을 협의하지 못했습니다.',
       );
     }
   }
@@ -612,6 +687,17 @@ export default function GameClient({
                 onRelease={releaseForeign}
                 onScout={scoutForeign}
                 onOfferCandidate={offerScoutedForeign}
+              />
+            ) : null}
+
+            {game.seasonPhase !== 'OFFSEASON' ? (
+              <ManagerDirectivePanel
+                game={game}
+                players={managerPlayerOptions}
+                onCallUp={requestWeeklyCallUp}
+                onBattingOrder={requestWeeklyBattingOrder}
+                onUsage={requestWeeklyUsage}
+                onForce={forceWeeklyDirective}
               />
             ) : null}
 
@@ -1071,7 +1157,9 @@ function PersonCard({
           </div>
           <p className="mt-2 min-h-10 text-xs leading-5 text-[#667085]">{blurb}</p>
         </div>
-        <span className="source-badge">공식</span>
+        <span className="source-badge">
+          {person.sourceStatus === 'GAME_GENERATED' ? '게임 생성' : '공식'}
+        </span>
       </div>
       {person.rawNote ? (
         <p className="mt-3 text-[10px] font-bold text-[#a13d2d]">{person.rawNote}</p>
@@ -1117,16 +1205,13 @@ function PersonCard({
             <span className="text-[#77808f]">게임 내 선수단 계획</span>
             <span className="text-[#172238]">{organizationLevelName(assignment)}</span>
           </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {(['REGISTERED', 'KBO_ACTIVE', 'FUTURES'] as const).map((level) => (
+          <div className="grid grid-cols-2 gap-1.5">
+            {(['REGISTERED', 'FUTURES'] as const).map((level) => (
               <button
                 key={level}
                 type="button"
                 aria-pressed={assignment === level}
-                disabled={
-                  assignment === level ||
-                  (level === 'KBO_ACTIVE' && health?.availability !== 'AVAILABLE')
-                }
+                disabled={assignment === level}
                 className={`assignment-button ${assignment === level ? 'assignment-button-active' : ''}`}
                 onClick={() => void onAssign(playerId, level)}
               >
@@ -1134,6 +1219,9 @@ function PersonCard({
               </button>
             ))}
           </div>
+          <p className="mt-2 text-[9px] leading-4 text-[#8a92a0]">
+            1군 콜업은 이번 주 감독실 협의에서 요청합니다.
+          </p>
         </div>
       ) : null}
     </article>
@@ -1265,9 +1353,10 @@ function GameLine({
       </div>
       {fixture.simulationModel ? (
         <p className="mt-1.5 text-[9px] font-semibold text-[#77808f]">
-          감독 선발 {personDisplayName(peopleSnapshot, selectedPlan?.starterId)} · H{' '}
+          감독 선발 {personDisplayName(game, peopleSnapshot, selectedPlan?.starterId)} · H{' '}
           {selectedHome ? fixture.homeHits : fixture.awayHits} · E{' '}
           {selectedHome ? fixture.homeErrors : fixture.awayErrors}
+          {selectedPlan?.gmOverrideApplied ? ' · 단장 강행 반영' : ''}
         </p>
       ) : null}
     </div>
@@ -1435,8 +1524,14 @@ function ratingAttributeName(attribute: string): string {
   );
 }
 
-function personDisplayName(peopleSnapshot: PeopleSnapshot, playerId: PlayerId | undefined): string {
+function personDisplayName(
+  game: GameState,
+  peopleSnapshot: PeopleSnapshot,
+  playerId: PlayerId | undefined,
+): string {
   if (!playerId) return '미정';
+  const generated = game.generatedPlayers?.find((player) => player.playerId === playerId);
+  if (generated) return generated.displayName;
   for (const team of peopleSnapshot.teams) {
     const person = team.people.find(
       (candidate) => (candidate.id as unknown as PlayerId) === playerId,

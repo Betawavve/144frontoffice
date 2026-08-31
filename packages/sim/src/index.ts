@@ -1,4 +1,4 @@
-import { buildManagerGamePlan } from '@fo144/ai';
+import { applyManagerDirectivesToPlan, buildManagerGamePlan } from '@fo144/ai';
 import {
   askingAnnualSalaryMillionsKrw,
   createInitialPlayerContract,
@@ -43,6 +43,12 @@ export {
   submitForeignRenewalOffer,
   submitScoutedForeignOffer,
 } from './foreign-market';
+export {
+  forceManagerDirective,
+  requestBattingOrderOpinion,
+  requestCallUp,
+  requestPlayerUsageOpinion,
+} from './manager-directives';
 export { SeededPrng } from './prng';
 
 export function createNewGame(
@@ -50,7 +56,7 @@ export function createNewGame(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.5.0',
+  gameVersion = '0.6.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
 ): GameState {
@@ -131,6 +137,16 @@ export function createNewGame(
     foreignNegotiations,
     foreignScoutCandidates: [],
     generatedPlayers: [],
+    managerDirectives: [],
+    managerRelationships: teams.map((team) => ({
+      teamId: team.id,
+      conflictLevel: 0,
+      acceptedDirectiveCount: 0,
+      rejectedDirectiveCount: 0,
+      forcedDirectiveCount: 0,
+      sourceStatus: 'GAME_GENERATED',
+      gameGenerated: true,
+    })),
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -217,6 +233,22 @@ export function ensureRegisteredPlayers(
     playerContractProfiles,
     state.foreignNegotiations ?? [],
   );
+  const relationships = state.managerRelationships ?? [];
+  const relationshipTeamIds = new Set(relationships.map((relationship) => relationship.teamId));
+  const managerRelationships = [
+    ...relationships,
+    ...state.teams
+      .filter((team) => !relationshipTeamIds.has(team.id))
+      .map((team) => ({
+        teamId: team.id,
+        conflictLevel: 0,
+        acceptedDirectiveCount: 0,
+        rejectedDirectiveCount: 0,
+        forcedDirectiveCount: 0,
+        sourceStatus: 'GAME_GENERATED' as const,
+        gameGenerated: true as const,
+      })),
+  ];
   return {
     ...state,
     organizationAssignments: [...hydratedAssignments, ...additions],
@@ -230,6 +262,8 @@ export function ensureRegisteredPlayers(
     foreignNegotiations,
     foreignScoutCandidates: state.foreignScoutCandidates ?? [],
     generatedPlayers: state.generatedPlayers ?? [],
+    managerDirectives: state.managerDirectives ?? [],
+    managerRelationships,
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,
@@ -1271,19 +1305,32 @@ function simulateTeamGame(
   if (!ratings || !rules) throw new Error('선수 능력치와 연도별 경기 규칙이 필요합니다.');
   const assignments = state.organizationAssignments ?? [];
   const health = state.playerHealth ?? [];
-  const homePlan = buildManagerGamePlan({
+  const homeBasePlan = buildManagerGamePlan({
     teamId: homeTeamId,
     rotationSlot,
     ratings,
     assignments,
     health,
   });
-  const awayPlan = buildManagerGamePlan({
+  const awayBasePlan = buildManagerGamePlan({
     teamId: awayTeamId,
     rotationSlot,
     ratings,
     assignments,
     health,
+  });
+  const activeDirectives = (state.managerDirectives ?? []).filter(
+    (directive) => directive.season === state.season && directive.week === state.week,
+  );
+  const homePlan = applyManagerDirectivesToPlan({
+    plan: homeBasePlan,
+    directives: activeDirectives,
+    ratings,
+  });
+  const awayPlan = applyManagerDirectivesToPlan({
+    plan: awayBasePlan,
+    directives: activeDirectives,
+    ratings,
   });
   return simulateRatingBasedGame({
     date,

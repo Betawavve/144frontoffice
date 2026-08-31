@@ -560,6 +560,42 @@ export interface ManagerGamePlan {
   readonly benchPlayerIds: readonly PlayerId[];
   readonly bullpenPlayerIds: readonly PlayerId[];
   readonly strategy: 'BALANCED';
+  readonly directiveIds?: readonly string[];
+  readonly gmOverrideApplied?: boolean;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export type ManagerDirectiveType = 'CALL_UP' | 'BATTING_ORDER' | 'PLAYER_USAGE';
+export type ManagerDirectiveStatus = 'ACCEPTED' | 'REJECTED' | 'FORCED';
+export type PlayerUsageIntent = 'START' | 'REST';
+
+export interface ManagerDirective {
+  readonly id: string;
+  readonly teamId: TeamId;
+  readonly season: number;
+  readonly week: number;
+  readonly type: ManagerDirectiveType;
+  readonly playerId: PlayerId;
+  readonly requestedLineupSlot?: number;
+  readonly requestedUsage?: PlayerUsageIntent;
+  status: ManagerDirectiveStatus;
+  readonly decisionScore: number;
+  readonly managerResponse: string;
+  forced: boolean;
+  relationshipDelta: number;
+  readonly createdDate: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface ManagerRelationshipState {
+  readonly teamId: TeamId;
+  conflictLevel: number;
+  acceptedDirectiveCount: number;
+  rejectedDirectiveCount: number;
+  forcedDirectiveCount: number;
+  lastIncidentWeek?: number;
   readonly sourceStatus: 'GAME_GENERATED';
   readonly gameGenerated: true;
 }
@@ -597,6 +633,8 @@ export interface GameState {
   foreignNegotiations?: ForeignPlayerNegotiation[];
   foreignScoutCandidates?: ForeignScoutCandidate[];
   generatedPlayers?: GeneratedPlayerIdentity[];
+  managerDirectives?: ManagerDirective[];
+  managerRelationships?: ManagerRelationshipState[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;

@@ -29,6 +29,8 @@ const state: GameState = {
   foreignNegotiations: [],
   foreignScoutCandidates: [],
   generatedPlayers: [],
+  managerDirectives: [],
+  managerRelationships: [],
   updatedAt: '2026-08-31T00:00:00.000Z',
 };
 
