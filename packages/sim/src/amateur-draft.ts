@@ -309,20 +309,42 @@ function trimRosters(
       released.add(assignment.playerId);
     }
   }
+  const generatedReleased = new Set(
+    (state.generatedPlayers ?? [])
+      .filter((player) => released.has(player.playerId))
+      .map((player) => player.playerId),
+  );
+  const selectedCuts = assignments.filter(
+    (assignment) => assignment.teamId === state.selectedTeamId && released.has(assignment.playerId),
+  ).length;
   return {
     state: {
       ...state,
-      organizationAssignments: assignments,
-      playerContracts: state.playerContracts?.map((contract) =>
-        released.has(contract.playerId) && contract.status === 'ACTIVE'
-          ? { ...contract, status: 'RELEASED' as const }
-          : contract,
+      generatedPlayers: state.generatedPlayers?.filter(
+        (player) => !generatedReleased.has(player.playerId),
       ),
+      organizationAssignments: assignments.filter(
+        (assignment) => !generatedReleased.has(assignment.playerId),
+      ),
+      truePlayerRatings: state.truePlayerRatings?.filter(
+        (rating) => !generatedReleased.has(rating.playerId),
+      ),
+      playerContractProfiles: state.playerContractProfiles?.filter(
+        (profile) => !generatedReleased.has(profile.playerId),
+      ),
+      playerHealth: state.playerHealth?.filter((health) => !generatedReleased.has(health.playerId)),
+      scoutingReports: state.scoutingReports?.filter(
+        (report) => !generatedReleased.has(report.playerId),
+      ),
+      playerContracts: state.playerContracts
+        ?.filter((contract) => !generatedReleased.has(contract.playerId))
+        .map((contract) =>
+          released.has(contract.playerId) && contract.status === 'ACTIVE'
+            ? { ...contract, status: 'RELEASED' as const }
+            : contract,
+        ),
     },
-    selectedCuts: assignments.filter(
-      (assignment) =>
-        assignment.teamId === state.selectedTeamId && released.has(assignment.playerId),
-    ).length,
+    selectedCuts,
   };
 }
 

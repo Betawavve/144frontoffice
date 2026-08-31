@@ -81,7 +81,7 @@ import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.12.0');
+const build = createBuildIdentity('0.13.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -211,7 +211,7 @@ export default function GameClient({
       ),
     );
     const generatedPlayers = (game.generatedPlayers ?? [])
-      .filter((player) => player.teamId === game.selectedTeamId)
+      .filter((player) => assignmentByPlayerId.get(player.playerId)?.teamId === game.selectedTeamId)
       .map((player) => ({
         playerId: player.playerId,
         name: player.displayName,
@@ -251,19 +251,34 @@ export default function GameClient({
     if (!selectedOrganization) return [];
     const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
     const generatedPeople: RegisteredPerson[] = (game?.generatedPlayers ?? [])
-      .filter((player) => player.teamId === selectedOrganization.teamId)
+      .filter(
+        (player) =>
+          assignmentByPlayerId.get(player.playerId)?.teamId === selectedOrganization.teamId,
+      )
       .map((player, index) => ({
         id: player.playerId as unknown as RegisteredPerson['id'],
-        teamId: player.teamId,
+        teamId: selectedOrganization.teamId,
         kind: 'PLAYER',
         displayName: player.displayName,
         role: player.position,
-        tags: [player.foreignCategory === 'STANDARD_FOREIGN' ? 'FOREIGN_PLAYER' : 'ASIAN_QUOTA'],
+        tags:
+          player.foreignCategory === 'STANDARD_FOREIGN'
+            ? ['FOREIGN_PLAYER']
+            : player.foreignCategory === 'ASIAN_QUOTA'
+              ? ['ASIAN_QUOTA']
+              : [],
         sourceStatus: 'GAME_GENERATED',
         identityResolution: 'SOURCE_POSITIONAL_PROVISIONAL',
         sourceLocator: { sheet: 'GAME_GENERATED', row: index + 1, column: 1 },
       }));
     return [...selectedOrganization.people, ...generatedPeople].filter((person) => {
+      if (
+        person.kind === 'PLAYER' &&
+        assignmentByPlayerId.get(person.id as unknown as PlayerId)?.teamId !==
+          selectedOrganization.teamId
+      ) {
+        return false;
+      }
       if (rosterTab === 'PLAYERS' && person.kind !== 'PLAYER') return false;
       if (rosterTab === 'STAFF' && person.kind !== 'STAFF') return false;
       if (positionFilter !== 'ALL' && person.role !== positionFilter) return false;
@@ -272,7 +287,14 @@ export default function GameClient({
         person.displayName.toLocaleLowerCase('ko-KR').includes(normalizedQuery)
       );
     });
-  }, [game?.generatedPlayers, positionFilter, rosterQuery, rosterTab, selectedOrganization]);
+  }, [
+    assignmentByPlayerId,
+    game?.generatedPlayers,
+    positionFilter,
+    rosterQuery,
+    rosterTab,
+    selectedOrganization,
+  ]);
 
   async function persist(
     nextGame: GameState,

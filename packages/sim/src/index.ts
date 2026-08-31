@@ -674,6 +674,13 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
     updatedAt: `${startDate}T00:00:00.000Z`,
   };
   const random = SeededPrng.restore(state.rngState);
+  nextState.playerContracts = compactPlayerContracts(nextState.playerContracts ?? []);
+  nextState.contractOffers = nextState.contractOffers?.slice(-800);
+  nextState.contractDecisions = nextState.contractDecisions?.slice(-800);
+  nextState.weeklyEvents = nextState.weeklyEvents?.slice(-500);
+  nextState.managerDirectives = nextState.managerDirectives?.slice(-500);
+  nextState.tradeProposals = nextState.tradeProposals?.slice(-300);
+  nextState.postingCases = nextState.postingCases?.slice(-200);
   nextState.futuresStandings = createFuturesStandings(nextState);
   nextState.futuresPlayerStats = [];
   nextState.clubFinances = resetClubFinancesForSeason(nextState);
@@ -809,6 +816,26 @@ function createMissingPlayerRatings(
       ),
     );
   return [...existing, ...additions];
+}
+
+function compactPlayerContracts(contracts: readonly PlayerContract[]): PlayerContract[] {
+  const latestClosedByPlayer = new Map<PlayerId, PlayerContract>();
+  const active: PlayerContract[] = [];
+  for (const contract of contracts) {
+    if (contract.status === 'ACTIVE') {
+      active.push(contract);
+      continue;
+    }
+    const current = latestClosedByPlayer.get(contract.playerId);
+    if (
+      !current ||
+      contract.endSeason > current.endSeason ||
+      (contract.endSeason === current.endSeason && contract.id.localeCompare(current.id) > 0)
+    ) {
+      latestClosedByPlayer.set(contract.playerId, contract);
+    }
+  }
+  return [...latestClosedByPlayer.values(), ...active];
 }
 
 function createMissingPlayerContractProfiles(

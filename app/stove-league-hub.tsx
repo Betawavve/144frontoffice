@@ -79,7 +79,7 @@ export default function StoveLeagueHub({
           {stageIndex + 1}/{STAGES.length} · {stageName(offseason.stage)}
         </span>
       </div>
-      <div className="mt-4 grid grid-cols-4 gap-1 sm:grid-cols-8">
+      <div className="mt-4 grid grid-cols-3 gap-1 sm:grid-cols-9">
         {STAGES.map((stage, index) => (
           <span
             key={stage}
