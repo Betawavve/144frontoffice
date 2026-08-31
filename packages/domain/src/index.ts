@@ -11,6 +11,115 @@ export type SourceStatus =
 
 export type TeamId = string & { readonly __brand: 'TeamId' };
 export type PlayerId = string & { readonly __brand: 'PlayerId' };
+export type PersonId = string & { readonly __brand: 'PersonId' };
+
+export type PersonKind = 'PLAYER' | 'STAFF';
+export type PlayerPosition = 'PITCHER' | 'CATCHER' | 'INFIELDER' | 'OUTFIELDER';
+export type StaffRole = 'MANAGER' | 'COACH';
+export type PersonRole = PlayerPosition | StaffRole;
+export type IdentityResolutionStatus = 'SOURCE_POSITIONAL_PROVISIONAL' | 'OFFICIAL_ID_RESOLVED';
+export type RegistrationTag =
+  | 'ROOKIE'
+  | 'FOREIGN_PLAYER'
+  | 'ASIAN_QUOTA'
+  | 'PLAYING_COACH'
+  | 'FUTURES_MANAGER'
+  | 'OTHER';
+
+export interface SourceReference {
+  readonly status: SourceStatus;
+  readonly pageUrl: string;
+  readonly attachmentUrl?: string;
+  readonly publishedDate: string;
+  readonly accessedDate: string;
+}
+
+export interface PersonSourceLocator {
+  readonly sheet: string;
+  readonly row: number;
+  readonly column: number;
+}
+
+export interface RegisteredPerson {
+  readonly id: PersonId;
+  readonly teamId: TeamId;
+  readonly kind: PersonKind;
+  readonly displayName: string;
+  readonly role: PersonRole;
+  readonly rawNote?: string;
+  readonly tags: readonly RegistrationTag[];
+  readonly sourceStatus: SourceStatus;
+  readonly identityResolution: IdentityResolutionStatus;
+  readonly sourceLocator: PersonSourceLocator;
+}
+
+export interface DeclaredRegistrationCounts {
+  readonly total: number;
+  readonly managers: number;
+  readonly coaches: number;
+  readonly players: number;
+}
+
+export interface TeamPeopleSnapshot {
+  readonly teamId: TeamId;
+  readonly officialName: string;
+  readonly declaredCounts: DeclaredRegistrationCounts;
+  readonly people: readonly RegisteredPerson[];
+}
+
+export interface PeopleSnapshot {
+  readonly snapshotId: string;
+  readonly snapshotDate: string;
+  readonly season: number;
+  readonly source: SourceReference;
+  readonly rightsReviewRequiredForPublicRedistribution: true;
+  readonly rawWorkbookBundled: false;
+  readonly teams: readonly TeamPeopleSnapshot[];
+}
+
+export type PersonBlurbSource = 'MANUAL' | 'TEMPLATE' | 'USER_OVERRIDE';
+export type PersonBlurbCategory =
+  | 'STAR'
+  | 'REGULAR'
+  | 'VETERAN'
+  | 'PROSPECT'
+  | 'MANAGER'
+  | 'COACH'
+  | 'SCOUT';
+
+export interface PersonBlurb {
+  readonly personId: PersonId;
+  readonly locale: 'ko-KR';
+  readonly baseTagline: string;
+  readonly source: PersonBlurbSource;
+  readonly category: PersonBlurbCategory;
+  readonly verifiedAt?: string;
+}
+
+export interface PeopleBlurbsSnapshot {
+  readonly snapshotId: string;
+  readonly locale: 'ko-KR';
+  readonly entries: readonly PersonBlurb[];
+}
+
+export type OrganizationLevel =
+  | 'REGISTERED'
+  | 'KBO_ACTIVE'
+  | 'KBO_INACTIVE'
+  | 'FUTURES'
+  | 'DEVELOPMENT'
+  | 'REHAB'
+  | 'MILITARY'
+  | 'OVERSEAS';
+
+export interface OrganizationAssignment {
+  readonly playerId: PlayerId;
+  readonly level: OrganizationLevel;
+  readonly effectiveDate: string;
+  readonly sourceStatus: SourceStatus;
+  readonly gameGenerated: boolean;
+  readonly recallEligibleDate?: string;
+}
 
 export interface BuildIdentity {
   readonly title: typeof GAME_TITLE;
@@ -100,6 +209,7 @@ export interface GameState {
   teams: TeamState[];
   lastWeekGames: SimulatedGame[];
   reports: GameGeneratedReport[];
+  organizationAssignments?: OrganizationAssignment[];
   lastAction?: WeeklyActionId;
   cloudToken?: string;
   cloudRevision?: number;

@@ -20,7 +20,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@fo144/data-schema": ["./packages/data-schema/src/index.ts"]
     }
   },
   "include": [

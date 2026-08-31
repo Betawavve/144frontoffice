@@ -24,6 +24,16 @@ Source: KBO, `2026 규정/규칙 변화`.
 
 Source: KBO `선수등록현황`.
 
+### 2026 구단별 코칭스태프·소속선수 명단
+
+- KBO 보도자료: `2026 KBO 리그 소속선수 등록 및 연봉 현황 발표`, 2026-02-10
+- 공식 선언 합계: 10개 구단 선수 621명, 코칭스태프 335명
+- 게임 데이터팩: `data/snapshots/kbo-2026-season-start/people.json`
+- 카드 문구: `data/editorial/people-blurbs.ko.json`
+- ETL 기준·보정: `data/sources/kbo-2026-registration.json`
+
+원본 XLSX는 저장소나 배포물에 포함하지 않는다. 공개 문서의 이름·역할·등록 비고만 정규화하고, 행·열 기반 임시 식별자는 향후 KBO 공식 선수 ID로 해소할 때까지 `SOURCE_POSITIONAL_PROVISIONAL`로 표시한다. 두산 표의 첫 위치 셀과 선언 합계가 충돌하는 한 건은 별도 override로 기록하고, 묵시적으로 수정하지 않는다.
+
 ### 퓨처스 선수등록현황·기록·순위·일정
 
 확인 항목:

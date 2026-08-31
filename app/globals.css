@@ -137,7 +137,10 @@ button {
 .team-choice:focus-visible,
 .decision-card:focus-visible,
 .primary-action:focus-visible,
-.secondary-action:focus-visible {
+.secondary-action:focus-visible,
+.roster-tab:focus-visible,
+.assignment-button:focus-visible,
+.roster-control:focus-visible {
   outline: 2px solid #a13d2d;
   outline-offset: 3px;
 }
@@ -336,6 +339,83 @@ button {
 
 .result-패 {
   background: #a13d2d;
+}
+
+.roster-count {
+  border: 1px solid rgba(23, 34, 56, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 0.45rem 0.7rem;
+  text-decoration: none;
+}
+
+.roster-tab {
+  border: 1px solid rgba(23, 34, 56, 0.12);
+  border-radius: 999px;
+  background: transparent;
+  padding: 0.5rem 0.9rem;
+  color: #667085;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.roster-tab-active {
+  border-color: #172238;
+  background: #172238;
+  color: white;
+}
+
+.roster-control {
+  border: 1px solid rgba(23, 34, 56, 0.14);
+  border-radius: 0.7rem;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 0.58rem 0.7rem;
+  color: #172238;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.person-card {
+  min-height: 12rem;
+  border: 1px solid rgba(23, 34, 56, 0.09);
+  border-radius: 1rem;
+  background: #faf8f3;
+  padding: 1rem;
+}
+
+.person-role,
+.source-badge {
+  border-radius: 999px;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.58rem;
+  font-weight: 900;
+}
+
+.person-role {
+  background: rgba(23, 34, 56, 0.08);
+  color: #526077;
+}
+
+.source-badge {
+  flex: none;
+  background: rgba(49, 95, 80, 0.1);
+  color: #315f50;
+}
+
+.assignment-button {
+  border: 1px solid rgba(23, 34, 56, 0.12);
+  border-radius: 0.55rem;
+  background: white;
+  padding: 0.48rem 0.3rem;
+  color: #667085;
+  font-size: 0.64rem;
+  font-weight: 900;
+}
+
+.assignment-button-active {
+  border-color: #a13d2d;
+  background: rgba(161, 61, 45, 0.08);
+  color: #8f3325;
 }
 
 @media (max-width: 520px) {

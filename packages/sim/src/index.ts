@@ -2,6 +2,8 @@ import type {
   GameGeneratedReport,
   GameState,
   LeagueSnapshot,
+  OrganizationLevel,
+  PlayerId,
   SimulatedGame,
   TeamId,
   TeamState,
@@ -75,6 +77,7 @@ export function createNewGame(
   seed: string,
   saveId: string,
   gameVersion = '0.1.0',
+  registeredPlayerIds: readonly PlayerId[] = [],
 ): GameState {
   if (!snapshot.teams.some((team) => team.id === selectedTeamId)) {
     throw new Error(`Unknown team: ${selectedTeamId}`);
@@ -101,6 +104,13 @@ export function createNewGame(
     selectedTeamId,
     teams,
     lastWeekGames: [],
+    organizationAssignments: registeredPlayerIds.map((playerId) => ({
+      playerId,
+      level: 'REGISTERED',
+      effectiveDate: snapshot.snapshotDate,
+      sourceStatus: 'OFFICIAL',
+      gameGenerated: false,
+    })),
     reports: [
       {
         id: 'welcome',
@@ -112,6 +122,61 @@ export function createNewGame(
       },
     ],
     updatedAt: `${snapshot.snapshotDate}T00:00:00.000Z`,
+  };
+}
+
+export function ensureRegisteredPlayers(
+  state: GameState,
+  registeredPlayerIds: readonly PlayerId[],
+): GameState {
+  const assignments = state.organizationAssignments ?? [];
+  const knownIds = new Set(assignments.map((assignment) => assignment.playerId));
+  const additions = registeredPlayerIds
+    .filter((playerId) => !knownIds.has(playerId))
+    .map((playerId) => ({
+      playerId,
+      level: 'REGISTERED' as const,
+      effectiveDate: state.currentDate,
+      sourceStatus: 'OFFICIAL' as const,
+      gameGenerated: false,
+    }));
+  if (state.organizationAssignments && additions.length === 0) return state;
+  return { ...state, organizationAssignments: [...assignments, ...additions] };
+}
+
+export function assignPlayerToLevel(
+  state: GameState,
+  playerId: PlayerId,
+  level: OrganizationLevel,
+): GameState {
+  const assignments = state.organizationAssignments ?? [];
+  const current = assignments.find((assignment) => assignment.playerId === playerId);
+  if (!current) throw new Error(`Player is not registered in this organization: ${playerId}`);
+  if (current.level === level) return state;
+  const rosterReport: GameGeneratedReport = {
+    id: `week-${state.week}-assignment-${playerId}-${level}`,
+    category: 'ROSTER',
+    severity: 'INFO',
+    title: '선수단 분류 변경 완료',
+    body: `단장 권한으로 선수단 분류를 ${organizationLevelName(level)}(으)로 변경했습니다. 규정 엔진 연결 전에는 공식 1군 등록 공시가 아닌 게임 내 계획으로 처리됩니다.`,
+    gameGenerated: true,
+  };
+
+  return {
+    ...state,
+    organizationAssignments: assignments.map((assignment) =>
+      assignment.playerId === playerId
+        ? {
+            ...assignment,
+            level,
+            effectiveDate: state.currentDate,
+            sourceStatus: 'GAME_GENERATED',
+            gameGenerated: true,
+            recallEligibleDate: undefined,
+          }
+        : assignment,
+    ),
+    reports: [rosterReport, ...state.reports].slice(0, 6),
   };
 }
 
@@ -324,4 +389,17 @@ function addDays(date: string, days: number): string {
 
 function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
+}
+
+function organizationLevelName(level: OrganizationLevel): string {
+  return {
+    REGISTERED: '등록 풀',
+    KBO_ACTIVE: '1군',
+    KBO_INACTIVE: '1군 비활성',
+    FUTURES: '퓨처스',
+    DEVELOPMENT: '육성군',
+    REHAB: '재활군',
+    MILITARY: '군보류',
+    OVERSEAS: '해외',
+  }[level];
 }

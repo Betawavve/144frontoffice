@@ -1,0 +1,6698 @@
+{
+  "snapshotId": "kbo-2026-registration-2026-02-10",
+  "locale": "ko-KR",
+  "entries": [
+    {
+      "personId": "kbo-2026-reg-lg-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-032",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-033",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-034",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-035",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-s-036",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 내야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-062",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lg-p-063",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-062",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-063",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-hanwha-p-064",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 외야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-032",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-033",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-034",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-035",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-036",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-s-037",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 외야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-062",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-063",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-064",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-065",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-066",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-ssg-p-067",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-032",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-s-033",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 내야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-samsung-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-032",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-033",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-034",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-035",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-036",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-s-037",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 포수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 내야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-nc-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 내야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kt-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-032",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-033",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-034",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-035",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-036",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-037",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-038",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-039",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-040",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-s-041",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 포수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 외야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-lotte-p-062",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-032",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-033",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-034",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-035",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-036",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-037",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-038",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-039",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-040",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-041",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-042",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-043",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-044",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-045",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-046",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-047",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-048",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-049",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-s-050",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 내야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-061",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-062",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 외야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kia-p-063",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-020",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-021",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-022",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-023",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-024",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-025",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-026",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-027",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-028",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-029",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-030",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-s-031",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 외야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 외야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-doosan-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-001",
+      "locale": "ko-KR",
+      "baseTagline": "2026 시즌 현장 운영을 맡는 1군 감독.",
+      "source": "TEMPLATE",
+      "category": "MANAGER"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-002",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-003",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-004",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-005",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-006",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-007",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-008",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-009",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-010",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-011",
+      "locale": "ko-KR",
+      "baseTagline": "실전 기회와 장기 육성을 관리하는 퓨처스 감독.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-012",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-013",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-014",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-015",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-016",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-017",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-018",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-s-019",
+      "locale": "ko-KR",
+      "baseTagline": "2026 구단 코칭스태프로 등록된 지도자.",
+      "source": "TEMPLATE",
+      "category": "COACH"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-001",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-002",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-003",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-004",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-005",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-006",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-007",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-008",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-009",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-010",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-011",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-012",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-013",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-014",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-015",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-016",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-017",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-018",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-019",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-020",
+      "locale": "ko-KR",
+      "baseTagline": "아시아쿼터로 등록된 2026 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-021",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-022",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-023",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-024",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-025",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-026",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 투수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-027",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-028",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-029",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-030",
+      "locale": "ko-KR",
+      "baseTagline": "마운드 운용 선택지를 넓히는 2026 등록 투수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-031",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-032",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-033",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-034",
+      "locale": "ko-KR",
+      "baseTagline": "투수진과 호흡을 맞추는 2026 등록 포수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-035",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-036",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-037",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-038",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-039",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-040",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-041",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-042",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-043",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-044",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-045",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-046",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-047",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-048",
+      "locale": "ko-KR",
+      "baseTagline": "내야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-049",
+      "locale": "ko-KR",
+      "baseTagline": "새 시즌 첫발을 준비하는 2026 신인 내야수.",
+      "source": "TEMPLATE",
+      "category": "PROSPECT"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-050",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-051",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-052",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-053",
+      "locale": "ko-KR",
+      "baseTagline": "외국인선수로 등록된 2026 외야수 자원.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-054",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-055",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-056",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-057",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-058",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-059",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    },
+    {
+      "personId": "kbo-2026-reg-kiwoom-p-060",
+      "locale": "ko-KR",
+      "baseTagline": "외야 전력 구성을 뒷받침하는 2026 등록 선수.",
+      "source": "TEMPLATE",
+      "category": "REGULAR"
+    }
+  ]
+}

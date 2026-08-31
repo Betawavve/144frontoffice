@@ -5,6 +5,12 @@ import {
   createBuildIdentity,
   type GameState,
   type LeagueSnapshot,
+  type OrganizationLevel,
+  type PeopleBlurbsSnapshot,
+  type PeopleSnapshot,
+  type PlayerId,
+  type PlayerPosition,
+  type RegisteredPerson,
   type TeamId,
   WEEKLY_ACTIONS,
   type WeeklyActionId,
@@ -15,23 +21,37 @@ import {
   parseSaveFile,
   serializeSaveEnvelope,
 } from '@fo144/save';
-import { advanceWeek, createNewGame } from '@fo144/sim';
+import {
+  advanceWeek,
+  assignPlayerToLevel,
+  createNewGame,
+  ensureRegisteredPlayers,
+} from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-const build = createBuildIdentity('0.1.0');
+const build = createBuildIdentity('0.2.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
   readonly snapshot: LeagueSnapshot;
+  readonly peopleSnapshot: PeopleSnapshot;
+  readonly blurbsSnapshot: PeopleBlurbsSnapshot;
 }
 
-export default function GameClient({ snapshot }: GameClientProps) {
+type RosterTab = 'PLAYERS' | 'STAFF';
+type PositionFilter = 'ALL' | PlayerPosition;
+
+export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }: GameClientProps) {
   const [game, setGame] = useState<GameState>();
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(snapshot.teams[0].id);
   const [selectedAction, setSelectedAction] = useState<WeeklyActionId>('ALIGN');
   const [saveStatus, setSaveStatus] = useState('저장 확인 중');
   const [cloudStatus, setCloudStatus] = useState('로컬 전용');
   const [error, setError] = useState<string>();
+  const [rosterTab, setRosterTab] = useState<RosterTab>('PLAYERS');
+  const [positionFilter, setPositionFilter] = useState<PositionFilter>('ALL');
+  const [rosterQuery, setRosterQuery] = useState('');
+  const [rosterVisible, setRosterVisible] = useState(12);
   const importInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -41,7 +61,11 @@ export default function GameClient({ snapshot }: GameClientProps) {
       .then((envelope) => {
         if (!active) return;
         if (envelope) {
-          setGame(envelope.payload);
+          const registeredPlayerIds = playerIdsForTeam(
+            peopleSnapshot,
+            envelope.payload.selectedTeamId,
+          );
+          setGame(ensureRegisteredPlayers(envelope.payload, registeredPlayerIds));
           setSaveStatus('이 기기에 저장됨');
           setCloudStatus(
             envelope.payload.cloudToken
@@ -62,7 +86,7 @@ export default function GameClient({ snapshot }: GameClientProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [peopleSnapshot]);
 
   const standings = useMemo(() => (game ? rankTeams(game) : []), [game]);
   const selectedTeam = game?.teams.find((team) => team.id === game.selectedTeamId);
@@ -71,6 +95,35 @@ export default function GameClient({ snapshot }: GameClientProps) {
     (fixture) =>
       fixture.homeTeamId === game.selectedTeamId || fixture.awayTeamId === game.selectedTeamId,
   );
+  const blurbByPersonId = useMemo(
+    () => new Map(blurbsSnapshot.entries.map((entry) => [entry.personId, entry.baseTagline])),
+    [blurbsSnapshot],
+  );
+  const selectedOrganization = useMemo(
+    () =>
+      game ? peopleSnapshot.teams.find((team) => team.teamId === game.selectedTeamId) : undefined,
+    [game, peopleSnapshot],
+  );
+  const assignmentByPlayerId = useMemo(
+    () =>
+      new Map(
+        game?.organizationAssignments?.map((assignment) => [assignment.playerId, assignment]),
+      ),
+    [game],
+  );
+  const rosterPeople = useMemo(() => {
+    if (!selectedOrganization) return [];
+    const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
+    return selectedOrganization.people.filter((person) => {
+      if (rosterTab === 'PLAYERS' && person.kind !== 'PLAYER') return false;
+      if (rosterTab === 'STAFF' && person.kind !== 'STAFF') return false;
+      if (positionFilter !== 'ALL' && person.role !== positionFilter) return false;
+      return (
+        normalizedQuery.length === 0 ||
+        person.displayName.toLocaleLowerCase('ko-KR').includes(normalizedQuery)
+      );
+    });
+  }, [positionFilter, rosterQuery, rosterTab, selectedOrganization]);
 
   async function persist(
     nextGame: GameState,
@@ -110,8 +163,17 @@ export default function GameClient({ snapshot }: GameClientProps) {
       crypto.randomUUID(),
       crypto.randomUUID(),
       build.version,
+      playerIdsForTeam(peopleSnapshot, selectedTeamId),
     );
     const persisted = await persist(nextGame, '첫 세이브 완료');
+    if (persisted) setGame(persisted);
+  }
+
+  async function changePlayerLevel(playerId: PlayerId, level: OrganizationLevel) {
+    if (!game) return;
+    const nextGame = assignPlayerToLevel(game, playerId, level);
+    if (nextGame === game) return;
+    const persisted = await persist(nextGame, '선수단 변경 자동저장 완료');
     if (persisted) setGame(persisted);
   }
 
@@ -164,7 +226,11 @@ export default function GameClient({ snapshot }: GameClientProps) {
     try {
       const envelope = await parseSaveFile(file);
       await repository.save(envelope);
-      setGame(envelope.payload);
+      const hydrated = ensureRegisteredPlayers(
+        envelope.payload,
+        playerIdsForTeam(peopleSnapshot, envelope.payload.selectedTeamId),
+      );
+      setGame(hydrated);
       setSaveStatus('가져온 세이브 저장 완료');
       setCloudStatus(
         envelope.payload.cloudToken
@@ -432,6 +498,127 @@ export default function GameClient({ snapshot }: GameClientProps) {
             </div>
           </aside>
         </div>
+
+        <section className="panel mt-4" aria-label="선수단">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="panel-kicker">ORGANIZATION</p>
+              <h2 className="mt-1 text-2xl font-black">
+                {selectedOrganization?.officialName} 선수단
+              </h2>
+              <p className="mt-2 max-w-3xl text-xs leading-5 text-[#667085]">
+                KBO가 2026년 2월 10일 공시한 등록 명단입니다. 현재 1군·퓨처스 버튼은 공식 엔트리
+                공시가 아니라 이 세이브의 단장 운영 계획으로 저장됩니다.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px] font-bold text-[#526077]">
+              <span className="roster-count">
+                선수 {selectedOrganization?.declaredCounts.players ?? 0}명
+              </span>
+              <span className="roster-count">
+                스태프{' '}
+                {(selectedOrganization?.declaredCounts.managers ?? 0) +
+                  (selectedOrganization?.declaredCounts.coaches ?? 0)}
+                명
+              </span>
+              <a
+                href={peopleSnapshot.source.pageUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="roster-count text-[#a13d2d]"
+              >
+                공식 출처 ↗
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-col gap-3 border-y border-[#172238]/10 py-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className={`roster-tab ${rosterTab === 'PLAYERS' ? 'roster-tab-active' : ''}`}
+                onClick={() => {
+                  setRosterTab('PLAYERS');
+                  setPositionFilter('ALL');
+                  setRosterVisible(12);
+                }}
+              >
+                선수
+              </button>
+              <button
+                type="button"
+                className={`roster-tab ${rosterTab === 'STAFF' ? 'roster-tab-active' : ''}`}
+                onClick={() => {
+                  setRosterTab('STAFF');
+                  setPositionFilter('ALL');
+                  setRosterVisible(12);
+                }}
+              >
+                감독·코치
+              </button>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {rosterTab === 'PLAYERS' ? (
+                <select
+                  aria-label="포지션 필터"
+                  value={positionFilter}
+                  onChange={(event) => {
+                    setPositionFilter(event.target.value as PositionFilter);
+                    setRosterVisible(12);
+                  }}
+                  className="roster-control"
+                >
+                  <option value="ALL">전체 포지션</option>
+                  <option value="PITCHER">투수</option>
+                  <option value="CATCHER">포수</option>
+                  <option value="INFIELDER">내야수</option>
+                  <option value="OUTFIELDER">외야수</option>
+                </select>
+              ) : null}
+              <input
+                type="search"
+                value={rosterQuery}
+                onChange={(event) => {
+                  setRosterQuery(event.target.value);
+                  setRosterVisible(12);
+                }}
+                placeholder="이름 검색"
+                aria-label="선수단 이름 검색"
+                className="roster-control min-w-52"
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {rosterPeople.slice(0, rosterVisible).map((person) => (
+              <PersonCard
+                key={person.id}
+                person={person}
+                blurb={blurbByPersonId.get(person.id) ?? '공식 등록 정보 확인 완료.'}
+                assignment={
+                  person.kind === 'PLAYER'
+                    ? (assignmentByPlayerId.get(person.id as unknown as PlayerId)?.level ??
+                      'REGISTERED')
+                    : undefined
+                }
+                onAssign={changePlayerLevel}
+              />
+            ))}
+          </div>
+
+          {rosterPeople.length === 0 ? (
+            <p className="py-8 text-center text-sm text-[#77808f]">검색 결과가 없습니다.</p>
+          ) : null}
+          {rosterVisible < rosterPeople.length ? (
+            <button
+              type="button"
+              className="secondary-action mx-auto mt-5 block"
+              onClick={() => setRosterVisible((current) => current + 12)}
+            >
+              12명 더 보기 · {rosterPeople.length - rosterVisible}명 남음
+            </button>
+          ) : null}
+        </section>
         <ProductFooter />
       </div>
     </main>
@@ -476,6 +663,59 @@ function ErrorNotice({ message }: { readonly message: string }) {
     >
       {message}
     </p>
+  );
+}
+
+function PersonCard({
+  person,
+  blurb,
+  assignment,
+  onAssign,
+}: {
+  readonly person: RegisteredPerson;
+  readonly blurb: string;
+  readonly assignment?: OrganizationLevel;
+  readonly onAssign: (playerId: PlayerId, level: OrganizationLevel) => Promise<void>;
+}) {
+  const playerId = person.id as unknown as PlayerId;
+  return (
+    <article className="person-card">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-black tracking-[-0.03em]">{person.displayName}</h3>
+            <span className="person-role">{personRoleName(person)}</span>
+          </div>
+          <p className="mt-2 min-h-10 text-xs leading-5 text-[#667085]">{blurb}</p>
+        </div>
+        <span className="source-badge">공식</span>
+      </div>
+      {person.rawNote ? (
+        <p className="mt-3 text-[10px] font-bold text-[#a13d2d]">{person.rawNote}</p>
+      ) : null}
+      {person.kind === 'PLAYER' && assignment ? (
+        <div className="mt-4 border-t border-[#172238]/8 pt-3">
+          <div className="mb-2 flex items-center justify-between text-[10px] font-bold">
+            <span className="text-[#77808f]">게임 내 선수단 계획</span>
+            <span className="text-[#172238]">{organizationLevelName(assignment)}</span>
+          </div>
+          <div className="grid grid-cols-3 gap-1.5">
+            {(['REGISTERED', 'KBO_ACTIVE', 'FUTURES'] as const).map((level) => (
+              <button
+                key={level}
+                type="button"
+                aria-pressed={assignment === level}
+                disabled={assignment === level}
+                className={`assignment-button ${assignment === level ? 'assignment-button-active' : ''}`}
+                onClick={() => void onAssign(playerId, level)}
+              >
+                {organizationLevelName(level)}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+    </article>
   );
 }
 
@@ -546,4 +786,38 @@ function gamesBehind(
 function formatGameDate(value: string) {
   const [year, month, day] = value.split('-').map(Number);
   return `${year}년 ${month}월 ${day}일`;
+}
+
+function playerIdsForTeam(peopleSnapshot: PeopleSnapshot, teamId: TeamId): PlayerId[] {
+  return (
+    peopleSnapshot.teams
+      .find((team) => team.teamId === teamId)
+      ?.people.filter((person) => person.kind === 'PLAYER')
+      .map((person) => person.id as unknown as PlayerId) ?? []
+  );
+}
+
+function personRoleName(person: RegisteredPerson): string {
+  if (person.role === 'MANAGER') return '감독';
+  if (person.role === 'COACH')
+    return person.tags.includes('FUTURES_MANAGER') ? '퓨처스 감독' : '코치';
+  return {
+    PITCHER: '투수',
+    CATCHER: '포수',
+    INFIELDER: '내야수',
+    OUTFIELDER: '외야수',
+  }[person.role];
+}
+
+function organizationLevelName(level: OrganizationLevel): string {
+  return {
+    REGISTERED: '등록 풀',
+    KBO_ACTIVE: '1군 계획',
+    KBO_INACTIVE: '1군 비활성',
+    FUTURES: '퓨처스',
+    DEVELOPMENT: '육성군',
+    REHAB: '재활군',
+    MILITARY: '군보류',
+    OVERSEAS: '해외',
+  }[level];
 }

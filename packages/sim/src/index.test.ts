@@ -1,9 +1,15 @@
-import type { LeagueSnapshot, TeamId } from '@fo144/domain';
+import type { LeagueSnapshot, PlayerId, TeamId } from '@fo144/domain';
 import { describe, expect, it } from 'vitest';
-import { advanceWeek, createNewGame, SeededPrng } from './index';
+import {
+  advanceWeek,
+  assignPlayerToLevel,
+  createNewGame,
+  ensureRegisteredPlayers,
+  SeededPrng,
+} from './index';
 
 const snapshot: LeagueSnapshot = {
-  snapshotDate: '2026-08-31',
+  snapshotDate: '2026-03-28',
   season: 2026,
   gamesPerTeam: 144,
   sourceUrl: 'https://example.test/official',
@@ -66,6 +72,27 @@ describe('weekly simulation', () => {
       0,
     );
     expect(addedWins).toBe(addedLosses);
-    expect(next.currentDate).toBe('2026-09-07');
+    expect(next.currentDate).toBe('2026-04-04');
+  });
+});
+
+describe('organization assignments', () => {
+  it('hydrates old saves and records GM roster planning as game-generated state', () => {
+    const playerId = 'kbo-2026-reg-a-p-001' as PlayerId;
+    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1');
+    const hydrated = ensureRegisteredPlayers(initial, [playerId]);
+    const moved = assignPlayerToLevel(hydrated, playerId, 'FUTURES');
+
+    expect(moved.organizationAssignments).toEqual([
+      {
+        playerId,
+        level: 'FUTURES',
+        effectiveDate: '2026-03-28',
+        sourceStatus: 'GAME_GENERATED',
+        gameGenerated: true,
+        recallEligibleDate: undefined,
+      },
+    ]);
+    expect(moved.reports[0].gameGenerated).toBe(true);
   });
 });
