@@ -46,7 +46,7 @@ import {
   assignPlayerToLevel,
   chooseSpringCampPlan,
   chooseStaffPlan,
-  createNewGame,
+  createNewGameFromStoveLeague,
   decidePostingCase,
   ensureRegisteredPlayers,
   forceManagerDirective,
@@ -81,7 +81,7 @@ import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.13.0');
+const build = createBuildIdentity('0.14.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -93,6 +93,19 @@ interface GameClientProps {
 
 type RosterTab = 'PLAYERS' | 'STAFF';
 type PositionFilter = 'ALL' | PlayerPosition;
+type GameView = 'HOME' | 'ROSTER' | 'MARKET' | 'FINANCE' | 'STOVE';
+
+const GAME_VIEWS: readonly {
+  readonly id: GameView;
+  readonly label: string;
+  readonly description: string;
+}[] = [
+  { id: 'HOME', label: '구단 홈', description: '주간 보고·경기 진행' },
+  { id: 'ROSTER', label: '선수단', description: '1군·2군·재활·기용' },
+  { id: 'MARKET', label: '트레이드·계약', description: '거래·연장·외국인' },
+  { id: 'FINANCE', label: '재정·구단', description: '예산·스태프·단장직' },
+  { id: 'STOVE', label: '스토브리그', description: '재계약·FA·캠프' },
+] as const;
 
 export default function GameClient({
   snapshot,
@@ -101,6 +114,7 @@ export default function GameClient({
   baseRules,
 }: GameClientProps) {
   const [game, setGame] = useState<GameState>();
+  const [gameView, setGameView] = useState<GameView>('HOME');
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(snapshot.teams[0].id);
   const [selectedAction, setSelectedAction] = useState<WeeklyActionId>('ALIGN');
   const [saveStatus, setSaveStatus] = useState('저장 확인 중');
@@ -127,6 +141,7 @@ export default function GameClient({
               activeRules,
             ),
           );
+          setGameView(envelope.payload.seasonPhase === 'OFFSEASON' ? 'STOVE' : 'HOME');
           setSaveStatus('이 기기에 저장됨');
           setCloudStatus(
             envelope.payload.cloudToken
@@ -328,7 +343,7 @@ export default function GameClient({
   }
 
   async function startGame() {
-    const nextGame = createNewGame(
+    const nextGame = createNewGameFromStoveLeague(
       snapshot,
       selectedTeamId,
       crypto.randomUUID(),
@@ -338,7 +353,10 @@ export default function GameClient({
       baseRules,
     );
     const persisted = await persist(nextGame, '첫 세이브 완료');
-    if (persisted) setGame(persisted);
+    if (persisted) {
+      setGame(persisted);
+      setGameView('STOVE');
+    }
   }
 
   async function changePlayerLevel(playerId: PlayerId, level: OrganizationLevel) {
@@ -366,6 +384,7 @@ export default function GameClient({
       if (persisted) {
         setGame(persisted);
         setSelectedAction('ALIGN');
+        if (persisted.seasonPhase === 'OFFSEASON') setGameView('STOVE');
       }
     } catch (simulationError) {
       setError(
@@ -642,7 +661,10 @@ export default function GameClient({
       const nextRules = rulesForSeason(baseRules, game.season + 1);
       const nextGame = startNextSeason(game, nextRules);
       const persisted = await persist(nextGame, `${nextRules.season}시즌 시작 자동저장 완료`);
-      if (persisted) setGame(persisted);
+      if (persisted) {
+        setGame(persisted);
+        setGameView('HOME');
+      }
     } catch (seasonError) {
       setError(
         seasonError instanceof Error ? seasonError.message : '다음 시즌을 시작하지 못했습니다.',
@@ -712,6 +734,7 @@ export default function GameClient({
     if (!window.confirm('현재 로컬 세이브를 지우고 구단 선택으로 돌아갈까요?')) return;
     await repository.remove();
     setGame(undefined);
+    setGameView('HOME');
     setError(undefined);
     setSaveStatus('새 게임 준비 완료');
   }
@@ -725,7 +748,7 @@ export default function GameClient({
             <div className="relative z-10 max-w-3xl">
               <p className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#a13d2d]">
                 <span className="h-px w-8 bg-[#a13d2d]" />
-                2026년 3월 28일, 새 시즌이 시작됩니다
+                2025년 11월, 스토브리그에서 시작합니다
               </p>
               <h1 className="font-display text-[clamp(3.7rem,9vw,8rem)] font-black leading-[0.8] tracking-[-0.075em]">
                 FRONT
@@ -733,11 +756,11 @@ export default function GameClient({
                 OFFICE <span className="text-[#a13d2d]">144</span>
               </h1>
               <p className="mt-7 max-w-xl text-lg font-medium leading-8 text-[#526077]">
-                실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션
+                2026시즌을 직접 준비하는 주간 단장 시뮬레이션
               </p>
               <p className="mt-3 max-w-lg text-sm leading-6 text-[#6f7785]">
-                공식 2026년 3월 28일 개막일부터 새 시즌을 시작합니다. 가입 없이 플레이하고 이
-                브라우저에 자동 저장합니다.
+                2026 등록 명단을 기준으로 한 게임 생성 2025년 11월 시나리오에서 재계약·FA·외국인
+                계약을 직접 결정합니다. 가입 없이 플레이하고 이 브라우저에 자동 저장합니다.
               </p>
             </div>
 
@@ -767,7 +790,7 @@ export default function GameClient({
                   >
                     <span className="text-[10px] font-bold text-[#8a92a0]">2026 NEW</span>
                     <strong>{team.shortName}</strong>
-                    <span>0승 0패 · 개막 준비</span>
+                    <span>0승 0패 · 스토브리그</span>
                   </button>
                 ))}
               </div>
@@ -835,412 +858,562 @@ export default function GameClient({
 
         {error ? <ErrorNotice message={error} /> : null}
 
-        <div className="mt-5 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_340px]">
-          <aside className="space-y-4">
-            <section className="panel panel-dark">
-              <p className="panel-kicker text-white/55">MY CLUB</p>
-              <h2 className="mt-2 text-2xl font-black">{selectedTeam.shortName}</h2>
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                <Metric label="승" value={selectedTeam.wins} />
-                <Metric label="패" value={selectedTeam.losses} />
-                <Metric label="무" value={selectedTeam.draws} />
-              </div>
-              <div className="mt-5 space-y-3">
-                <TrustBar label="팬 신뢰" value={selectedTeam.fanTrust} />
-                <TrustBar label="감독 신뢰" value={selectedTeam.managerTrust} />
-                <TrustBar label="육성 집중" value={selectedTeam.developmentFocus} />
-                <TrustBar label="의료 준비" value={selectedTeam.medicalReadiness} />
-              </div>
-              <p className="mt-4 border-t border-white/10 pt-3 text-xs font-bold text-white/65">
-                출전 불가·재활 {unavailablePlayers}명
-              </p>
-            </section>
+        <nav className="office-nav mt-5" aria-label="단장실 업무 메뉴">
+          <div className="office-nav-track">
+            {GAME_VIEWS.map((view) => (
+              <button
+                key={view.id}
+                type="button"
+                aria-current={gameView === view.id ? 'page' : undefined}
+                className={`office-nav-item ${gameView === view.id ? 'office-nav-item-active' : ''}`}
+                onClick={() => setGameView(view.id)}
+              >
+                <strong>{view.label}</strong>
+                <span>{view.description}</span>
+              </button>
+            ))}
+          </div>
+        </nav>
 
-            <CareerCard game={game} />
-
-            <FinancePanel game={game} />
-
-            <StaffOfficePanel game={game} />
-
-            <section className="panel">
-              <p className="panel-kicker">지난주 결과</p>
-              <div className="mt-3 space-y-2">
-                {selectedGames && selectedGames.length > 0 ? (
-                  selectedGames.map((fixture) => (
-                    <GameLine
-                      key={`${fixture.date}-${fixture.homeTeamId}-${fixture.awayTeamId}`}
-                      game={game}
-                      fixture={fixture}
-                      peopleSnapshot={peopleSnapshot}
-                    />
-                  ))
-                ) : (
-                  <p className="text-sm text-[#77808f]">아직 진행한 경기가 없습니다.</p>
-                )}
-              </div>
-            </section>
-
-            {currentWeeklyEvent ? (
-              <WeeklyEventPanel
-                event={currentWeeklyEvent}
-                targetPlayerName={playerNameForEvent(
-                  currentWeeklyEvent.targetPlayerId,
-                  managerPlayerOptions,
-                )}
-                relatedTeamName={
-                  game.teams.find((team) => team.id === currentWeeklyEvent.relatedTeamId)?.name
-                }
-                onResolve={resolveWeeklyEvent}
-              />
-            ) : null}
-
-            {game.seasonPhase !== 'OFFSEASON' ? (
-              <MarketHub
-                game={game}
-                peopleSnapshot={peopleSnapshot}
-                onAcceptTrade={acceptTrade}
-                onRejectTrade={rejectTrade}
-                onProposeTrade={proposeTrade}
-                onExtension={offerDomesticExtension}
-                onPostingDecision={decidePosting}
-                onAdvancePosting={runPostingMarket}
-              />
-            ) : null}
-          </aside>
-
-          <div className="space-y-4">
-            {game.postseason ? <PostseasonCard game={game} /> : null}
-
-            {game.seasonPhase === 'OFFSEASON' && game.career?.employmentStatus === 'EMPLOYED' ? (
-              <StoveLeagueHub
-                game={game}
-                peopleSnapshot={peopleSnapshot}
-                onAdvanceStage={advanceStoveStage}
-                onDraftProspect={draftAmateur}
-                onRenewDomestic={renewDomestic}
-                onSendToFa={sendPlayerToFa}
-                onOfferFa={offerFreeAgent}
-                onChooseStaff={setStaffPlan}
-                onChooseSponsor={setSponsor}
-                onChooseCamp={setSpringCamp}
-              />
-            ) : null}
-
-            <section className="panel">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="panel-kicker">MONDAY BRIEF</p>
-                  <h2 className="mt-1 text-xl font-black">이번 주 핵심 보고</h2>
+        {gameView === 'HOME' ? (
+          <div className="mt-5 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_340px]">
+            <aside className="space-y-4">
+              <section className="panel panel-dark">
+                <p className="panel-kicker text-white/55">MY CLUB</p>
+                <h2 className="mt-2 text-2xl font-black">{selectedTeam.shortName}</h2>
+                <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                  <Metric label="승" value={selectedTeam.wins} />
+                  <Metric label="패" value={selectedTeam.losses} />
+                  <Metric label="무" value={selectedTeam.draws} />
                 </div>
-                <span className="rounded-full bg-[#f4efe5] px-3 py-1 text-xs font-bold text-[#667085]">
-                  {game.reports.length}건
-                </span>
-              </div>
-              <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                {game.reports.map((report) => (
-                  <article
-                    key={report.id}
-                    className={`report-card report-${report.severity.toLowerCase()}`}
-                  >
-                    <span>{report.category}</span>
-                    <h3>{report.title}</h3>
-                    <p>{report.body}</p>
-                  </article>
-                ))}
-              </div>
-            </section>
-
-            {(game.seasonPhase === 'OFFSEASON' && game.offseason?.stage === 'FOREIGN_PLAYERS') ||
-            game.foreignScoutCandidates?.some(
-              (candidate) => candidate.targetTeamId === game.selectedTeamId,
-            ) ? (
-              <ForeignContractHub
-                game={game}
-                peopleSnapshot={peopleSnapshot}
-                onRenew={renewForeignPlayer}
-                onRelease={releaseForeign}
-                onScout={scoutForeign}
-                onOfferCandidate={offerScoutedForeign}
-              />
-            ) : null}
-
-            {game.seasonPhase !== 'OFFSEASON' ? (
-              <ManagerDirectivePanel
-                game={game}
-                players={managerPlayerOptions}
-                onCallUp={requestWeeklyCallUp}
-                onBattingOrder={requestWeeklyBattingOrder}
-                onUsage={requestWeeklyUsage}
-                onForce={forceWeeklyDirective}
-              />
-            ) : null}
-
-            {game.seasonPhase === 'OFFSEASON' ? (
-              <section className="panel">
-                <p className="panel-kicker">GM CAREER MARKET</p>
-                <h2 className="mt-1 text-xl font-black">
-                  {game.career?.employmentStatus === 'FREE_AGENT'
-                    ? '다음 단장직을 선택하세요'
-                    : `${game.season + 1}시즌으로 이동`}
-                </h2>
-                {game.career?.employmentStatus === 'FREE_AGENT' ? (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                    {game.career.jobOffers.map((offer) => (
-                      <JobOfferCard key={offer.id} offer={offer} game={game} onAccept={acceptJob} />
-                    ))}
-                  </div>
-                ) : (
-                  <>
-                    <p className="mt-3 text-sm leading-6 text-[#667085]">
-                      {game.offseason?.stage === 'READY'
-                        ? '스토브리그 준비를 마쳤습니다. 새 시즌에도 정규시즌과 가을야구가 반복됩니다.'
-                        : '재계약·FA·외국인·스태프·광고·스프링캠프 업무를 마쳐야 다음 시즌을 시작할 수 있습니다.'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={beginNextSeason}
-                      disabled={game.offseason?.stage !== 'READY'}
-                      className="primary-action mt-4 w-full sm:w-auto"
-                    >
-                      {game.season + 1}시즌 시작
-                    </button>
-                  </>
-                )}
+                <div className="mt-5 space-y-3">
+                  <TrustBar label="팬 신뢰" value={selectedTeam.fanTrust} />
+                  <TrustBar label="감독 신뢰" value={selectedTeam.managerTrust} />
+                  <TrustBar label="육성 집중" value={selectedTeam.developmentFocus} />
+                  <TrustBar label="의료 준비" value={selectedTeam.medicalReadiness} />
+                </div>
+                <p className="mt-4 border-t border-white/10 pt-3 text-xs font-bold text-white/65">
+                  출전 불가·재활 {unavailablePlayers}명
+                </p>
               </section>
-            ) : (
+
               <section className="panel">
-                <p className="panel-kicker">ONE BIG MOVE</p>
-                <h2 className="mt-1 text-xl font-black">
-                  {game.seasonPhase === 'POSTSEASON'
-                    ? '가을야구 라운드 운영 방향'
-                    : '이번 주 주요 행동 1개'}
-                </h2>
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {WEEKLY_ACTIONS.map((action) => (
-                    <button
-                      key={action.id}
-                      type="button"
-                      aria-pressed={selectedAction === action.id}
-                      onClick={() => setSelectedAction(action.id)}
-                      className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
+                <p className="panel-kicker">지난주 결과</p>
+                <div className="mt-3 space-y-2">
+                  {selectedGames && selectedGames.length > 0 ? (
+                    selectedGames.map((fixture) => (
+                      <GameLine
+                        key={`${fixture.date}-${fixture.homeTeamId}-${fixture.awayTeamId}`}
+                        game={game}
+                        fixture={fixture}
+                        peopleSnapshot={peopleSnapshot}
+                      />
+                    ))
+                  ) : (
+                    <p className="text-sm text-[#77808f]">아직 진행한 경기가 없습니다.</p>
+                  )}
+                </div>
+              </section>
+
+              {currentWeeklyEvent ? (
+                <WeeklyEventPanel
+                  event={currentWeeklyEvent}
+                  targetPlayerName={playerNameForEvent(
+                    currentWeeklyEvent.targetPlayerId,
+                    managerPlayerOptions,
+                  )}
+                  relatedTeamName={
+                    game.teams.find((team) => team.id === currentWeeklyEvent.relatedTeamId)?.name
+                  }
+                  onResolve={resolveWeeklyEvent}
+                />
+              ) : null}
+            </aside>
+
+            <div className="space-y-4">
+              {game.postseason ? <PostseasonCard game={game} /> : null}
+
+              <section className="panel">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="panel-kicker">MONDAY BRIEF</p>
+                    <h2 className="mt-1 text-xl font-black">이번 주 핵심 보고</h2>
+                  </div>
+                  <span className="rounded-full bg-[#f4efe5] px-3 py-1 text-xs font-bold text-[#667085]">
+                    {game.reports.length}건
+                  </span>
+                </div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                  {game.reports.map((report) => (
+                    <article
+                      key={report.id}
+                      className={`report-card report-${report.severity.toLowerCase()}`}
                     >
-                      <strong>{action.title}</strong>
-                      <span>{action.description}</span>
-                    </button>
+                      <span>{report.category}</span>
+                      <h3>{report.title}</h3>
+                      <p>{report.body}</p>
+                    </article>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={playNextWeek}
-                  disabled={Boolean(currentWeeklyEvent)}
-                  className="primary-action mt-4 w-full sm:w-auto"
-                >
-                  {currentWeeklyEvent
-                    ? '핵심 안건 결정 후 진행 가능'
-                    : game.seasonPhase === 'POSTSEASON'
-                      ? '선택 적용하고 이번 라운드 진행'
-                      : '선택 적용하고 다음 주로'}
-                </button>
+              </section>
+
+              {game.seasonPhase !== 'OFFSEASON' ? (
+                <section className="panel">
+                  <p className="panel-kicker">ONE BIG MOVE</p>
+                  <h2 className="mt-1 text-xl font-black">
+                    {game.seasonPhase === 'POSTSEASON'
+                      ? '가을야구 라운드 운영 방향'
+                      : '이번 주 주요 행동 1개'}
+                  </h2>
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    {WEEKLY_ACTIONS.map((action) => (
+                      <button
+                        key={action.id}
+                        type="button"
+                        aria-pressed={selectedAction === action.id}
+                        onClick={() => setSelectedAction(action.id)}
+                        className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
+                      >
+                        <strong>{action.title}</strong>
+                        <span>{action.description}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={playNextWeek}
+                    disabled={Boolean(currentWeeklyEvent)}
+                    className="primary-action mt-4 w-full sm:w-auto"
+                  >
+                    {currentWeeklyEvent
+                      ? '핵심 안건 결정 후 진행 가능'
+                      : game.seasonPhase === 'POSTSEASON'
+                        ? '선택 적용하고 이번 라운드 진행'
+                        : '선택 적용하고 다음 주로'}
+                  </button>
+                </section>
+              ) : (
+                <section className="panel">
+                  <p className="panel-kicker">NEXT OFFICE</p>
+                  <h2 className="mt-1 text-xl font-black">스토브리그 업무가 열려 있습니다</h2>
+                  <p className="mt-3 text-sm leading-6 text-[#667085]">
+                    재계약·FA·외국인·스태프·광고·스프링캠프는 상단 스토브리그 메뉴에서 진행하세요.
+                  </p>
+                  <button
+                    type="button"
+                    className="primary-action mt-4"
+                    onClick={() => setGameView('STOVE')}
+                  >
+                    스토브리그로 이동
+                  </button>
+                </section>
+              )}
+            </div>
+
+            <aside className="panel h-fit">
+              <div className="flex items-end justify-between">
+                <div>
+                  <p className="panel-kicker">{game.season} KBO</p>
+                  <h2 className="mt-1 text-xl font-black">리그 순위</h2>
+                </div>
+                <span className="text-[10px] font-semibold text-[#8a92a0]">
+                  {game.seasonRules?.sourceStatus === 'OFFICIAL' ? '공식 연도 규칙' : '승계 규칙'}
+                </span>
+              </div>
+              <div className="mt-4 overflow-x-auto">
+                <table className="standings-table">
+                  <thead>
+                    <tr>
+                      <th>순위</th>
+                      <th>팀</th>
+                      <th>경기</th>
+                      <th>승률</th>
+                      <th>게임차</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {standings.map((team, index) => (
+                      <tr
+                        key={team.id}
+                        className={team.id === game.selectedTeamId ? 'standings-selected' : ''}
+                      >
+                        <td>{index + 1}</td>
+                        <td className="font-bold">{team.shortName}</td>
+                        <td>{team.games}</td>
+                        <td>{winningPercentage(team).toFixed(3).replace(/^0/, '')}</td>
+                        <td>{gamesBehind(standings[0], team)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </aside>
+          </div>
+        ) : null}
+
+        {gameView === 'MARKET' ? (
+          <div className="mt-5 grid gap-4 xl:grid-cols-2">
+            <div className="space-y-4">
+              <OfficeViewHeader
+                kicker="PLAYER ACQUISITION"
+                title="트레이드·국내 계약"
+                description="트레이드 제안, 장기계약, 포스팅과 국내 선수 시장을 한곳에서 관리합니다."
+              />
+              {game.seasonPhase !== 'OFFSEASON' ? (
+                <MarketHub
+                  game={game}
+                  peopleSnapshot={peopleSnapshot}
+                  onAcceptTrade={acceptTrade}
+                  onRejectTrade={rejectTrade}
+                  onProposeTrade={proposeTrade}
+                  onExtension={offerDomesticExtension}
+                  onPostingDecision={decidePosting}
+                  onAdvancePosting={runPostingMarket}
+                />
+              ) : (
+                <section className="panel">
+                  <p className="panel-kicker">OFFSEASON MARKET</p>
+                  <h2 className="mt-1 text-xl font-black">재계약·FA 시장 진행 중</h2>
+                  <p className="mt-3 text-sm leading-6 text-[#667085]">
+                    오프시즌 국내 재계약과 FA 계약은 스토브리그 메뉴의 현재 단계에서 처리합니다.
+                  </p>
+                  <button
+                    type="button"
+                    className="secondary-action mt-4"
+                    onClick={() => setGameView('STOVE')}
+                  >
+                    스토브리그로 이동
+                  </button>
+                </section>
+              )}
+            </div>
+            <div className="space-y-4">
+              <OfficeViewHeader
+                kicker="INTERNATIONAL DESK"
+                title="외국인 선수 계약"
+                description="재계약, 결별, 신규 스카우팅과 시즌 중 대체 외국인을 관리합니다."
+              />
+              {(game.seasonPhase === 'OFFSEASON' && game.offseason?.stage === 'FOREIGN_PLAYERS') ||
+              game.foreignScoutCandidates?.some(
+                (candidate) => candidate.targetTeamId === game.selectedTeamId,
+              ) ? (
+                <ForeignContractHub
+                  game={game}
+                  peopleSnapshot={peopleSnapshot}
+                  onRenew={renewForeignPlayer}
+                  onRelease={releaseForeign}
+                  onScout={scoutForeign}
+                  onOfferCandidate={offerScoutedForeign}
+                />
+              ) : (
+                <section className="panel">
+                  <p className="text-sm leading-6 text-[#667085]">
+                    외국인 계약 단계 또는 시즌 중 교체 안건이 열리면 이곳에서 후보 보고서와 협상을
+                    진행할 수 있습니다.
+                  </p>
+                </section>
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {gameView === 'FINANCE' ? (
+          <div className="mt-5 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+            <div className="lg:col-span-2 xl:col-span-3">
+              <OfficeViewHeader
+                kicker="CLUB OPERATIONS"
+                title="재정·구단 운영"
+                description="현금, 수입·지출, 구단주 평가, 단장 계약과 스태프 구성을 함께 확인합니다."
+              />
+            </div>
+            <FinancePanel game={game} />
+            <CareerCard game={game} />
+            <StaffOfficePanel game={game} />
+          </div>
+        ) : null}
+
+        {gameView === 'STOVE' ? (
+          <div className="mt-5 space-y-4">
+            <OfficeViewHeader
+              kicker="OFFSEASON COMMAND CENTER"
+              title="스토브리그"
+              description="국내 재계약부터 FA, 외국인, 스태프, 광고, 스프링캠프까지 순서대로 시즌을 준비합니다."
+            />
+            {game.seasonPhase === 'OFFSEASON' ? (
+              <>
+                {game.career?.employmentStatus === 'EMPLOYED' ? (
+                  <StoveLeagueHub
+                    game={game}
+                    peopleSnapshot={peopleSnapshot}
+                    onAdvanceStage={advanceStoveStage}
+                    onDraftProspect={draftAmateur}
+                    onRenewDomestic={renewDomestic}
+                    onSendToFa={sendPlayerToFa}
+                    onOfferFa={offerFreeAgent}
+                    onChooseStaff={setStaffPlan}
+                    onChooseSponsor={setSponsor}
+                    onChooseCamp={setSpringCamp}
+                  />
+                ) : null}
+
+                {game.offseason?.stage === 'FOREIGN_PLAYERS' ? (
+                  <ForeignContractHub
+                    game={game}
+                    peopleSnapshot={peopleSnapshot}
+                    onRenew={renewForeignPlayer}
+                    onRelease={releaseForeign}
+                    onScout={scoutForeign}
+                    onOfferCandidate={offerScoutedForeign}
+                  />
+                ) : null}
+
+                <section className="panel">
+                  <p className="panel-kicker">GM CAREER MARKET</p>
+                  <h2 className="mt-1 text-xl font-black">
+                    {game.career?.employmentStatus === 'FREE_AGENT'
+                      ? '다음 단장직을 선택하세요'
+                      : `${game.season + 1}시즌으로 이동`}
+                  </h2>
+                  {game.career?.employmentStatus === 'FREE_AGENT' ? (
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      {game.career.jobOffers.map((offer) => (
+                        <JobOfferCard
+                          key={offer.id}
+                          offer={offer}
+                          game={game}
+                          onAccept={acceptJob}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <p className="mt-3 text-sm leading-6 text-[#667085]">
+                        {game.offseason?.stage === 'READY'
+                          ? '스토브리그 준비를 마쳤습니다. 새 시즌에도 정규시즌과 가을야구가 반복됩니다.'
+                          : '재계약·FA·외국인·스태프·광고·스프링캠프 업무를 마쳐야 다음 시즌을 시작할 수 있습니다.'}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={beginNextSeason}
+                        disabled={game.offseason?.stage !== 'READY'}
+                        className="primary-action mt-4 w-full sm:w-auto"
+                      >
+                        {game.season + 1}시즌 시작
+                      </button>
+                    </>
+                  )}
+                </section>
+              </>
+            ) : (
+              <section className="panel">
+                <h2 className="text-xl font-black">정규시즌 진행 중</h2>
+                <p className="mt-3 text-sm leading-6 text-[#667085]">
+                  시즌 종료 후 포스트시즌이 끝나면 다음 스토브리그 업무가 이 메뉴에 열립니다.
+                </p>
               </section>
             )}
           </div>
+        ) : null}
 
-          <aside className="panel h-fit">
-            <div className="flex items-end justify-between">
-              <div>
-                <p className="panel-kicker">{game.season} KBO</p>
-                <h2 className="mt-1 text-xl font-black">리그 순위</h2>
+        {gameView === 'ROSTER' ? (
+          <>
+            <div className="mt-5">
+              <OfficeViewHeader
+                kicker="BASEBALL OPERATIONS"
+                title="선수단 관리"
+                description="1군·2군·재활군 분류, 퓨처스 육성, 능력 평가와 감독 기용 협의를 관리합니다."
+              />
+            </div>
+
+            <div className="mt-4">
+              <FuturesLeaguePanel game={game} peopleSnapshot={peopleSnapshot} />
+            </div>
+
+            <RosterManagementPanel
+              players={rosterManagementPlayers}
+              rules={game.seasonRules ?? rulesForSeason(baseRules, game.season)}
+              onMoveToFutures={(playerId) => changePlayerLevel(playerId, 'FUTURES')}
+              onRequestCallUp={requestWeeklyCallUp}
+              onApproveReturn={approveReturn}
+            />
+
+            {game.seasonPhase !== 'OFFSEASON' ? (
+              <div className="mt-4">
+                <ManagerDirectivePanel
+                  game={game}
+                  players={managerPlayerOptions}
+                  onCallUp={requestWeeklyCallUp}
+                  onBattingOrder={requestWeeklyBattingOrder}
+                  onUsage={requestWeeklyUsage}
+                  onForce={forceWeeklyDirective}
+                />
               </div>
-              <span className="text-[10px] font-semibold text-[#8a92a0]">
-                {game.seasonRules?.sourceStatus === 'OFFICIAL' ? '공식 연도 규칙' : '승계 규칙'}
-              </span>
-            </div>
-            <div className="mt-4 overflow-x-auto">
-              <table className="standings-table">
-                <thead>
-                  <tr>
-                    <th>순위</th>
-                    <th>팀</th>
-                    <th>경기</th>
-                    <th>승률</th>
-                    <th>게임차</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {standings.map((team, index) => (
-                    <tr
-                      key={team.id}
-                      className={team.id === game.selectedTeamId ? 'standings-selected' : ''}
+            ) : null}
+
+            <section className="panel mt-4" aria-label="선수단">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                <div>
+                  <p className="panel-kicker">ORGANIZATION</p>
+                  <h2 className="mt-1 text-2xl font-black">
+                    {selectedOrganization?.officialName} 선수단
+                  </h2>
+                  <p className="mt-2 max-w-3xl text-xs leading-5 text-[#667085]">
+                    KBO가 2026년 2월 10일 공시한 등록 명단입니다. 위 1군·2군·재활군 분류는 공식
+                    엔트리 공시가 아니라 이 세이브의 단장 운영 상태로 저장됩니다.
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-[11px] font-bold text-[#526077]">
+                  <span className="roster-count">
+                    선수 {selectedOrganization?.declaredCounts.players ?? 0}명
+                  </span>
+                  <span className="roster-count">
+                    스태프{' '}
+                    {(selectedOrganization?.declaredCounts.managers ?? 0) +
+                      (selectedOrganization?.declaredCounts.coaches ?? 0)}
+                    명
+                  </span>
+                  <a
+                    href={peopleSnapshot.source.pageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="roster-count text-[#a13d2d]"
+                  >
+                    공식 출처 ↗
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-5 flex flex-col gap-3 border-y border-[#172238]/10 py-3 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    className={`roster-tab ${rosterTab === 'PLAYERS' ? 'roster-tab-active' : ''}`}
+                    onClick={() => {
+                      setRosterTab('PLAYERS');
+                      setPositionFilter('ALL');
+                      setRosterVisible(12);
+                    }}
+                  >
+                    선수
+                  </button>
+                  <button
+                    type="button"
+                    className={`roster-tab ${rosterTab === 'STAFF' ? 'roster-tab-active' : ''}`}
+                    onClick={() => {
+                      setRosterTab('STAFF');
+                      setPositionFilter('ALL');
+                      setRosterVisible(12);
+                    }}
+                  >
+                    감독·코치
+                  </button>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  {rosterTab === 'PLAYERS' ? (
+                    <select
+                      aria-label="포지션 필터"
+                      value={positionFilter}
+                      onChange={(event) => {
+                        setPositionFilter(event.target.value as PositionFilter);
+                        setRosterVisible(12);
+                      }}
+                      className="roster-control"
                     >
-                      <td>{index + 1}</td>
-                      <td className="font-bold">{team.shortName}</td>
-                      <td>{team.games}</td>
-                      <td>{winningPercentage(team).toFixed(3).replace(/^0/, '')}</td>
-                      <td>{gamesBehind(standings[0], team)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </aside>
-        </div>
+                      <option value="ALL">전체 포지션</option>
+                      <option value="PITCHER">투수</option>
+                      <option value="CATCHER">포수</option>
+                      <option value="INFIELDER">내야수</option>
+                      <option value="OUTFIELDER">외야수</option>
+                    </select>
+                  ) : null}
+                  <input
+                    type="search"
+                    value={rosterQuery}
+                    onChange={(event) => {
+                      setRosterQuery(event.target.value);
+                      setRosterVisible(12);
+                    }}
+                    placeholder="이름 검색"
+                    aria-label="선수단 이름 검색"
+                    className="roster-control min-w-52"
+                  />
+                </div>
+              </div>
 
-        <div className="mt-4">
-          <FuturesLeaguePanel game={game} peopleSnapshot={peopleSnapshot} />
-        </div>
+              <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                {rosterPeople.slice(0, rosterVisible).map((person) => (
+                  <PersonCard
+                    key={person.id}
+                    person={person}
+                    blurb={blurbByPersonId.get(person.id) ?? '공식 등록 정보 확인 완료.'}
+                    assignment={
+                      person.kind === 'PLAYER'
+                        ? (assignmentByPlayerId.get(person.id as unknown as PlayerId)?.level ??
+                          'REGISTERED')
+                        : undefined
+                    }
+                    health={
+                      person.kind === 'PLAYER'
+                        ? healthByPlayerId.get(person.id as unknown as PlayerId)
+                        : undefined
+                    }
+                    scoutingReport={
+                      person.kind === 'PLAYER'
+                        ? scoutingByPlayerId.get(person.id as unknown as PlayerId)
+                        : undefined
+                    }
+                    contractProfile={
+                      person.kind === 'PLAYER'
+                        ? contractProfileByPlayerId.get(person.id as unknown as PlayerId)
+                        : undefined
+                    }
+                    playerContract={
+                      person.kind === 'PLAYER'
+                        ? activeContractByPlayerId.get(person.id as unknown as PlayerId)
+                        : undefined
+                    }
+                    onAssign={changePlayerLevel}
+                    onApproveReturn={approveReturn}
+                  />
+                ))}
+              </div>
 
-        <RosterManagementPanel
-          players={rosterManagementPlayers}
-          rules={game.seasonRules ?? rulesForSeason(baseRules, game.season)}
-          onMoveToFutures={(playerId) => changePlayerLevel(playerId, 'FUTURES')}
-          onRequestCallUp={requestWeeklyCallUp}
-          onApproveReturn={approveReturn}
-        />
-
-        <section className="panel mt-4" aria-label="선수단">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="panel-kicker">ORGANIZATION</p>
-              <h2 className="mt-1 text-2xl font-black">
-                {selectedOrganization?.officialName} 선수단
-              </h2>
-              <p className="mt-2 max-w-3xl text-xs leading-5 text-[#667085]">
-                KBO가 2026년 2월 10일 공시한 등록 명단입니다. 위 1군·2군·재활군 분류는 공식 엔트리
-                공시가 아니라 이 세이브의 단장 운영 상태로 저장됩니다.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 text-[11px] font-bold text-[#526077]">
-              <span className="roster-count">
-                선수 {selectedOrganization?.declaredCounts.players ?? 0}명
-              </span>
-              <span className="roster-count">
-                스태프{' '}
-                {(selectedOrganization?.declaredCounts.managers ?? 0) +
-                  (selectedOrganization?.declaredCounts.coaches ?? 0)}
-                명
-              </span>
-              <a
-                href={peopleSnapshot.source.pageUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="roster-count text-[#a13d2d]"
-              >
-                공식 출처 ↗
-              </a>
-            </div>
-          </div>
-
-          <div className="mt-5 flex flex-col gap-3 border-y border-[#172238]/10 py-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-2">
-              <button
-                type="button"
-                className={`roster-tab ${rosterTab === 'PLAYERS' ? 'roster-tab-active' : ''}`}
-                onClick={() => {
-                  setRosterTab('PLAYERS');
-                  setPositionFilter('ALL');
-                  setRosterVisible(12);
-                }}
-              >
-                선수
-              </button>
-              <button
-                type="button"
-                className={`roster-tab ${rosterTab === 'STAFF' ? 'roster-tab-active' : ''}`}
-                onClick={() => {
-                  setRosterTab('STAFF');
-                  setPositionFilter('ALL');
-                  setRosterVisible(12);
-                }}
-              >
-                감독·코치
-              </button>
-            </div>
-            <div className="flex flex-col gap-2 sm:flex-row">
-              {rosterTab === 'PLAYERS' ? (
-                <select
-                  aria-label="포지션 필터"
-                  value={positionFilter}
-                  onChange={(event) => {
-                    setPositionFilter(event.target.value as PositionFilter);
-                    setRosterVisible(12);
-                  }}
-                  className="roster-control"
-                >
-                  <option value="ALL">전체 포지션</option>
-                  <option value="PITCHER">투수</option>
-                  <option value="CATCHER">포수</option>
-                  <option value="INFIELDER">내야수</option>
-                  <option value="OUTFIELDER">외야수</option>
-                </select>
+              {rosterPeople.length === 0 ? (
+                <p className="py-8 text-center text-sm text-[#77808f]">검색 결과가 없습니다.</p>
               ) : null}
-              <input
-                type="search"
-                value={rosterQuery}
-                onChange={(event) => {
-                  setRosterQuery(event.target.value);
-                  setRosterVisible(12);
-                }}
-                placeholder="이름 검색"
-                aria-label="선수단 이름 검색"
-                className="roster-control min-w-52"
-              />
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {rosterPeople.slice(0, rosterVisible).map((person) => (
-              <PersonCard
-                key={person.id}
-                person={person}
-                blurb={blurbByPersonId.get(person.id) ?? '공식 등록 정보 확인 완료.'}
-                assignment={
-                  person.kind === 'PLAYER'
-                    ? (assignmentByPlayerId.get(person.id as unknown as PlayerId)?.level ??
-                      'REGISTERED')
-                    : undefined
-                }
-                health={
-                  person.kind === 'PLAYER'
-                    ? healthByPlayerId.get(person.id as unknown as PlayerId)
-                    : undefined
-                }
-                scoutingReport={
-                  person.kind === 'PLAYER'
-                    ? scoutingByPlayerId.get(person.id as unknown as PlayerId)
-                    : undefined
-                }
-                contractProfile={
-                  person.kind === 'PLAYER'
-                    ? contractProfileByPlayerId.get(person.id as unknown as PlayerId)
-                    : undefined
-                }
-                playerContract={
-                  person.kind === 'PLAYER'
-                    ? activeContractByPlayerId.get(person.id as unknown as PlayerId)
-                    : undefined
-                }
-                onAssign={changePlayerLevel}
-                onApproveReturn={approveReturn}
-              />
-            ))}
-          </div>
-
-          {rosterPeople.length === 0 ? (
-            <p className="py-8 text-center text-sm text-[#77808f]">검색 결과가 없습니다.</p>
-          ) : null}
-          {rosterVisible < rosterPeople.length ? (
-            <button
-              type="button"
-              className="secondary-action mx-auto mt-5 block"
-              onClick={() => setRosterVisible((current) => current + 12)}
-            >
-              12명 더 보기 · {rosterPeople.length - rosterVisible}명 남음
-            </button>
-          ) : null}
-        </section>
+              {rosterVisible < rosterPeople.length ? (
+                <button
+                  type="button"
+                  className="secondary-action mx-auto mt-5 block"
+                  onClick={() => setRosterVisible((current) => current + 12)}
+                >
+                  12명 더 보기 · {rosterPeople.length - rosterVisible}명 남음
+                </button>
+              ) : null}
+            </section>
+          </>
+        ) : null}
         <ProductFooter />
       </div>
     </main>
+  );
+}
+
+function OfficeViewHeader({
+  kicker,
+  title,
+  description,
+}: {
+  readonly kicker: string;
+  readonly title: string;
+  readonly description: string;
+}) {
+  return (
+    <section className="office-view-header">
+      <p className="panel-kicker">{kicker}</p>
+      <h2>{title}</h2>
+      <p>{description}</p>
+    </section>
   );
 }
 

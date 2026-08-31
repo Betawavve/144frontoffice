@@ -138,11 +138,97 @@ button {
 .decision-card:focus-visible,
 .primary-action:focus-visible,
 .secondary-action:focus-visible,
+.office-nav-item:focus-visible,
 .roster-tab:focus-visible,
 .assignment-button:focus-visible,
 .roster-control:focus-visible {
   outline: 2px solid #a13d2d;
   outline-offset: 3px;
+}
+
+.office-nav {
+  overflow-x: auto;
+  border: 1px solid rgba(23, 34, 56, 0.13);
+  border-radius: 1.05rem;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: 0 12px 30px rgba(23, 34, 56, 0.05);
+}
+
+.office-nav-track {
+  display: grid;
+  min-width: 760px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.office-nav-item {
+  display: flex;
+  min-height: 4.4rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 0;
+  border-right: 1px solid rgba(23, 34, 56, 0.09);
+  background: transparent;
+  padding: 0.8rem 1rem;
+  color: #526077;
+  text-align: left;
+  transition: 150ms ease;
+}
+
+.office-nav-item:last-child {
+  border-right: 0;
+}
+
+.office-nav-item:hover {
+  background: rgba(161, 61, 45, 0.06);
+}
+
+.office-nav-item strong {
+  color: #172238;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.office-nav-item span {
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.office-nav-item-active {
+  background: #172238;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.office-nav-item-active:hover {
+  background: #172238;
+}
+
+.office-nav-item-active strong {
+  color: white;
+}
+
+.office-view-header {
+  border-left: 4px solid #a13d2d;
+  border-radius: 0 1rem 1rem 0;
+  background: #172238;
+  padding: 1.2rem 1.35rem;
+  color: white;
+  box-shadow: 0 14px 36px rgba(23, 34, 56, 0.12);
+}
+
+.office-view-header h2 {
+  margin-top: 0.25rem;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: -0.035em;
+}
+
+.office-view-header > p:last-child {
+  margin-top: 0.45rem;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 0.76rem;
+  line-height: 1.35rem;
 }
 
 .team-choice strong {
@@ -426,6 +512,15 @@ button {
 }
 
 @media (max-width: 520px) {
+  .office-nav-track {
+    min-width: 670px;
+  }
+
+  .office-nav-item {
+    min-height: 4rem;
+    padding: 0.7rem 0.8rem;
+  }
+
   .team-choice {
     min-height: 5.8rem;
   }

@@ -13,6 +13,7 @@ import {
   chooseSpringCampPlan,
   chooseStaffPlan,
   createNewGame,
+  createNewGameFromStoveLeague,
   createOffseasonState,
   domesticRenewalQuote,
   freeAgentQuote,
@@ -54,6 +55,56 @@ const seeds: PlayerSimulationSeed[] = teams.flatMap((teamId) =>
 );
 
 describe('stove league', () => {
+  it('starts a new 2026 career in November 2025 before renewals, FA, and foreign contracts', () => {
+    const foreignPlayerId = 'a-opening-foreign' as PlayerId;
+    const opening = createNewGameFromStoveLeague(
+      snapshot,
+      'a' as TeamId,
+      'opening-stove-seed',
+      'opening-stove-save',
+      '0.14.0',
+      [
+        ...seeds,
+        {
+          playerId: foreignPlayerId,
+          teamId: 'a' as TeamId,
+          position: 'PITCHER',
+          foreignCategory: 'STANDARD_FOREIGN',
+        },
+      ],
+      rules,
+    );
+
+    expect(opening).toMatchObject({
+      season: 2025,
+      currentDate: '2025-11-01',
+      seasonPhase: 'OFFSEASON',
+      offseason: {
+        nextSeason: 2026,
+        stage: 'DOMESTIC_RENEWALS',
+        completedStages: ['ROSTER_REVIEW', 'AMATEUR_DRAFT'],
+      },
+    });
+    expect(
+      opening.playerContracts?.every(
+        (contract) => contract.startSeason === 2025 && contract.endSeason === 2025,
+      ),
+    ).toBe(true);
+    expect(
+      opening.foreignNegotiations?.find((entry) => entry.playerId === foreignPlayerId),
+    ).toMatchObject({ status: 'ELIGIBLE', attempts: 0 });
+
+    const selectedDomesticCount =
+      opening.playerContracts?.filter(
+        (contract) => contract.teamId === ('a' as TeamId) && contract.kind === 'DOMESTIC',
+      ).length ?? 0;
+    const faMarket = advanceOffseasonStage(opening);
+    expect(faMarket.offseason?.stage).toBe('FA_MARKET');
+    expect(
+      faMarket.offseason?.freeAgents.filter((entry) => entry.originalTeamId === ('a' as TeamId)),
+    ).toHaveLength(selectedDomesticCount);
+  });
+
   it('requires the full workflow and resolves renewal, FA, staff, sponsor, and camp decisions', () => {
     const created = createNewGame(
       snapshot,

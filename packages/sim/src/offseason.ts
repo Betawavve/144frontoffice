@@ -531,18 +531,7 @@ function openFreeAgentMarket(
   const ratings = new Map(
     state.truePlayerRatings?.map((rating) => [rating.playerId, rating]) ?? [],
   );
-  const releasedPlayerIds = new Set(
-    state.organizationAssignments
-      ?.filter(
-        (assignment) =>
-          assignment.teamId === state.selectedTeamId && assignment.level === 'FREE_AGENT',
-      )
-      .map((assignment) => assignment.playerId) ?? [],
-  );
-  const selectedExpiring = expiring.filter(
-    (contract) =>
-      contract.teamId === state.selectedTeamId && releasedPlayerIds.has(contract.playerId),
-  );
+  const selectedExpiring = expiring.filter((contract) => contract.teamId === state.selectedTeamId);
   const outsideCandidates = expiring
     .filter((contract) => contract.teamId !== state.selectedTeamId)
     .sort(
@@ -633,14 +622,41 @@ function closeFreeAgentMarket(
   const available = offseason.freeAgents.filter((entry) => entry.status === 'AVAILABLE');
   if (available.length === 0) return { state, offseason };
   const signingTeamByPlayer = new Map<PlayerId, GameState['teams'][number]['id']>();
+  const organizationLimit = state.seasonRules?.roster.organizationPlayerLimit ?? 68;
+  const rosterCounts = new Map(
+    state.teams.map((team) => [
+      team.id,
+      state.organizationAssignments?.filter(
+        (assignment) =>
+          assignment.teamId === team.id &&
+          !['OVERSEAS', 'MILITARY', 'FREE_AGENT'].includes(assignment.level),
+      ).length ?? 0,
+    ]),
+  );
   for (const entry of available) {
     if (entry.originalTeamId !== state.selectedTeamId) {
-      signingTeamByPlayer.set(entry.playerId, entry.originalTeamId);
+      assignToTeamWithRoom(
+        signingTeamByPlayer,
+        rosterCounts,
+        entry.playerId,
+        [entry.originalTeamId],
+        organizationLimit,
+      );
       continue;
     }
     const originalIndex = state.teams.findIndex((team) => team.id === entry.originalTeamId);
-    const destination = state.teams[(originalIndex + 1) % state.teams.length];
-    if (destination) signingTeamByPlayer.set(entry.playerId, destination.id);
+    const destinationOrder = [
+      ...state.teams.slice(originalIndex + 1),
+      ...state.teams.slice(0, originalIndex),
+      state.teams[originalIndex],
+    ].flatMap((team) => (team ? [team.id] : []));
+    assignToTeamWithRoom(
+      signingTeamByPlayer,
+      rosterCounts,
+      entry.playerId,
+      destinationOrder,
+      organizationLimit,
+    );
   }
   const contracts: PlayerContract[] = available.flatMap((entry) => {
     const teamId = signingTeamByPlayer.get(entry.playerId);
@@ -707,6 +723,21 @@ function closeFreeAgentMarket(
       }),
     },
   };
+}
+
+function assignToTeamWithRoom(
+  signings: Map<PlayerId, GameState['teams'][number]['id']>,
+  rosterCounts: Map<GameState['teams'][number]['id'], number>,
+  playerId: PlayerId,
+  destinationOrder: readonly GameState['teams'][number]['id'][],
+  organizationLimit: number,
+): void {
+  const destination = destinationOrder.find(
+    (teamId) => (rosterCounts.get(teamId) ?? 0) < organizationLimit,
+  );
+  if (!destination) return;
+  signings.set(playerId, destination);
+  rosterCounts.set(destination, (rosterCounts.get(destination) ?? 0) + 1);
 }
 
 function requireOffseason(state: GameState): OffseasonState {

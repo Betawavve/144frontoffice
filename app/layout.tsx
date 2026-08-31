@@ -14,11 +14,11 @@ const displayFont = Oswald({
 
 export const metadata: Metadata = {
   title: 'FRONT OFFICE 144',
-  description: '실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션',
+  description: '2025년 11월 스토브리그에서 2026시즌을 준비하는 주간 단장 시뮬레이션',
   metadataBase: new URL('https://front-office-144.dudgur1227765916.chatgpt.site'),
   openGraph: {
     title: 'FRONT OFFICE 144',
-    description: '실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션',
+    description: '2025년 11월 스토브리그에서 2026시즌을 준비하는 주간 단장 시뮬레이션',
     url: 'https://front-office-144.dudgur1227765916.chatgpt.site',
     images: [
       {
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'FRONT OFFICE 144',
-    description: '실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션',
+    description: '2025년 11월 스토브리그에서 2026시즌을 준비하는 주간 단장 시뮬레이션',
     images: ['https://front-office-144.dudgur1227765916.chatgpt.site/og.png'],
   },
 };

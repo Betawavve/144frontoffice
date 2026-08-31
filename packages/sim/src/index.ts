@@ -225,6 +225,87 @@ export function createNewGame(
   return initialState;
 }
 
+export function createNewGameFromStoveLeague(
+  snapshot: LeagueSnapshot,
+  selectedTeamId: TeamId,
+  seed: string,
+  saveId: string,
+  gameVersion = '0.14.0',
+  registeredPlayers: readonly PlayerSimulationSeed[] = [],
+  seasonRules?: KboSeasonRules,
+): GameState {
+  const targetSeason = snapshot.season;
+  const priorSeason = targetSeason - 1;
+  const startDate = `${priorSeason}-11-01`;
+  const seeded = createNewGame(
+    snapshot,
+    selectedTeamId,
+    seed,
+    saveId,
+    gameVersion,
+    registeredPlayers,
+    seasonRules,
+  );
+  const stoveState: GameState = {
+    ...seeded,
+    season: priorSeason,
+    currentDate: startDate,
+    week: 1,
+    lastWeekGames: [],
+    organizationAssignments: seeded.organizationAssignments?.map((assignment) => ({
+      ...assignment,
+      effectiveDate: startDate,
+    })),
+    playerHealth: seeded.playerHealth?.map((health) => ({
+      ...health,
+      updatedDate: startDate,
+    })),
+    scoutingReports: createScoutingReportsForTeam(
+      seed,
+      selectedTeamId,
+      startDate,
+      seeded.truePlayerRatings ?? [],
+    ),
+    playerContracts: seeded.playerContracts?.map((contract) => ({
+      ...contract,
+      id: `player-contract:${priorSeason}:${contract.playerId}:opening-stove`,
+      startSeason: priorSeason,
+      endSeason: priorSeason,
+    })),
+    weeklyEvents: [],
+    seasonPhase: 'OFFSEASON',
+    reports: [
+      {
+        id: 'opening-stove-league',
+        category: 'ROSTER',
+        severity: 'ACTION',
+        title: `${targetSeason}시즌 스토브리그 취임`,
+        body: `${priorSeason}년 11월입니다. 2026 등록 스냅샷을 바탕으로 구성한 게임 생성 시나리오에서 국내 선수 재계약, FA, 외국인 선수 계약부터 직접 준비합니다.`,
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+    ],
+    updatedAt: `${startDate}T00:00:00.000Z`,
+  };
+  const random = SeededPrng.restore(stoveState.rngState);
+  const offseason = createOffseasonState(stoveState, random);
+  return {
+    ...stoveState,
+    rngState: random.state,
+    offseason: {
+      ...offseason,
+      stage: 'DOMESTIC_RENEWALS',
+      completedStages: ['ROSTER_REVIEW', 'AMATEUR_DRAFT'],
+      amateurDraft: {
+        ...offseason.amateurDraft,
+        prospects: [],
+        selections: [],
+        nextOverallPick: 1,
+        status: 'COMPLETE',
+      },
+    },
+  };
+}
+
 export function ensureRegisteredPlayers(
   state: GameState,
   registeredPlayers: readonly PlayerSimulationSeed[],
