@@ -15,6 +15,8 @@
 
 Source: KBO, `2026 규정/규칙 변화`.
 
+구현 ruleset은 KBO 공식 2026 규정 페이지의 보유 정원 68명, 1군 등록 29명, 당일 출장 28명을 사용한다. Source: `https://www.koreabaseball.com/Kbo/League/GameManage2026.aspx`.
+
 ### KBO 선수등록현황
 
 확인 항목:

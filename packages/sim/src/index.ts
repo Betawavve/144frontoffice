@@ -14,6 +14,7 @@ import type {
   InjurySeverity,
   KboSeasonRules,
   LeagueSnapshot,
+  OrganizationAssignment,
   OrganizationLevel,
   PlayerContract,
   PlayerContractProfile,
@@ -56,7 +57,7 @@ export function createNewGame(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.6.0',
+  gameVersion = '0.7.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
 ): GameState {
@@ -117,14 +118,12 @@ export function createNewGame(
     selectedTeamId,
     teams,
     lastWeekGames: [],
-    organizationAssignments: registeredPlayers.map((player) => ({
-      playerId: player.playerId,
-      teamId: player.teamId,
-      level: 'REGISTERED',
-      effectiveDate: snapshot.snapshotDate,
-      sourceStatus: 'OFFICIAL',
-      gameGenerated: false,
-    })),
+    organizationAssignments: createInitialOrganizationAssignments(
+      registeredPlayers,
+      truePlayerRatings,
+      snapshot.snapshotDate,
+      seasonRules?.roster.activeRosterLimit ?? 29,
+    ),
     playerHealth: registeredPlayers.map((player) =>
       createHealthyPlayer(player, snapshot.snapshotDate),
     ),
@@ -249,9 +248,27 @@ export function ensureRegisteredPlayers(
         gameGenerated: true as const,
       })),
   ];
+  const combinedAssignments = [...hydratedAssignments, ...additions];
+  const shouldInitializeLevels =
+    combinedAssignments.length > 0 &&
+    combinedAssignments.every((assignment) => assignment.level === 'REGISTERED') &&
+    state.teams.every(
+      (team) =>
+        registeredPlayers.filter((player) => player.teamId === team.id).length >=
+        Math.min(15, activeRules?.roster.activeRosterLimit ?? 29),
+    );
+  const organizationAssignments = shouldInitializeLevels
+    ? createInitialOrganizationAssignments(
+        registeredPlayers,
+        truePlayerRatings,
+        state.currentDate,
+        activeRules?.roster.activeRosterLimit ?? 29,
+      )
+    : combinedAssignments;
+
   return {
     ...state,
-    organizationAssignments: [...hydratedAssignments, ...additions],
+    organizationAssignments,
     playerHealth: [...health, ...healthAdditions],
     truePlayerRatings,
     scoutingReports,
@@ -280,6 +297,55 @@ export function ensureRegisteredPlayers(
   };
 }
 
+function createInitialOrganizationAssignments(
+  players: readonly PlayerSimulationSeed[],
+  ratings: readonly PlayerTrueRating[],
+  effectiveDate: string,
+  activeLimit: number,
+): OrganizationAssignment[] {
+  const ratingsById = new Map(ratings.map((rating) => [rating.playerId, rating]));
+  const selectedIds = new Set<PlayerId>();
+  const teamIds = [...new Set(players.map((player) => player.teamId))];
+
+  const compareByRating = (left: PlayerSimulationSeed, right: PlayerSimulationSeed) => {
+    const ratingDifference =
+      (ratingsById.get(right.playerId)?.overall ?? 20) -
+      (ratingsById.get(left.playerId)?.overall ?? 20);
+    return ratingDifference || left.playerId.localeCompare(right.playerId);
+  };
+
+  for (const teamId of teamIds) {
+    const teamPlayers = players.filter((player) => player.teamId === teamId);
+    const pitchers = teamPlayers.filter((player) => player.position === 'PITCHER');
+    const catchers = teamPlayers.filter((player) => player.position === 'CATCHER');
+    const ordered = [...teamPlayers].sort(compareByRating);
+    const teamSelected = new Set<PlayerId>();
+
+    const select = (candidates: readonly PlayerSimulationSeed[], count: number) => {
+      for (const player of [...candidates].sort(compareByRating)) {
+        if (teamSelected.size >= activeLimit || count <= 0) break;
+        if (teamSelected.has(player.playerId)) continue;
+        teamSelected.add(player.playerId);
+        count -= 1;
+      }
+    };
+
+    select(pitchers, Math.min(13, activeLimit));
+    select(catchers, Math.min(2, Math.max(0, activeLimit - teamSelected.size)));
+    select(ordered, Math.max(0, activeLimit - teamSelected.size));
+    for (const playerId of teamSelected) selectedIds.add(playerId);
+  }
+
+  return players.map((player) => ({
+    playerId: player.playerId,
+    teamId: player.teamId,
+    level: selectedIds.has(player.playerId) ? 'KBO_ACTIVE' : 'FUTURES',
+    effectiveDate,
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  }));
+}
+
 export function assignPlayerToLevel(
   state: GameState,
   playerId: PlayerId,
@@ -291,6 +357,21 @@ export function assignPlayerToLevel(
   const health = state.playerHealth?.find((entry) => entry.playerId === playerId);
   if (level === 'KBO_ACTIVE' && health && health.availability !== 'AVAILABLE') {
     throw new Error('부상 또는 재활 중인 선수는 1군 계획에 넣을 수 없습니다.');
+  }
+  if (level === 'KBO_ACTIVE') {
+    const activeLimit = state.seasonRules?.roster.activeRosterLimit ?? 29;
+    const activeCount = assignments.filter(
+      (assignment) =>
+        assignment.teamId === current.teamId &&
+        assignment.playerId !== playerId &&
+        assignment.level === 'KBO_ACTIVE',
+    ).length;
+    if (activeCount >= activeLimit) {
+      throw new Error(`1군 등록 한도 ${activeLimit}명이 모두 찼습니다.`);
+    }
+  }
+  if (level === 'REHAB' && health && !['INJURED', 'REHAB'].includes(health.availability)) {
+    throw new Error('부상 또는 재활 판정을 받은 선수만 재활군으로 이동할 수 있습니다.');
   }
   if (current.level === level) return state;
   const rosterReport: GameGeneratedReport = {
@@ -346,6 +427,17 @@ export function approvePlayerReturn(state: GameState, playerId: PlayerId): GameS
             updatedDate: state.currentDate,
           }
         : entry,
+    ),
+    organizationAssignments: state.organizationAssignments?.map((assignment) =>
+      assignment.playerId === playerId
+        ? {
+            ...assignment,
+            level: 'FUTURES' as const,
+            effectiveDate: state.currentDate,
+            sourceStatus: 'GAME_GENERATED' as const,
+            gameGenerated: true,
+          }
+        : assignment,
     ),
     reports: [report, ...state.reports].slice(0, 6),
   };
@@ -789,11 +881,13 @@ function updatePlayerHealth(
   );
   let selectedNewInjuries = 0;
   let selectedRehabReady = 0;
+  const autoReturnedPlayerIds = new Set<PlayerId>();
 
   state.playerHealth = state.playerHealth.map((entry) => {
     const selected = entry.teamId === state.selectedTeamId;
     if (entry.availability === 'REHAB') {
       if (!selected && entry.rehabWeeks >= 1) {
+        autoReturnedPlayerIds.add(entry.playerId);
         return {
           ...entry,
           availability: 'AVAILABLE',
@@ -873,6 +967,33 @@ function updatePlayerHealth(
       rehabWeeks: 0,
       updatedDate: nextDate,
     };
+  });
+
+  const rehabPlayerIds = new Set(
+    state.playerHealth
+      .filter((entry) => ['INJURED', 'REHAB'].includes(entry.availability))
+      .map((entry) => entry.playerId),
+  );
+  state.organizationAssignments = state.organizationAssignments?.map((assignment) => {
+    if (autoReturnedPlayerIds.has(assignment.playerId)) {
+      return {
+        ...assignment,
+        level: 'FUTURES' as const,
+        effectiveDate: nextDate,
+        sourceStatus: 'GAME_GENERATED' as const,
+        gameGenerated: true,
+      };
+    }
+    if (rehabPlayerIds.has(assignment.playerId)) {
+      return {
+        ...assignment,
+        level: 'REHAB' as const,
+        effectiveDate: nextDate,
+        sourceStatus: 'GAME_GENERATED' as const,
+        gameGenerated: true,
+      };
+    }
+    return assignment;
   });
 
   const reports: GameGeneratedReport[] = [];

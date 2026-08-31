@@ -370,6 +370,9 @@ export interface KboSeasonRules {
   readonly roster: {
     readonly sourceUrl: string;
     readonly sourceStatus: SourceStatus;
+    readonly organizationPlayerLimit: number;
+    readonly activeRosterLimit: number;
+    readonly gameEligibleLimit: number;
     readonly standardForeignPlayersPerTeam: number;
     readonly asianQuotaPlayersPerTeam: number;
   };

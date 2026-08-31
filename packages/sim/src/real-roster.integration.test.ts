@@ -27,7 +27,7 @@ describe('official 2026 registration pool game integration', () => {
       'lg' as TeamId,
       'real-roster-integration',
       'real-roster-save',
-      '0.4.0',
+      '0.7.0',
       players,
       rules,
     );
@@ -44,6 +44,13 @@ describe('official 2026 registration pool game integration', () => {
     expect(initial.foreignNegotiations).toHaveLength(
       players.filter((player) => player.foreignCategory).length,
     );
+    for (const team of league.teams) {
+      expect(
+        initial.organizationAssignments?.filter(
+          (assignment) => assignment.teamId === team.id && assignment.level === 'KBO_ACTIVE',
+        ),
+      ).toHaveLength(29);
+    }
     expect(
       initial.playerContractProfiles
         ?.find((profile) => profile.playerId === ('kbo-2026-reg-kia-p-041' as PlayerId))

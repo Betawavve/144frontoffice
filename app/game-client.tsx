@@ -54,8 +54,9 @@ import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
 import ForeignContractHub from './foreign-contract-hub';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
+import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
 
-const build = createBuildIdentity('0.6.0');
+const build = createBuildIdentity('0.7.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -190,6 +191,19 @@ export default function GameClient({
       }));
     return [...officialPlayers, ...generatedPlayers];
   }, [assignmentByPlayerId, game, selectedOrganization]);
+  const rosterManagementPlayers = useMemo<RosterManagementPlayer[]>(
+    () =>
+      managerPlayerOptions.map((player) => {
+        const health = healthByPlayerId.get(player.playerId);
+        return {
+          ...player,
+          availability: health?.availability ?? 'AVAILABLE',
+          fatigue: health?.fatigue ?? 0,
+          overallRange: scoutingByPlayerId.get(player.playerId)?.overallRange,
+        };
+      }),
+    [healthByPlayerId, managerPlayerOptions, scoutingByPlayerId],
+  );
   const selectedPlayerHealth = useMemo(
     () => game?.playerHealth?.filter((health) => health.teamId === game.selectedTeamId) ?? [],
     [game],
@@ -806,6 +820,14 @@ export default function GameClient({
           </aside>
         </div>
 
+        <RosterManagementPanel
+          players={rosterManagementPlayers}
+          rules={game.seasonRules ?? rulesForSeason(baseRules, game.season)}
+          onMoveToFutures={(playerId) => changePlayerLevel(playerId, 'FUTURES')}
+          onRequestCallUp={requestWeeklyCallUp}
+          onApproveReturn={approveReturn}
+        />
+
         <section className="panel mt-4" aria-label="선수단">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -814,8 +836,8 @@ export default function GameClient({
                 {selectedOrganization?.officialName} 선수단
               </h2>
               <p className="mt-2 max-w-3xl text-xs leading-5 text-[#667085]">
-                KBO가 2026년 2월 10일 공시한 등록 명단입니다. 현재 1군·퓨처스 버튼은 공식 엔트리
-                공시가 아니라 이 세이브의 단장 운영 계획으로 저장됩니다.
+                KBO가 2026년 2월 10일 공시한 등록 명단입니다. 위 1군·2군·재활군 분류는 공식 엔트리
+                공시가 아니라 이 세이브의 단장 운영 상태로 저장됩니다.
               </p>
             </div>
             <div className="flex flex-wrap gap-2 text-[11px] font-bold text-[#526077]">

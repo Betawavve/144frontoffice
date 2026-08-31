@@ -15,6 +15,15 @@ export function requestCallUp(state: GameState, playerId: PlayerId): GameState {
   if (assignment.level !== 'FUTURES') {
     throw new Error('2군 소속 선수만 콜업 의견을 낼 수 있습니다.');
   }
+  const activeLimit = state.seasonRules?.roster.activeRosterLimit ?? 29;
+  const activeCount = (state.organizationAssignments ?? []).filter(
+    (entry) => entry.teamId === state.selectedTeamId && entry.level === 'KBO_ACTIVE',
+  ).length;
+  if (activeCount >= activeLimit) {
+    throw new Error(
+      `1군 등록 한도 ${activeLimit}명이 모두 찼습니다. 먼저 2군으로 내릴 선수를 정하세요.`,
+    );
+  }
   return requestDirective(state, {
     type: 'CALL_UP',
     playerId,

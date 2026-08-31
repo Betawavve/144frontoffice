@@ -21,6 +21,9 @@ describe('versioned KBO season rules', () => {
       simulationModelStatus: 'GAME_GENERATED',
     });
     expect(rules.roster).toMatchObject({
+      organizationPlayerLimit: 68,
+      activeRosterLimit: 29,
+      gameEligibleLimit: 28,
       standardForeignPlayersPerTeam: 3,
       asianQuotaPlayersPerTeam: 1,
       sourceStatus: 'OFFICIAL',

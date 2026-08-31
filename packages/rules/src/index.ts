@@ -21,10 +21,13 @@ export function validateKboSeasonRules(rules: KboSeasonRules): KboSeasonRules {
     throw new Error('Invalid KBO game inning limits.');
   }
   if (
+    rules.roster.organizationPlayerLimit !== 68 ||
+    rules.roster.activeRosterLimit !== 29 ||
+    rules.roster.gameEligibleLimit !== 28 ||
     rules.roster.standardForeignPlayersPerTeam !== 3 ||
     rules.roster.asianQuotaPlayersPerTeam !== 1
   ) {
-    throw new Error('Invalid 2026 foreign-player roster slots.');
+    throw new Error('Invalid 2026 roster or foreign-player limits.');
   }
   const rounds = rules.postseason.rounds.map((round) => round.round);
   if (!REQUIRED_POSTSEASON_ROUNDS.every((round) => rounds.includes(round))) {

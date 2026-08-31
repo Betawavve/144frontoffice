@@ -12,8 +12,11 @@
     "gamesPerTeam": 144
   },
   "roster": {
-    "sourceUrl": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11353",
+    "sourceUrl": "https://www.koreabaseball.com/Kbo/League/GameManage2026.aspx",
     "sourceStatus": "OFFICIAL",
+    "organizationPlayerLimit": 68,
+    "activeRosterLimit": 29,
+    "gameEligibleLimit": 28,
     "standardForeignPlayersPerTeam": 3,
     "asianQuotaPlayersPerTeam": 1
   },

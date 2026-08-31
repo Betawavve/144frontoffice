@@ -58,18 +58,18 @@ const snapshot: LeagueSnapshot = {
 };
 
 const leaguePlayerSeeds: PlayerSimulationSeed[] = snapshot.teams.flatMap((team) =>
-  Array.from({ length: 15 }, (_, index) => ({
+  Array.from({ length: 35 }, (_, index) => ({
     playerId:
       team.id === ('a' as TeamId) && index === 0
         ? playerId
         : (`${team.id}-player-${index}` as PlayerId),
     teamId: team.id,
     position:
-      index < 6
+      index < 15
         ? ('PITCHER' as const)
-        : index === 6
+        : index < 18
           ? ('CATCHER' as const)
-          : index < 11
+          : index < 27
             ? ('INFIELDER' as const)
             : ('OUTFIELDER' as const),
   })),
@@ -131,6 +131,31 @@ describe('weekly simulation', () => {
 });
 
 describe('organization assignments', () => {
+  it('creates a playable game-generated 29-player first team and sends the rest to Futures', () => {
+    const created = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'initial-levels',
+      'save-initial-levels',
+      '0.7.0',
+      leaguePlayerSeeds,
+      rules,
+    );
+
+    for (const team of snapshot.teams) {
+      const teamAssignments = created.organizationAssignments?.filter(
+        (assignment) => assignment.teamId === team.id,
+      );
+      expect(
+        teamAssignments?.filter((assignment) => assignment.level === 'KBO_ACTIVE'),
+      ).toHaveLength(29);
+      expect(teamAssignments?.filter((assignment) => assignment.level === 'FUTURES')).toHaveLength(
+        6,
+      );
+      expect(teamAssignments?.every((assignment) => assignment.gameGenerated)).toBe(true);
+    }
+  });
+
   it('hydrates old saves and records GM roster planning as game-generated state', () => {
     const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1');
     const hydrated = ensureRegisteredPlayers(initial, [playerSeed], rules);
@@ -148,6 +173,36 @@ describe('organization assignments', () => {
       },
     ]);
     expect(moved.reports[0].gameGenerated).toBe(true);
+  });
+
+  it('enforces the year ruleset active-roster limit', () => {
+    const target = 'a-player-1' as PlayerId;
+    const limitedRules: KboSeasonRules = {
+      ...rules,
+      roster: { ...rules.roster, activeRosterLimit: 1 },
+    };
+    const created = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'roster-limit',
+      'save-roster-limit',
+      '0.7.0',
+      leaguePlayerSeeds,
+      limitedRules,
+    );
+    const prepared: GameState = {
+      ...created,
+      organizationAssignments: created.organizationAssignments?.map((assignment) => ({
+        ...assignment,
+        level:
+          assignment.playerId === playerId
+            ? ('KBO_ACTIVE' as const)
+            : assignment.playerId === target
+              ? ('FUTURES' as const)
+              : assignment.level,
+      })),
+    };
+    expect(() => assignPlayerToLevel(prepared, target, 'KBO_ACTIVE')).toThrow('1군 등록 한도 1명');
   });
 });
 
@@ -197,6 +252,9 @@ describe('player health', () => {
     expect(rehab.playerHealth?.find((entry) => entry.playerId === playerId)?.availability).toBe(
       'REHAB',
     );
+    expect(
+      rehab.organizationAssignments?.find((assignment) => assignment.playerId === playerId)?.level,
+    ).toBe('REHAB');
 
     const returned = approvePlayerReturn(rehab, playerId);
     expect(returned.playerHealth?.find((entry) => entry.playerId === playerId)).toMatchObject({
@@ -204,6 +262,10 @@ describe('player health', () => {
       injury: undefined,
       rehabWeeks: 0,
     });
+    expect(
+      returned.organizationAssignments?.find((assignment) => assignment.playerId === playerId)
+        ?.level,
+    ).toBe('FUTURES');
   });
 });
 
