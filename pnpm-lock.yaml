@@ -135,7 +135,11 @@ importers:
 
   packages/domain: {}
 
-  packages/events: {}
+  packages/events:
+    dependencies:
+      '@fo144/domain':
+        specifier: workspace:*
+        version: link:../domain
 
   packages/ratings:
     dependencies:
@@ -172,6 +176,9 @@ importers:
       '@fo144/domain':
         specifier: workspace:*
         version: link:../domain
+      '@fo144/events':
+        specifier: workspace:*
+        version: link:../events
       '@fo144/ratings':
         specifier: workspace:*
         version: link:../ratings

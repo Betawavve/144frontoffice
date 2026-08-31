@@ -143,8 +143,8 @@ export function submitForeignRenewalOffer(
 }
 
 export function releaseForeignPlayer(state: GameState, playerId: PlayerId): GameState {
-  if (state.seasonPhase !== 'OFFSEASON') {
-    throw new Error('외국인 선수 보류 해제는 스토브리그에서 진행합니다.');
+  if (state.seasonPhase === 'POSTSEASON') {
+    throw new Error('가을야구 진행 중에는 외국인 선수 교체를 확정할 수 없습니다.');
   }
   const negotiation = state.foreignNegotiations?.find(
     (entry) => entry.playerId === playerId && entry.teamId === state.selectedTeamId,
@@ -177,7 +177,10 @@ export function releaseForeignPlayer(state: GameState, playerId: PlayerId): Game
         category: 'ROSTER',
         severity: 'ACTION',
         title: '외국인 선수와 결별',
-        body: '재계약을 진행하지 않고 신규 외국인 시장을 탐색합니다.',
+        body:
+          state.seasonPhase === 'OFFSEASON'
+            ? '재계약을 진행하지 않고 신규 외국인 시장을 탐색합니다.'
+            : '기존 계약과 1군 분류를 종료하고 시즌 중 교체 외국인 슬롯을 열었습니다.',
         gameGenerated: true,
       } satisfies GameGeneratedReport,
       ...state.reports,

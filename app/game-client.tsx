@@ -25,6 +25,7 @@ import {
   type TeamId,
   WEEKLY_ACTIONS,
   type WeeklyActionId,
+  type WeeklyOfficeEvent,
 } from '@fo144/domain';
 import { rulesForSeason } from '@fo144/rules';
 import {
@@ -45,6 +46,7 @@ import {
   requestBattingOrderOpinion,
   requestCallUp,
   requestPlayerUsageOpinion,
+  resolveWeeklyOfficeEvent,
   scoutForeignPlayerMarket,
   startNextSeason,
   submitForeignRenewalOffer,
@@ -55,8 +57,9 @@ import contractProfileOverridesJson from '@/data/game/player-contract-profile-ov
 import ForeignContractHub from './foreign-contract-hub';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
 import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
+import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.7.0');
+const build = createBuildIdentity('0.8.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -211,6 +214,13 @@ export default function GameClient({
   const unavailablePlayers = selectedPlayerHealth.filter(
     (health) => health.availability !== 'AVAILABLE',
   ).length;
+  const currentWeeklyEvent = game?.weeklyEvents?.find(
+    (event) =>
+      event.teamId === game.selectedTeamId &&
+      event.season === game.season &&
+      event.week === game.week &&
+      event.status === 'OPEN',
+  );
   const rosterPeople = useMemo(() => {
     if (!selectedOrganization) return [];
     const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
@@ -408,6 +418,20 @@ export default function GameClient({
       () => forceManagerDirective(game, directiveId),
       '단장 강행 지시 자동저장 완료',
     );
+  }
+
+  async function resolveWeeklyEvent(eventId: WeeklyOfficeEvent['id'], optionId: string) {
+    if (!game) return;
+    setError(undefined);
+    try {
+      const nextGame = resolveWeeklyOfficeEvent(game, eventId, optionId);
+      const persisted = await persist(nextGame, '주간 핵심 안건 자동저장 완료');
+      if (persisted) setGame(persisted);
+    } catch (eventError) {
+      setError(
+        eventError instanceof Error ? eventError.message : '주간 안건을 결정하지 못했습니다.',
+      );
+    }
   }
 
   async function applyManagerConversation(createNext: () => GameState, successMessage: string) {
@@ -664,6 +688,20 @@ export default function GameClient({
                 )}
               </div>
             </section>
+
+            {currentWeeklyEvent ? (
+              <WeeklyEventPanel
+                event={currentWeeklyEvent}
+                targetPlayerName={playerNameForEvent(
+                  currentWeeklyEvent.targetPlayerId,
+                  managerPlayerOptions,
+                )}
+                relatedTeamName={
+                  game.teams.find((team) => team.id === currentWeeklyEvent.relatedTeamId)?.name
+                }
+                onResolve={resolveWeeklyEvent}
+              />
+            ) : null}
           </aside>
 
           <div className="space-y-4">
@@ -693,7 +731,10 @@ export default function GameClient({
               </div>
             </section>
 
-            {game.seasonPhase === 'OFFSEASON' ? (
+            {game.seasonPhase === 'OFFSEASON' ||
+            game.foreignScoutCandidates?.some(
+              (candidate) => candidate.targetTeamId === game.selectedTeamId,
+            ) ? (
               <ForeignContractHub
                 game={game}
                 peopleSnapshot={peopleSnapshot}
@@ -770,11 +811,14 @@ export default function GameClient({
                 <button
                   type="button"
                   onClick={playNextWeek}
+                  disabled={Boolean(currentWeeklyEvent)}
                   className="primary-action mt-4 w-full sm:w-auto"
                 >
-                  {game.seasonPhase === 'POSTSEASON'
-                    ? '선택 적용하고 이번 라운드 진행'
-                    : '선택 적용하고 다음 주로'}
+                  {currentWeeklyEvent
+                    ? '핵심 안건 결정 후 진행 가능'
+                    : game.seasonPhase === 'POSTSEASON'
+                      ? '선택 적용하고 이번 라운드 진행'
+                      : '선택 적용하고 다음 주로'}
                 </button>
               </section>
             )}
@@ -1527,6 +1571,14 @@ function scoutingConfidenceName(confidence: PlayerScoutingReport['confidence']):
     HIGH: '높음',
     VERY_HIGH: '매우 높음',
   }[confidence];
+}
+
+function playerNameForEvent(
+  playerId: PlayerId | undefined,
+  players: readonly ManagerPlayerOption[],
+): string | undefined {
+  if (!playerId) return undefined;
+  return players.find((player) => player.playerId === playerId)?.name ?? '선수 정보 확인 중';
 }
 
 function ratingAttributeName(attribute: string): string {

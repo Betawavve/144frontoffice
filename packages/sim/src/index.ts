@@ -33,6 +33,7 @@ import type {
   TeamState,
   WeeklyActionId,
 } from '@fo144/domain';
+import { generateWeeklyOfficeEvent } from '@fo144/events';
 import { generatePlayerTrueRating } from '@fo144/ratings';
 import { generateScoutingReport } from '@fo144/scouting';
 import { simulateRatingBasedGame } from './game-engine';
@@ -51,6 +52,7 @@ export {
   requestPlayerUsageOpinion,
 } from './manager-directives';
 export { SeededPrng } from './prng';
+export { resolveWeeklyOfficeEvent } from './weekly-events';
 
 export function createNewGame(
   snapshot: LeagueSnapshot,
@@ -106,7 +108,7 @@ export function createNewGame(
     [],
   );
 
-  return {
+  const initialState: GameState = {
     schemaVersion: 1,
     gameVersion,
     saveId,
@@ -146,6 +148,7 @@ export function createNewGame(
       sourceStatus: 'GAME_GENERATED',
       gameGenerated: true,
     })),
+    weeklyEvents: [],
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -162,6 +165,10 @@ export function createNewGame(
     ],
     updatedAt: `${snapshot.snapshotDate}T00:00:00.000Z`,
   };
+  const openingEvent = generateWeeklyOfficeEvent(initialState, prng);
+  if (openingEvent) initialState.weeklyEvents = [openingEvent];
+  initialState.rngState = prng.state;
+  return initialState;
 }
 
 export function ensureRegisteredPlayers(
@@ -281,6 +288,7 @@ export function ensureRegisteredPlayers(
     generatedPlayers: state.generatedPlayers ?? [],
     managerDirectives: state.managerDirectives ?? [],
     managerRelationships,
+    weeklyEvents: state.weeklyEvents ?? [],
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,
@@ -504,7 +512,7 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
       .filter((contract) => contract.kind !== 'DOMESTIC')
       .map((contract) => contract.playerId),
   );
-  return {
+  const nextState: GameState = {
     ...state,
     season: nextRules.season,
     currentDate: startDate,
@@ -570,6 +578,11 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
     rulesetId: nextRules.rulesetId,
     updatedAt: `${startDate}T00:00:00.000Z`,
   };
+  const random = SeededPrng.restore(state.rngState);
+  const openingEvent = generateWeeklyOfficeEvent(nextState, random);
+  if (openingEvent) nextState.weeklyEvents = [...(nextState.weeklyEvents ?? []), openingEvent];
+  nextState.rngState = random.state;
+  return nextState;
 }
 
 export function advanceWeek(
@@ -580,6 +593,17 @@ export function advanceWeek(
   if (!rules) throw new Error('A versioned season ruleset is required to advance the game.');
   if (state.seasonPhase === 'OFFSEASON') return state;
   if (state.seasonPhase === 'POSTSEASON') return advancePostseasonRound(state, action, rules);
+  if (
+    state.weeklyEvents?.some(
+      (event) =>
+        event.teamId === state.selectedTeamId &&
+        event.season === state.season &&
+        event.week === state.week &&
+        event.status === 'OPEN',
+    )
+  ) {
+    throw new Error('이번 주 단장실 핵심 안건을 먼저 결정해야 합니다.');
+  }
 
   const nextState: GameState = {
     ...state,
@@ -642,6 +666,9 @@ export function advanceWeek(
       } satisfies GameGeneratedReport,
       ...nextState.reports,
     ].slice(0, 6);
+  } else {
+    const nextEvent = generateWeeklyOfficeEvent(nextState, prng);
+    if (nextEvent) nextState.weeklyEvents = [...(nextState.weeklyEvents ?? []), nextEvent];
   }
   nextState.rngState = prng.state;
   nextState.updatedAt = `${nextState.currentDate}T00:00:00.000Z`;

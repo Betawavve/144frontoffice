@@ -603,6 +603,66 @@ export interface ManagerRelationshipState {
   readonly gameGenerated: true;
 }
 
+export type WeeklyEventFamily =
+  | 'FOREIGN_PERFORMANCE'
+  | 'FOREIGN_INJURY'
+  | 'TRADE_MARKET'
+  | 'AMATEUR_SCOUTING'
+  | 'POSTING_REQUEST'
+  | 'EXTENSION_WINDOW'
+  | 'STAFF_DECISION'
+  | 'FUTURES_BREAKOUT'
+  | 'OWNER_REQUEST';
+
+export type WeeklyEventFollowUp =
+  | 'FOREIGN_REPLACEMENT_SCOUT'
+  | 'TEMP_FOREIGN_SCOUT'
+  | 'TRADE_TALKS'
+  | 'AMATEUR_LIVE_SCOUT'
+  | 'POSTING_MEETING'
+  | 'EXTENSION_TALKS'
+  | 'COACH_REVIEW'
+  | 'CALL_UP_MEETING';
+
+export interface WeeklyEventEffects {
+  readonly fanTrust?: number;
+  readonly managerTrust?: number;
+  readonly developmentFocus?: number;
+  readonly medicalReadiness?: number;
+  readonly ownerConfidence?: number;
+}
+
+export interface WeeklyEventOption {
+  readonly id: string;
+  readonly label: string;
+  readonly description: string;
+  readonly resolution: string;
+  readonly effects: WeeklyEventEffects;
+  readonly followUp?: WeeklyEventFollowUp;
+}
+
+export interface WeeklyOfficeEvent {
+  readonly id: string;
+  readonly templateId: string;
+  readonly family: WeeklyEventFamily;
+  readonly season: number;
+  readonly week: number;
+  readonly teamId: TeamId;
+  readonly title: string;
+  readonly body: string;
+  readonly urgency: 'NORMAL' | 'IMPORTANT' | 'STOP';
+  readonly targetPlayerId?: PlayerId;
+  readonly relatedTeamId?: TeamId;
+  readonly options: readonly WeeklyEventOption[];
+  status: 'OPEN' | 'RESOLVED';
+  selectedOptionId?: string;
+  resolution?: string;
+  resolvedDate?: string;
+  readonly createdDate: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
 export interface GameGeneratedReport {
   readonly id: string;
   readonly category: 'RESULT' | 'ROSTER' | 'DEVELOPMENT' | 'MEDICAL';
@@ -638,6 +698,7 @@ export interface GameState {
   generatedPlayers?: GeneratedPlayerIdentity[];
   managerDirectives?: ManagerDirective[];
   managerRelationships?: ManagerRelationshipState[];
+  weeklyEvents?: WeeklyOfficeEvent[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;

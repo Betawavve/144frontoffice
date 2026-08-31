@@ -10,6 +10,7 @@
     "@fo144/ai": "workspace:*",
     "@fo144/contracts": "workspace:*",
     "@fo144/domain": "workspace:*",
+    "@fo144/events": "workspace:*",
     "@fo144/ratings": "workspace:*",
     "@fo144/scouting": "workspace:*"
   }

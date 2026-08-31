@@ -16,6 +16,7 @@ import {
   assignPlayerToLevel,
   createNewGame,
   ensureRegisteredPlayers,
+  resolveWeeklyOfficeEvent,
   SeededPrng,
   startNextSeason,
 } from './index';
@@ -103,7 +104,8 @@ describe('weekly simulation', () => {
       leaguePlayerSeeds,
       rules,
     );
-    expect(advanceWeek(initial, 'DEVELOP')).toEqual(advanceWeek(initial, 'DEVELOP'));
+    const prepared = resolveOpenEvent(initial);
+    expect(advanceWeek(prepared, 'DEVELOP')).toEqual(advanceWeek(prepared, 'DEVELOP'));
   });
 
   it('keeps league wins and losses balanced', () => {
@@ -116,7 +118,7 @@ describe('weekly simulation', () => {
       leaguePlayerSeeds,
       rules,
     );
-    const next = advanceWeek(initial, 'ALIGN');
+    const next = advanceWeek(resolveOpenEvent(initial), 'ALIGN');
     const addedWins = next.teams.reduce(
       (sum, team, index) => sum + team.wins - initial.teams[index].wins,
       0,
@@ -236,7 +238,7 @@ describe('player health', () => {
       })),
     };
 
-    const injured = advanceWeek(initial, 'ALIGN', forcedInjuryRules);
+    const injured = advanceWeek(resolveOpenEvent(initial), 'ALIGN', forcedInjuryRules);
     const injuryState = injured.playerHealth?.find((entry) => entry.playerId === playerId);
     expect(injuryState?.availability).toBe('DAY_TO_DAY');
     expect(injuryState?.injury).toMatchObject({
@@ -248,7 +250,7 @@ describe('player health', () => {
       '부상 또는 재활 중인 선수',
     );
 
-    const rehab = advanceWeek(injured, 'RECOVER', forcedInjuryRules);
+    const rehab = advanceWeek(resolveOpenEvent(injured), 'RECOVER', forcedInjuryRules);
     expect(rehab.playerHealth?.find((entry) => entry.playerId === playerId)?.availability).toBe(
       'REHAB',
     );
@@ -299,7 +301,7 @@ describe('recurring seasons and GM career', () => {
         : undefined,
     };
 
-    state = advanceWeek(state, 'ALIGN', rules);
+    state = advanceWeek(resolveOpenEvent(state), 'ALIGN', rules);
     expect(state.seasonPhase).toBe('POSTSEASON');
     expect(state.postseason?.currentSeries?.round).toBe('WILD_CARD');
 
@@ -348,7 +350,7 @@ describe('recurring seasons and GM career', () => {
           draws: 0,
         })),
       };
-      state = advanceWeek(state, 'ALIGN');
+      state = advanceWeek(resolveOpenEvent(state), 'ALIGN');
       for (let roundIndex = 0; roundIndex < 4; roundIndex += 1) {
         state = advanceWeek(state, 'ALIGN');
       }
@@ -367,3 +369,16 @@ describe('recurring seasons and GM career', () => {
     expect(state.career?.history.map((record) => record.season)).toEqual([2026, 2027, 2028, 2029]);
   });
 });
+
+function resolveOpenEvent(state: GameState): GameState {
+  const event = state.weeklyEvents?.find(
+    (entry) =>
+      entry.teamId === state.selectedTeamId &&
+      entry.season === state.season &&
+      entry.week === state.week &&
+      entry.status === 'OPEN',
+  );
+  if (!event) return state;
+  const option = event.options.find((entry) => !entry.followUp) ?? event.options[0];
+  return resolveWeeklyOfficeEvent(state, event.id, option.id);
+}

@@ -184,6 +184,13 @@ button {
   transform: translateY(-1px);
 }
 
+.primary-action:disabled {
+  cursor: not-allowed;
+  background: #9aa0aa;
+  box-shadow: none;
+  transform: none;
+}
+
 .secondary-action {
   border: 1px solid rgba(23, 34, 56, 0.14);
   border-radius: 999px;

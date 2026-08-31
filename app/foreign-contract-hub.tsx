@@ -25,6 +25,7 @@ export default function ForeignContractHub({
     annualSalaryMillionsKrw: number,
   ) => Promise<void>;
 }) {
+  const offseason = game.seasonPhase === 'OFFSEASON';
   const negotiations = (game.foreignNegotiations ?? []).filter(
     (entry) => entry.teamId === game.selectedTeamId,
   );
@@ -36,10 +37,13 @@ export default function ForeignContractHub({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="panel-kicker">FOREIGN PLAYER DESK</p>
-          <h2 className="mt-1 text-xl font-black">외국인 재계약·신규 스카우팅</h2>
+          <h2 className="mt-1 text-xl font-black">
+            {offseason ? '외국인 재계약·신규 스카우팅' : '시즌 중 외국인 교체 후보'}
+          </h2>
           <p className="mt-2 text-xs leading-5 text-[#667085]">
-            선수별 구단 친밀도와 연봉 성향 때문에 요구액을 맞춰도 거절할 수 있습니다. 3회 결렬되면
-            협상에서 이탈합니다.
+            {offseason
+              ? '선수별 구단 친밀도와 연봉 성향 때문에 요구액을 맞춰도 거절할 수 있습니다. 3회 결렬되면 협상에서 이탈합니다.'
+              : '교체를 확정하려면 기존 외국인 선수와 결별해 슬롯을 비운 뒤 조사한 후보에게 제안하세요.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -66,12 +70,13 @@ export default function ForeignContractHub({
             key={negotiation.playerId}
             negotiation={negotiation}
             playerName={playerDisplayName(game, peopleSnapshot, negotiation.playerId)}
+            canRenew={offseason}
             onRenew={onRenew}
             onRelease={onRelease}
           />
         ))}
       </div>
-      {negotiations.length === 0 ? (
+      {offseason && negotiations.length === 0 ? (
         <p className="mt-4 rounded-xl bg-[#f7f3ea] px-4 py-3 text-xs text-[#77808f]">
           현재 우리 구단의 재계약 대상 외국인 선수가 없습니다. 신규 시장을 조사하세요.
         </p>
@@ -102,11 +107,13 @@ export default function ForeignContractHub({
 function ForeignRenewalCard({
   negotiation,
   playerName,
+  canRenew,
   onRenew,
   onRelease,
 }: {
   readonly negotiation: ForeignPlayerNegotiation;
   readonly playerName: string;
+  readonly canRenew: boolean;
   readonly onRenew: (playerId: PlayerId, annualSalaryMillionsKrw: number) => Promise<void>;
   readonly onRelease: (playerId: PlayerId) => Promise<void>;
 }) {
@@ -129,7 +136,7 @@ function ForeignRenewalCard({
         </strong>
         {' · '}협상 {negotiation.attempts}/3
       </p>
-      {!closed ? (
+      {!closed && canRenew ? (
         <div className="mt-3 grid grid-cols-3 gap-2">
           {[0.9, 1, 1.15].map((factor) => {
             const amount = roundContractOffer(negotiation.askingAnnualSalaryMillionsKrw * factor);
@@ -152,7 +159,7 @@ function ForeignRenewalCard({
           className="mt-2 text-[10px] font-bold text-[#a13d2d]"
           onClick={() => void onRelease(negotiation.playerId)}
         >
-          재계약 포기하고 시장으로
+          {canRenew ? '재계약 포기하고 시장으로' : '방출하고 교체 슬롯 열기'}
         </button>
       ) : null}
     </article>

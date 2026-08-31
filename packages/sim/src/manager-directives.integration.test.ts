@@ -16,6 +16,7 @@ import {
   requestBattingOrderOpinion,
   requestCallUp,
   requestPlayerUsageOpinion,
+  resolveWeeklyOfficeEvent,
 } from './index';
 
 const rules = rulesJson as KboSeasonRules;
@@ -86,7 +87,7 @@ describe('weekly GM-manager directives', () => {
       rejected,
       rejected.managerDirectives?.at(-1)?.id ?? 'missing',
     );
-    const played = advanceWeek(forced, 'ALIGN', rules);
+    const played = advanceWeek(resolveOpenEvent(forced), 'ALIGN', rules);
     const selectedGames = played.lastWeekGames.filter(
       (game) => game.homeTeamId === selectedTeamId || game.awayTeamId === selectedTeamId,
     );
@@ -107,7 +108,7 @@ describe('weekly GM-manager directives', () => {
       rejected,
       rejected.managerDirectives?.at(-1)?.id ?? 'missing',
     );
-    const played = advanceWeek(forced, 'ALIGN', rules);
+    const played = advanceWeek(resolveOpenEvent(forced), 'ALIGN', rules);
     const selectedGame = played.lastWeekGames.find(
       (game) => game.homeTeamId === selectedTeamId || game.awayTeamId === selectedTeamId,
     );
@@ -128,6 +129,13 @@ function create(): GameState {
     players,
     rules,
   );
+}
+
+function resolveOpenEvent(state: GameState): GameState {
+  const event = state.weeklyEvents?.find((entry) => entry.status === 'OPEN');
+  if (!event) return state;
+  const option = event.options.find((entry) => !entry.followUp) ?? event.options[0];
+  return resolveWeeklyOfficeEvent(state, event.id, option.id);
 }
 
 function weakenTargetAndManager(state: GameState, target: PlayerId): GameState {

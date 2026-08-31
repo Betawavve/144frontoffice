@@ -13,7 +13,7 @@ import contractProfileOverridesJson from '../../../data/game/player-contract-pro
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import leagueJson from '../../../data/snapshots/kbo-2026-season-start/league.json';
 import peopleJson from '../../../data/snapshots/kbo-2026-season-start/people.json';
-import { advanceWeek, createNewGame } from './index';
+import { advanceWeek, createNewGame, resolveWeeklyOfficeEvent } from './index';
 
 const rules = rulesJson as KboSeasonRules;
 const league = leagueJson as unknown as LeagueSnapshot;
@@ -31,7 +31,15 @@ describe('official 2026 registration pool game integration', () => {
       players,
       rules,
     );
-    const next = advanceWeek(initial, 'ALIGN', rules);
+    const event = initial.weeklyEvents?.find((entry) => entry.status === 'OPEN');
+    const prepared = event
+      ? resolveWeeklyOfficeEvent(
+          initial,
+          event.id,
+          (event.options.find((option) => !option.followUp) ?? event.options[0]).id,
+        )
+      : initial;
+    const next = advanceWeek(prepared, 'ALIGN', rules);
 
     expect(players).toHaveLength(621);
     expect(initial.truePlayerRatings).toHaveLength(621);
