@@ -13,6 +13,7 @@ import {
   type PlayerHealthState,
   type PlayerId,
   type PlayerPosition,
+  type PlayerScoutingReport,
   type PlayerSimulationSeed,
   type RegisteredPerson,
   type TeamId,
@@ -37,7 +38,7 @@ import {
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-const build = createBuildIdentity('0.3.0');
+const build = createBuildIdentity('0.4.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -132,6 +133,10 @@ export default function GameClient({
     () => new Map(game?.playerHealth?.map((health) => [health.playerId, health])),
     [game],
   );
+  const scoutingByPlayerId = useMemo(
+    () => new Map(game?.scoutingReports?.map((report) => [report.playerId, report])),
+    [game],
+  );
   const selectedPlayerHealth = useMemo(
     () => game?.playerHealth?.filter((health) => health.teamId === game.selectedTeamId) ?? [],
     [game],
@@ -215,12 +220,21 @@ export default function GameClient({
 
   async function playNextWeek() {
     if (!game) return;
-    const activeRules = game.seasonRules ?? rulesForSeason(baseRules, game.season);
-    const nextGame = advanceWeek(game, selectedAction, activeRules);
-    const persisted = await persist(nextGame, '주간 자동저장 완료');
-    if (persisted) {
-      setGame(persisted);
-      setSelectedAction('ALIGN');
+    setError(undefined);
+    try {
+      const activeRules = game.seasonRules ?? rulesForSeason(baseRules, game.season);
+      const nextGame = advanceWeek(game, selectedAction, activeRules);
+      const persisted = await persist(nextGame, '주간 자동저장 완료');
+      if (persisted) {
+        setGame(persisted);
+        setSelectedAction('ALIGN');
+      }
+    } catch (simulationError) {
+      setError(
+        simulationError instanceof Error
+          ? simulationError.message
+          : '감독이 이번 주 경기 명단을 구성하지 못했습니다.',
+      );
     }
   }
 
@@ -463,6 +477,7 @@ export default function GameClient({
                       key={`${fixture.date}-${fixture.homeTeamId}-${fixture.awayTeamId}`}
                       game={game}
                       fixture={fixture}
+                      peopleSnapshot={peopleSnapshot}
                     />
                   ))
                 ) : (
@@ -711,6 +726,11 @@ export default function GameClient({
                     ? healthByPlayerId.get(person.id as unknown as PlayerId)
                     : undefined
                 }
+                scoutingReport={
+                  person.kind === 'PLAYER'
+                    ? scoutingByPlayerId.get(person.id as unknown as PlayerId)
+                    : undefined
+                }
                 onAssign={changePlayerLevel}
                 onApproveReturn={approveReturn}
               />
@@ -913,6 +933,7 @@ function PersonCard({
   blurb,
   assignment,
   health,
+  scoutingReport,
   onAssign,
   onApproveReturn,
 }: {
@@ -920,6 +941,7 @@ function PersonCard({
   readonly blurb: string;
   readonly assignment?: OrganizationLevel;
   readonly health?: PlayerHealthState;
+  readonly scoutingReport?: PlayerScoutingReport;
   readonly onAssign: (playerId: PlayerId, level: OrganizationLevel) => Promise<void>;
   readonly onApproveReturn: (playerId: PlayerId) => Promise<void>;
 }) {
@@ -939,6 +961,7 @@ function PersonCard({
       {person.rawNote ? (
         <p className="mt-3 text-[10px] font-bold text-[#a13d2d]">{person.rawNote}</p>
       ) : null}
+      {scoutingReport ? <PlayerRatingCard report={scoutingReport} /> : null}
       {health ? (
         <div className="mt-3 rounded-lg bg-white/70 px-3 py-2.5 text-[10px]">
           <div className="flex items-center justify-between gap-2 font-bold">
@@ -995,6 +1018,41 @@ function PersonCard({
   );
 }
 
+function PlayerRatingCard({ report }: { readonly report: PlayerScoutingReport }) {
+  const attributes = Object.entries(report.attributeRanges).slice(0, 4);
+  return (
+    <div className="mt-3 rounded-lg border border-[#172238]/8 bg-[#172238] px-3 py-3 text-white">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[9px] font-black tracking-[0.14em] text-white/45">우리 구단 평가</p>
+          <p className="mt-1 text-lg font-black">
+            {ratingRangeMidpoint(report.overallRange)}
+            <span className="ml-1.5 text-[10px] font-semibold text-white/55">
+              {report.overallRange.low}–{report.overallRange.high}
+            </span>
+          </p>
+        </div>
+        <span className="rounded-full bg-white/10 px-2 py-1 text-[9px] font-bold text-white/65">
+          신뢰 {scoutingConfidenceName(report.confidence)}
+        </span>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[9px]">
+        {attributes.map(([name, range]) => (
+          <div key={name} className="flex justify-between gap-2">
+            <span className="text-white/45">{ratingAttributeName(name)}</span>
+            <strong>
+              {range.low}–{range.high}
+            </strong>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 border-t border-white/10 pt-2 text-[9px] leading-4 text-white/45">
+        20–80 게임용 스카우팅 수치 · 내부 정답값 아님
+      </p>
+    </div>
+  );
+}
+
 function Metric({ label, value }: { readonly label: string; readonly value: number }) {
   return (
     <div className="rounded-xl bg-white/8 px-2 py-3">
@@ -1021,9 +1079,11 @@ function TrustBar({ label, value }: { readonly label: string; readonly value: nu
 function GameLine({
   game,
   fixture,
+  peopleSnapshot,
 }: {
   readonly game: GameState;
   readonly fixture: GameState['lastWeekGames'][number];
+  readonly peopleSnapshot: PeopleSnapshot;
 }) {
   const home = game.teams.find((team) => team.id === fixture.homeTeamId);
   const away = game.teams.find((team) => team.id === fixture.awayTeamId);
@@ -1031,12 +1091,22 @@ function GameLine({
   const selectedRuns = selectedHome ? fixture.homeRuns : fixture.awayRuns;
   const opponentRuns = selectedHome ? fixture.awayRuns : fixture.homeRuns;
   const result = selectedRuns > opponentRuns ? '승' : selectedRuns < opponentRuns ? '패' : '무';
+  const selectedPlan = selectedHome ? fixture.homePlan : fixture.awayPlan;
   return (
-    <div className="flex items-center justify-between rounded-lg bg-[#f7f3ea] px-3 py-2 text-xs">
-      <span className={`result-pill result-${result}`}>{result}</span>
-      <span className="font-semibold">
-        {away?.shortName} {fixture.awayRuns} : {fixture.homeRuns} {home?.shortName}
-      </span>
+    <div className="rounded-lg bg-[#f7f3ea] px-3 py-2 text-xs">
+      <div className="flex items-center justify-between gap-2">
+        <span className={`result-pill result-${result}`}>{result}</span>
+        <span className="font-semibold">
+          {away?.shortName} {fixture.awayRuns} : {fixture.homeRuns} {home?.shortName}
+        </span>
+      </div>
+      {fixture.simulationModel ? (
+        <p className="mt-1.5 text-[9px] font-semibold text-[#77808f]">
+          감독 선발 {personDisplayName(peopleSnapshot, selectedPlan?.starterId)} · H{' '}
+          {selectedHome ? fixture.homeHits : fixture.awayHits} · E{' '}
+          {selectedHome ? fixture.homeErrors : fixture.awayErrors}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -1156,4 +1226,45 @@ function gmExpectationName(expectation: GmJobOffer['expectation']): string {
 
 function formatGmSalary(millionsKrw: number): string {
   return `${(millionsKrw / 100).toFixed(1)}억원`;
+}
+
+function ratingRangeMidpoint(range: PlayerScoutingReport['overallRange']): number {
+  return Math.round((range.low + range.high) / 2);
+}
+
+function scoutingConfidenceName(confidence: PlayerScoutingReport['confidence']): string {
+  return {
+    LOW: '낮음',
+    MEDIUM: '보통',
+    HIGH: '높음',
+    VERY_HIGH: '매우 높음',
+  }[confidence];
+}
+
+function ratingAttributeName(attribute: string): string {
+  return (
+    {
+      contact: '컨택',
+      power: '파워',
+      discipline: '선구안',
+      avoidStrikeout: '삼진 억제',
+      speed: '주력',
+      defense: '수비',
+      stuff: '구위',
+      control: '제구',
+      movement: '무브먼트',
+      stamina: '체력',
+    }[attribute] ?? attribute
+  );
+}
+
+function personDisplayName(peopleSnapshot: PeopleSnapshot, playerId: PlayerId | undefined): string {
+  if (!playerId) return '미정';
+  for (const team of peopleSnapshot.teams) {
+    const person = team.people.find(
+      (candidate) => (candidate.id as unknown as PlayerId) === playerId,
+    );
+    if (person) return person.displayName;
+  }
+  return '미정';
 }

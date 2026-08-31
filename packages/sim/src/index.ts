@@ -1,3 +1,4 @@
+import { buildManagerGamePlan } from '@fo144/ai';
 import type {
   GameGeneratedReport,
   GameState,
@@ -10,7 +11,9 @@ import type {
   OrganizationLevel,
   PlayerHealthState,
   PlayerId,
+  PlayerScoutingReport,
   PlayerSimulationSeed,
+  PlayerTrueRating,
   PostseasonGame,
   PostseasonRound,
   PostseasonRoundRule,
@@ -21,6 +24,9 @@ import type {
   TeamState,
   WeeklyActionId,
 } from '@fo144/domain';
+import { generatePlayerTrueRating } from '@fo144/ratings';
+import { generateScoutingReport } from '@fo144/scouting';
+import { simulateRatingBasedGame } from './game-engine';
 
 const DEFAULT_NON_ZERO_SEED = 0x6d2b79f5;
 
@@ -88,7 +94,7 @@ export function createNewGame(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.3.0',
+  gameVersion = '0.4.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
 ): GameState {
@@ -108,6 +114,13 @@ export function createNewGame(
   const career = seasonRules
     ? createStartingCareer(selectedTeamId, snapshot.season, seasonRules, prng)
     : undefined;
+  const truePlayerRatings = createMissingPlayerRatings(seed, registeredPlayers, []);
+  const scoutingReports = createScoutingReportsForTeam(
+    seed,
+    selectedTeamId,
+    snapshot.snapshotDate,
+    truePlayerRatings,
+  );
 
   return {
     schemaVersion: 1,
@@ -132,6 +145,8 @@ export function createNewGame(
     playerHealth: registeredPlayers.map((player) =>
       createHealthyPlayer(player, snapshot.snapshotDate),
     ),
+    truePlayerRatings,
+    scoutingReports,
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -177,11 +192,28 @@ export function ensureRegisteredPlayers(
   const healthAdditions = registeredPlayers
     .filter((player) => !knownHealthIds.has(player.playerId))
     .map((player) => createHealthyPlayer(player, state.currentDate));
-  const activeRules = state.seasonRules ?? rules;
+  const hasCurrentGameRules = Boolean(
+    (state.seasonRules as unknown as { readonly game?: unknown } | undefined)?.game,
+  );
+  const activeRules = hasCurrentGameRules ? state.seasonRules : rules;
+  const truePlayerRatings = createMissingPlayerRatings(
+    state.seed,
+    registeredPlayers,
+    state.truePlayerRatings ?? [],
+  );
+  const scoutingReports = ensureScoutingReports(
+    state.seed,
+    state.selectedTeamId,
+    state.currentDate,
+    truePlayerRatings,
+    state.scoutingReports ?? [],
+  );
   return {
     ...state,
     organizationAssignments: [...hydratedAssignments, ...additions],
     playerHealth: [...health, ...healthAdditions],
+    truePlayerRatings,
+    scoutingReports,
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,
@@ -279,6 +311,12 @@ export function acceptGmJobOffer(state: GameState, offerId: string): GameState {
   return {
     ...state,
     selectedTeamId: offer.teamId,
+    scoutingReports: createScoutingReportsForTeam(
+      state.seed,
+      offer.teamId,
+      state.currentDate,
+      state.truePlayerRatings ?? [],
+    ),
     career: {
       ...state.career,
       employmentStatus: 'EMPLOYED',
@@ -343,6 +381,12 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
       rehabWeeks: 0,
       updatedDate: startDate,
     })),
+    scoutingReports: createScoutingReportsForTeam(
+      state.seed,
+      state.career.currentContract.teamId,
+      startDate,
+      state.truePlayerRatings ?? [],
+    ),
     seasonPhase: 'REGULAR_SEASON',
     postseason: undefined,
     seasonRules: nextRules,
@@ -385,14 +429,19 @@ export function advanceWeek(
         continue;
       }
       const homeFirst = day % 2 === 0;
-      games.push(
-        simulateGame(
-          homeFirst ? first : second,
-          homeFirst ? second : first,
-          addDays(state.currentDate, day),
-          prng,
-        ),
+      const home = homeFirst ? first : second;
+      const away = homeFirst ? second : first;
+      const game = simulateTeamGame(
+        nextState,
+        home.id,
+        away.id,
+        addDays(state.currentDate, day),
+        (state.week - 1) * 6 + day,
+        prng,
+        rules.game.regularSeasonMaximumInnings,
       );
+      recordRegularSeasonResult(home, away, game);
+      games.push(game);
     }
   }
 
@@ -420,6 +469,68 @@ export function advanceWeek(
   nextState.rngState = prng.state;
   nextState.updatedAt = `${nextState.currentDate}T00:00:00.000Z`;
   return nextState;
+}
+
+function createMissingPlayerRatings(
+  gameSeed: string,
+  players: readonly PlayerSimulationSeed[],
+  existing: readonly PlayerTrueRating[],
+): PlayerTrueRating[] {
+  const known = new Set(existing.map((rating) => rating.playerId));
+  const additions = players
+    .filter((player) => !known.has(player.playerId))
+    .map((player) =>
+      generatePlayerTrueRating(
+        player,
+        SeededPrng.fromSeed(`${gameSeed}:true-rating:${player.playerId}`),
+      ),
+    );
+  return [...existing, ...additions];
+}
+
+function ensureScoutingReports(
+  gameSeed: string,
+  organizationId: TeamId,
+  observedAt: string,
+  ratings: readonly PlayerTrueRating[],
+  existing: readonly PlayerScoutingReport[],
+): PlayerScoutingReport[] {
+  const targetRatings = ratings.filter((rating) => rating.teamId === organizationId);
+  const existingForTeam = existing.filter((report) => report.organizationId === organizationId);
+  const known = new Set(existingForTeam.map((report) => report.playerId));
+  const missing = targetRatings.filter((rating) => !known.has(rating.playerId));
+  return [
+    ...existingForTeam,
+    ...createScoutingReportsForTeam(gameSeed, organizationId, observedAt, missing),
+  ];
+}
+
+function createScoutingReportsForTeam(
+  gameSeed: string,
+  organizationId: TeamId,
+  observedAt: string,
+  ratings: readonly PlayerTrueRating[],
+): PlayerScoutingReport[] {
+  return ratings
+    .filter((rating) => rating.teamId === organizationId)
+    .map((rating) => {
+      const random = SeededPrng.fromSeed(
+        `${gameSeed}:scouting:${organizationId}:${rating.playerId}:${observedAt.slice(0, 4)}`,
+      );
+      return generateScoutingReport(
+        rating,
+        {
+          organizationId,
+          observedAt,
+          observationLevel: 'LIVE_EXTENSIVE',
+          evaluatorAbility: 64,
+          familiarity: 90,
+          observationCount: 10,
+          systematicBias: random.nextInt(-2, 3),
+        },
+        random,
+      );
+    });
 }
 
 function createHealthyPlayer(player: PlayerSimulationSeed, date: string): PlayerHealthState {
@@ -744,32 +855,19 @@ function simulatePostseasonGame(
   date: string,
   prng: SeededPrng,
 ): PostseasonGame {
-  const home = requireTeam(state, homeTeamId);
-  const away = requireTeam(state, awayTeamId);
-  const draw = prng.nextFloat() < 0.02;
-  let homeRuns: number;
-  let awayRuns: number;
-  if (draw) {
-    homeRuns = prng.nextInt(0, 7);
-    awayRuns = homeRuns;
-  } else {
-    const homeWinChance = clamp(
-      0.53 + (winningPercentage(home) - winningPercentage(away)) * 0.7,
-      0.25,
-      0.78,
-    );
-    const homeWins = prng.nextFloat() < homeWinChance;
-    const losingRuns = prng.nextInt(0, 7);
-    const margin = prng.nextInt(1, 5);
-    homeRuns = homeWins ? losingRuns + margin : losingRuns;
-    awayRuns = homeWins ? losingRuns : losingRuns + margin;
-  }
-  return {
-    date,
+  const rules = state.seasonRules;
+  if (!rules) throw new Error('Postseason requires a season ruleset.');
+  const game = simulateTeamGame(
+    state,
     homeTeamId,
     awayTeamId,
-    homeRuns,
-    awayRuns,
+    date,
+    gameNumber - 1,
+    prng,
+    rules.game.postseasonMaximumInnings,
+  );
+  return {
+    ...game,
     round,
     gameNumber,
     gameGenerated: true,
@@ -985,48 +1083,61 @@ function roundRobinPairs(teamIds: readonly TeamId[], round: number): [TeamId, Te
   return pairs;
 }
 
-function simulateGame(
-  home: TeamState,
-  away: TeamState,
+function simulateTeamGame(
+  state: GameState,
+  homeTeamId: TeamId,
+  awayTeamId: TeamId,
   date: string,
+  rotationSlot: number,
   prng: SeededPrng,
+  maximumInnings: number,
 ): SimulatedGame {
-  const draw = prng.nextFloat() < 0.035;
-  let homeRuns: number;
-  let awayRuns: number;
+  const ratings = state.truePlayerRatings;
+  const rules = state.seasonRules;
+  if (!ratings || !rules) throw new Error('선수 능력치와 연도별 경기 규칙이 필요합니다.');
+  const assignments = state.organizationAssignments ?? [];
+  const health = state.playerHealth ?? [];
+  const homePlan = buildManagerGamePlan({
+    teamId: homeTeamId,
+    rotationSlot,
+    ratings,
+    assignments,
+    health,
+  });
+  const awayPlan = buildManagerGamePlan({
+    teamId: awayTeamId,
+    rotationSlot,
+    ratings,
+    assignments,
+    health,
+  });
+  return simulateRatingBasedGame({
+    date,
+    homeTeamId,
+    awayTeamId,
+    homePlan,
+    awayPlan,
+    ratings,
+    health,
+    regulationInnings: rules.game.regulationInnings,
+    maximumInnings,
+    random: prng,
+  });
+}
 
-  if (draw) {
-    homeRuns = prng.nextInt(0, 7);
-    awayRuns = homeRuns;
+function recordRegularSeasonResult(home: TeamState, away: TeamState, game: SimulatedGame): void {
+  if (game.homeRuns === game.awayRuns) {
     home.draws += 1;
     away.draws += 1;
+  } else if (game.homeRuns > game.awayRuns) {
+    home.wins += 1;
+    away.losses += 1;
   } else {
-    const homeStrength = winningPercentage(home);
-    const awayStrength = winningPercentage(away);
-    const homeWinChance = clamp(0.53 + (homeStrength - awayStrength) * 0.7, 0.25, 0.78);
-    const homeWins = prng.nextFloat() < homeWinChance;
-    const losingRuns = prng.nextInt(0, 7);
-    const margin = prng.nextInt(1, 5);
-    homeRuns = homeWins ? losingRuns + margin : losingRuns;
-    awayRuns = homeWins ? losingRuns : losingRuns + margin;
-    if (homeWins) {
-      home.wins += 1;
-      away.losses += 1;
-    } else {
-      away.wins += 1;
-      home.losses += 1;
-    }
+    away.wins += 1;
+    home.losses += 1;
   }
-
   home.games += 1;
   away.games += 1;
-  return {
-    date,
-    homeTeamId: home.id,
-    awayTeamId: away.id,
-    homeRuns,
-    awayRuns,
-  };
 }
 
 function buildReports(state: GameState, action: WeeklyActionId): GameGeneratedReport[] {

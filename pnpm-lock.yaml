@@ -106,7 +106,11 @@ importers:
         specifier: 4.92.0
         version: 4.92.0(@cloudflare/workers-types@4.20260515.1)
 
-  packages/ai: {}
+  packages/ai:
+    dependencies:
+      '@fo144/domain':
+        specifier: workspace:*
+        version: link:../domain
 
   packages/cloud:
     dependencies:
@@ -129,7 +133,11 @@ importers:
 
   packages/events: {}
 
-  packages/ratings: {}
+  packages/ratings:
+    dependencies:
+      '@fo144/domain':
+        specifier: workspace:*
+        version: link:../domain
 
   packages/rules:
     dependencies:
@@ -143,13 +151,26 @@ importers:
         specifier: workspace:*
         version: link:../domain
 
-  packages/scouting: {}
-
-  packages/sim:
+  packages/scouting:
     dependencies:
       '@fo144/domain':
         specifier: workspace:*
         version: link:../domain
+
+  packages/sim:
+    dependencies:
+      '@fo144/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@fo144/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@fo144/ratings':
+        specifier: workspace:*
+        version: link:../ratings
+      '@fo144/scouting':
+        specifier: workspace:*
+        version: link:../scouting
 
 packages:
 

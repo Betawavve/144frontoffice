@@ -57,6 +57,24 @@ const snapshot: LeagueSnapshot = {
   })),
 };
 
+const leaguePlayerSeeds: PlayerSimulationSeed[] = snapshot.teams.flatMap((team) =>
+  Array.from({ length: 15 }, (_, index) => ({
+    playerId:
+      team.id === ('a' as TeamId) && index === 0
+        ? playerId
+        : (`${team.id}-player-${index}` as PlayerId),
+    teamId: team.id,
+    position:
+      index < 6
+        ? ('PITCHER' as const)
+        : index === 6
+          ? ('CATCHER' as const)
+          : index < 11
+            ? ('INFIELDER' as const)
+            : ('OUTFIELDER' as const),
+  })),
+);
+
 describe('SeededPrng', () => {
   it('has a stable golden sequence', () => {
     const prng = SeededPrng.fromSeed('front-office-144');
@@ -76,12 +94,28 @@ describe('SeededPrng', () => {
 
 describe('weekly simulation', () => {
   it('produces the same week from the same state and command', () => {
-    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1', '0.3.0', [], rules);
+    const initial = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'seed',
+      'save-1',
+      '0.3.0',
+      leaguePlayerSeeds,
+      rules,
+    );
     expect(advanceWeek(initial, 'DEVELOP')).toEqual(advanceWeek(initial, 'DEVELOP'));
   });
 
   it('keeps league wins and losses balanced', () => {
-    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1', '0.3.0', [], rules);
+    const initial = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'seed',
+      'save-1',
+      '0.3.0',
+      leaguePlayerSeeds,
+      rules,
+    );
     const next = advanceWeek(initial, 'ALIGN');
     const addedWins = next.teams.reduce(
       (sum, team, index) => sum + team.wins - initial.teams[index].wins,
@@ -130,15 +164,22 @@ describe('player health', () => {
         injuryDurationDays: [7],
       },
     };
-    const initial = createNewGame(
+    const created = createNewGame(
       snapshot,
       'a' as TeamId,
       'injury-seed',
       'save-injury',
       '0.3.0',
-      [playerSeed],
+      leaguePlayerSeeds,
       forcedInjuryRules,
     );
+    const initial: GameState = {
+      ...created,
+      organizationAssignments: created.organizationAssignments?.map((assignment) => ({
+        ...assignment,
+        level: assignment.playerId === playerId ? 'REGISTERED' : 'KBO_ACTIVE',
+      })),
+    };
 
     const injured = advanceWeek(initial, 'ALIGN', forcedInjuryRules);
     const injuryState = injured.playerHealth?.find((entry) => entry.playerId === playerId);
@@ -174,7 +215,7 @@ describe('recurring seasons and GM career', () => {
       'career-seed',
       'save-career',
       '0.3.0',
-      [playerSeed],
+      leaguePlayerSeeds,
       rules,
     );
     let state: GameState = {

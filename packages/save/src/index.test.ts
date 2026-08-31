@@ -20,6 +20,8 @@ const state: GameState = {
   teams: [],
   lastWeekGames: [],
   reports: [],
+  truePlayerRatings: [],
+  scoutingReports: [],
   updatedAt: '2026-08-31T00:00:00.000Z',
 };
 

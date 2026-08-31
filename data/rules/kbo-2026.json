@@ -11,6 +11,13 @@
   "league": {
     "gamesPerTeam": 144
   },
+  "game": {
+    "sourceStatus": "DERIVED",
+    "regulationInnings": 9,
+    "regularSeasonMaximumInnings": 11,
+    "postseasonMaximumInnings": 15,
+    "simulationModelStatus": "GAME_GENERATED"
+  },
   "simulation": {
     "sourceStatus": "GAME_GENERATED",
     "weeklyInjuryRiskByLevel": {

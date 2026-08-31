@@ -14,6 +14,12 @@ describe('versioned KBO season rules', () => {
       'PLAYOFF',
       'KOREAN_SERIES',
     ]);
+    expect(rules.game).toMatchObject({
+      regulationInnings: 9,
+      regularSeasonMaximumInnings: 11,
+      postseasonMaximumInnings: 15,
+      simulationModelStatus: 'GAME_GENERATED',
+    });
   });
 
   it('derives a clearly labeled future ruleset instead of ending after 2026', () => {

@@ -128,6 +128,67 @@ export interface PlayerSimulationSeed {
   readonly position: PlayerPosition;
 }
 
+export interface RandomSource {
+  nextFloat(): number;
+  nextInt(minInclusive: number, maxExclusive: number): number;
+}
+
+export interface HitterTrueRatings {
+  readonly contact: number;
+  readonly power: number;
+  readonly discipline: number;
+  readonly avoidStrikeout: number;
+  readonly speed: number;
+  readonly defense: number;
+}
+
+export interface PitcherTrueRatings {
+  readonly stuff: number;
+  readonly control: number;
+  readonly movement: number;
+  readonly stamina: number;
+}
+
+export interface PlayerTrueRating {
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly position: PlayerPosition;
+  readonly overall: number;
+  readonly potential: number;
+  readonly hitter?: HitterTrueRatings;
+  readonly pitcher?: PitcherTrueRatings;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface RatingRange {
+  readonly low: number;
+  readonly high: number;
+}
+
+export type ScoutingConfidence = 'LOW' | 'MEDIUM' | 'HIGH' | 'VERY_HIGH';
+export type ObservationLevel =
+  | 'NONE'
+  | 'DESK_RESEARCH'
+  | 'VIDEO'
+  | 'LIVE_SHORT'
+  | 'LIVE_EXTENSIVE'
+  | 'MEDICAL_COMPLETE';
+
+export interface PlayerScoutingReport {
+  readonly playerId: PlayerId;
+  readonly organizationId: TeamId;
+  readonly observedAt: string;
+  readonly observationLevel: ObservationLevel;
+  readonly confidence: ScoutingConfidence;
+  readonly overallRange: RatingRange;
+  readonly potentialRange: RatingRange;
+  readonly attributeRanges: Readonly<Record<string, RatingRange>>;
+  readonly notes: readonly string[];
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
 export type PlayerAvailability = 'AVAILABLE' | 'DAY_TO_DAY' | 'INJURED' | 'REHAB';
 export type InjurySeverity = 'MINOR' | 'MODERATE' | 'MAJOR';
 
@@ -178,6 +239,13 @@ export interface KboSeasonRules {
   };
   readonly league: {
     readonly gamesPerTeam: number;
+  };
+  readonly game: {
+    readonly sourceStatus: SourceStatus;
+    readonly regulationInnings: number;
+    readonly regularSeasonMaximumInnings: number;
+    readonly postseasonMaximumInnings: number;
+    readonly simulationModelStatus: 'GAME_GENERATED';
   };
   readonly simulation: {
     readonly sourceStatus: 'GAME_GENERATED';
@@ -336,6 +404,31 @@ export interface SimulatedGame {
   readonly awayTeamId: TeamId;
   readonly homeRuns: number;
   readonly awayRuns: number;
+  readonly homeHits?: number;
+  readonly awayHits?: number;
+  readonly homeErrors?: number;
+  readonly awayErrors?: number;
+  readonly innings?: readonly InningScore[];
+  readonly homePlan?: ManagerGamePlan;
+  readonly awayPlan?: ManagerGamePlan;
+  readonly simulationModel?: 'PLAYER_RATINGS_V1';
+}
+
+export interface InningScore {
+  readonly inning: number;
+  readonly homeRuns: number;
+  readonly awayRuns: number;
+}
+
+export interface ManagerGamePlan {
+  readonly teamId: TeamId;
+  readonly starterId: PlayerId;
+  readonly lineupPlayerIds: readonly PlayerId[];
+  readonly benchPlayerIds: readonly PlayerId[];
+  readonly bullpenPlayerIds: readonly PlayerId[];
+  readonly strategy: 'BALANCED';
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
 }
 
 export interface GameGeneratedReport {
@@ -362,6 +455,8 @@ export interface GameState {
   reports: GameGeneratedReport[];
   organizationAssignments?: OrganizationAssignment[];
   playerHealth?: PlayerHealthState[];
+  truePlayerRatings?: PlayerTrueRating[];
+  scoutingReports?: PlayerScoutingReport[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;

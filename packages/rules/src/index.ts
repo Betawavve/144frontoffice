@@ -13,6 +13,13 @@ export function validateKboSeasonRules(rules: KboSeasonRules): KboSeasonRules {
   if (rules.schemaVersion !== 1 || rules.season < 2026 || rules.league.gamesPerTeam <= 0) {
     throw new Error('Invalid KBO season rules header.');
   }
+  if (
+    rules.game.regulationInnings <= 0 ||
+    rules.game.regularSeasonMaximumInnings < rules.game.regulationInnings ||
+    rules.game.postseasonMaximumInnings < rules.game.regulationInnings
+  ) {
+    throw new Error('Invalid KBO game inning limits.');
+  }
   const rounds = rules.postseason.rounds.map((round) => round.round);
   if (!REQUIRED_POSTSEASON_ROUNDS.every((round) => rounds.includes(round))) {
     throw new Error('KBO postseason rules must include all four rounds.');

@@ -51,6 +51,8 @@ Source: KBO Futures pages.
 - 와일드카드 결정전은 4위 구단 홈 최대 2경기이며 4위 구단은 1승 또는 1무승부로 진출한다.
 - 준플레이오프와 플레이오프는 5전 3선승제, 한국시리즈는 7전 4선승제로 구현한다.
 - Source: KBO `경기운영체제`, `https://m.koreabaseball.com/About/GameManage.aspx`.
+- 정규시즌 연장은 KBO 공식 2025 규정 개정에서 11회까지로 축소된 값을 2026 규칙 파일에 승계한다. Source: `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11353`.
+- 포스트시즌 최대 15회는 KBO 공식 포스트시즌 운영 공지의 기존 값을 사용하되, 2026 규정 원문을 직접 대조하기 전까지 ruleset 안에서는 `DERIVED`로 표시한다. Source: `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=8522`.
 
 ### 2026 부상자명단 규정 변경
 
@@ -142,6 +144,7 @@ OOTP의 UI·문구·코드를 복제하지 않고 시스템 원리만 참고한�
 - 실제 감독·코치의 능력치는 game evaluation이며 객관적 사실이 아님.
 - 실제 선수의 잠재력·성격·해외 의향·충성도는 세이브 생성값.
 - 해외 후보 풀의 계약 가능성은 공개 로스터·기록을 기반으로 한 게임 추정.
+- 현재 내부 선수 능력치와 내 구단 스카우팅 범위는 게임 엔진 연결용 중립 `GAME_GENERATED` 값이다. 실제 선수의 객관적 현재 능력이나 평판을 뜻하지 않으며, 공개된 과거 3년 기록 기반 초기화가 추가되기 전까지 현실 비교에 사용하지 않는다.
 
 ## 7. 공개 배포 주의
 
