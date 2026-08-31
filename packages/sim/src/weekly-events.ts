@@ -75,6 +75,9 @@ export function resolveWeeklyOfficeEvent(
       next,
       targetContract?.kind === 'ASIAN_QUOTA' ? 'ASIAN_QUOTA' : 'STANDARD_FOREIGN',
       preferredPosition,
+      option.followUp === 'TEMP_FOREIGN_SCOUT' && event.targetPlayerId
+        ? { replacementForPlayerId: event.targetPlayerId, temporaryWeeks: 6 }
+        : {},
     );
   } else if (option.followUp === 'TRADE_TALKS' && event.relatedTeamId) {
     next = createIncomingTradeProposal(next, event.relatedTeamId);

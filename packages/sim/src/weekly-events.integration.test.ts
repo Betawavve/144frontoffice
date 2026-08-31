@@ -9,7 +9,15 @@ import type {
 import { generateWeeklyOfficeEvent } from '@fo144/events';
 import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
-import { advanceWeek, createNewGame, resolveWeeklyOfficeEvent, SeededPrng } from './index';
+import {
+  advanceWeek,
+  approvePlayerReturn,
+  createNewGame,
+  expireTemporaryForeignReplacements,
+  resolveWeeklyOfficeEvent,
+  SeededPrng,
+  submitScoutedForeignOffer,
+} from './index';
 
 const rules = rulesJson as KboSeasonRules;
 const selectedTeamId = 'a' as TeamId;
@@ -106,10 +114,65 @@ describe('varied weekly front-office events', () => {
       'TEMP_FOREIGN_SCOUT',
     );
     expect(resolved.foreignScoutCandidates).toHaveLength(3);
+    expect(
+      resolved.foreignScoutCandidates?.every(
+        (candidate) =>
+          candidate.replacementForPlayerId === foreignPlayerId && candidate.temporaryWeeks === 6,
+      ),
+    ).toBe(true);
     expect(resolved.weeklyEvents?.[0]).toMatchObject({
       status: 'RESOLVED',
       selectedOptionId: 'TEMP_FOREIGN_SCOUT',
     });
+
+    const candidate = resolved.foreignScoutCandidates?.[0];
+    if (!candidate) throw new Error('대체 외국인 후보가 없습니다.');
+    const signed = submitScoutedForeignOffer(resolved, candidate.id, 10_000);
+    const temporaryContract = signed.playerContracts?.find(
+      (contract) => contract.playerId === candidate.playerId,
+    );
+    expect(temporaryContract).toMatchObject({
+      status: 'ACTIVE',
+      temporaryReplacementForPlayerId: foreignPlayerId,
+      temporaryEndDate: '2026-05-09',
+    });
+    expect(
+      signed.playerContracts?.find((contract) => contract.playerId === foreignPlayerId)?.status,
+    ).toBe('ACTIVE');
+    expect(
+      signed.organizationAssignments?.find(
+        (assignment) => assignment.playerId === candidate.playerId,
+      )?.level,
+    ).toBe('KBO_ACTIVE');
+
+    const readyToReturn: GameState = {
+      ...signed,
+      playerHealth: signed.playerHealth?.map((health) =>
+        health.playerId === foreignPlayerId
+          ? { ...health, availability: 'REHAB' as const, rehabWeeks: 1 }
+          : health,
+      ),
+    };
+    const returned = approvePlayerReturn(readyToReturn, foreignPlayerId);
+    expect(
+      returned.playerContracts?.find((contract) => contract.playerId === candidate.playerId)
+        ?.status,
+    ).toBe('EXPIRED');
+    expect(
+      returned.organizationAssignments?.find(
+        (assignment) => assignment.playerId === candidate.playerId,
+      )?.level,
+    ).toBe('OVERSEAS');
+
+    const expired = expireTemporaryForeignReplacements(signed, '2026-05-09');
+    expect(
+      expired.playerContracts?.find((contract) => contract.playerId === candidate.playerId)?.status,
+    ).toBe('EXPIRED');
+    expect(
+      expired.organizationAssignments?.find(
+        (assignment) => assignment.playerId === candidate.playerId,
+      )?.level,
+    ).toBe('OVERSEAS');
   });
 });
 

@@ -44,6 +44,11 @@ const FOREIGN_FAMILY_NAMES = [
   '로페스',
 ] as const;
 
+export interface ForeignMarketScoutingOptions {
+  readonly replacementForPlayerId?: PlayerId;
+  readonly temporaryWeeks?: number;
+}
+
 export function submitForeignRenewalOffer(
   state: GameState,
   playerId: PlayerId,
@@ -192,6 +197,7 @@ export function scoutForeignPlayerMarket(
   state: GameState,
   category: ForeignPlayerCategory = 'STANDARD_FOREIGN',
   preferredPosition?: PlayerSimulationSeed['position'],
+  options: ForeignMarketScoutingOptions = {},
 ): GameState {
   if (state.seasonPhase === 'POSTSEASON') {
     throw new Error('가을야구 진행 중에는 신규 외국인 현장 스카우팅을 시작할 수 없습니다.');
@@ -199,8 +205,17 @@ export function scoutForeignPlayerMarket(
   const random = SeededPrng.restore(state.rngState);
   const round = Math.floor((state.foreignScoutCandidates?.length ?? 0) / 3) + 1;
   const candidates = Array.from({ length: 3 }, (_, index) =>
-    generateForeignScoutCandidate(state, category, preferredPosition, round, index, random),
+    generateForeignScoutCandidate(
+      state,
+      category,
+      preferredPosition,
+      round,
+      index,
+      random,
+      options,
+    ),
   );
+  const temporary = Boolean(options.replacementForPlayerId);
   return {
     ...state,
     rngState: random.state,
@@ -210,8 +225,10 @@ export function scoutForeignPlayerMarket(
         id: `foreign-scout:${state.season}:${state.week}:${round}`,
         category: 'ROSTER',
         severity: 'INFO',
-        title: '신규 외국인 후보 3명 도착',
-        body: '스카우트팀이 계약 가능성과 요구액을 포함한 1차 보고서를 제출했습니다. 수치는 게임 생성 스카우팅 범위입니다.',
+        title: temporary ? '6주 대체 외국인 후보 3명 도착' : '신규 외국인 후보 3명 도착',
+        body: temporary
+          ? '부상 선수를 방출하지 않고 복귀 전까지 기용할 단기 대체 후보 보고서입니다. 수치는 게임 생성 스카우팅 범위입니다.'
+          : '스카우트팀이 계약 가능성과 요구액을 포함한 1차 보고서를 제출했습니다. 수치는 게임 생성 스카우팅 범위입니다.',
         gameGenerated: true,
       } satisfies GameGeneratedReport,
       ...state.reports,
@@ -236,12 +253,16 @@ export function submitScoutedForeignOffer(
     throw new Error('더 이상 협상할 수 없는 후보입니다.');
   }
   const contractSeason = state.seasonPhase === 'OFFSEASON' ? state.season + 1 : state.season;
-  assertForeignSlotAvailable(state, candidate.category, contractSeason);
+  if (candidate.replacementForPlayerId) {
+    assertTemporaryReplacementEligible(state, candidate);
+  } else {
+    assertForeignSlotAvailable(state, candidate.category, contractSeason);
+  }
   const attempt = candidate.attempts + 1;
   const offer = createPlayerOffer({
     state,
     playerId: candidate.playerId,
-    type: 'FOREIGN_NEW',
+    type: candidate.replacementForPlayerId ? 'TEMP_FOREIGN' : 'FOREIGN_NEW',
     annualSalaryMillionsKrw,
     promisedRole: expectedRole(candidate.hiddenRating),
     attempt,
@@ -277,6 +298,10 @@ export function submitScoutedForeignOffer(
         endSeason: contractSeason,
         annualSalaryMillionsKrw,
         promisedRole: offer.promisedRole,
+        temporaryReplacementForPlayerId: candidate.replacementForPlayerId,
+        temporaryEndDate: candidate.temporaryWeeks
+          ? addDays(state.currentDate, candidate.temporaryWeeks * 7)
+          : undefined,
         status: 'ACTIVE',
         sourceStatus: 'GAME_GENERATED',
         gameGenerated: true,
@@ -316,13 +341,25 @@ export function submitScoutedForeignOffer(
     ],
     playerContracts: [...(state.playerContracts ?? []), ...(newContract ? [newContract] : [])],
     organizationAssignments: [
-      ...(state.organizationAssignments ?? []),
+      ...(state.organizationAssignments ?? []).map((assignment) =>
+        decision.accepted && assignment.playerId === candidate.replacementForPlayerId
+          ? {
+              ...assignment,
+              level: 'REHAB' as const,
+              effectiveDate: state.currentDate,
+              sourceStatus: 'GAME_GENERATED' as const,
+              gameGenerated: true,
+            }
+          : assignment,
+      ),
       ...(decision.accepted
         ? [
             {
               playerId: candidate.playerId,
               teamId: state.selectedTeamId,
-              level: 'REGISTERED' as const,
+              level: candidate.replacementForPlayerId
+                ? ('KBO_ACTIVE' as const)
+                : ('REGISTERED' as const),
               effectiveDate: state.currentDate,
               sourceStatus: 'GAME_GENERATED' as const,
               gameGenerated: true,
@@ -339,9 +376,13 @@ export function submitScoutedForeignOffer(
         id: `foreign-candidate-offer:${offer.id}`,
         category: 'ROSTER',
         severity: decision.accepted ? 'INFO' : 'ACTION',
-        title: decision.accepted ? '신규 외국인 계약 합의' : '신규 외국인 제안 거절',
+        title: decision.accepted
+          ? candidate.replacementForPlayerId
+            ? '6주 대체 외국인 계약 합의'
+            : '신규 외국인 계약 합의'
+          : '신규 외국인 제안 거절',
         body: decision.accepted
-          ? `${candidate.displayName} 선수가 ${formatMillionsKrw(annualSalaryMillionsKrw)} 제안을 수락했습니다.`
+          ? `${candidate.displayName} 선수가 ${formatMillionsKrw(annualSalaryMillionsKrw)} 제안을 수락했습니다.${candidate.replacementForPlayerId ? ' 원선수 계약과 외국인 슬롯은 유지됩니다.' : ''}`
           : `${candidate.displayName} 선수가 제안을 거절했습니다. ${decision.reasons.join(' · ')}`,
         gameGenerated: true,
       } satisfies GameGeneratedReport,
@@ -358,6 +399,7 @@ function generateForeignScoutCandidate(
   round: number,
   index: number,
   random: SeededPrng,
+  options: ForeignMarketScoutingOptions,
 ): ForeignScoutCandidate {
   const playerId =
     `generated-foreign:${state.season}:${state.selectedTeamId}:${round}:${index}` as PlayerId;
@@ -421,10 +463,61 @@ function generateForeignScoutCandidate(
       years: 1,
       category,
     }),
+    replacementForPlayerId: options.replacementForPlayerId,
+    temporaryWeeks: options.replacementForPlayerId ? (options.temporaryWeeks ?? 6) : undefined,
     status: 'SCOUTED',
     attempts: 0,
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
+  };
+}
+
+export function expireTemporaryForeignReplacements(state: GameState, asOfDate: string): GameState {
+  const activeTemporaryContracts = (state.playerContracts ?? []).filter(
+    (contract) =>
+      contract.status === 'ACTIVE' &&
+      contract.temporaryReplacementForPlayerId &&
+      contract.temporaryEndDate,
+  );
+  const expiring = activeTemporaryContracts.filter((contract) => {
+    const targetHealth = state.playerHealth?.find(
+      (health) => health.playerId === contract.temporaryReplacementForPlayerId,
+    );
+    return (
+      targetHealth?.availability === 'AVAILABLE' || asOfDate >= (contract.temporaryEndDate ?? '')
+    );
+  });
+  if (expiring.length === 0) return state;
+  const expiringIds = new Set(expiring.map((contract) => contract.playerId));
+  return {
+    ...state,
+    playerContracts: state.playerContracts?.map((contract) =>
+      expiringIds.has(contract.playerId) && contract.status === 'ACTIVE'
+        ? { ...contract, status: 'EXPIRED' as const }
+        : contract,
+    ),
+    organizationAssignments: state.organizationAssignments?.map((assignment) =>
+      expiringIds.has(assignment.playerId)
+        ? {
+            ...assignment,
+            level: 'OVERSEAS' as const,
+            effectiveDate: asOfDate,
+            sourceStatus: 'GAME_GENERATED' as const,
+            gameGenerated: true,
+          }
+        : assignment,
+    ),
+    reports: [
+      {
+        id: `temporary-foreign-ended:${state.season}:${state.week}:${asOfDate}`,
+        category: 'ROSTER',
+        severity: 'ACTION',
+        title: '대체 외국인 단기 계약 종료',
+        body: `6주 대체 외국인 ${expiring.length}명의 계약이 종료됐습니다. 원선수는 의료진 확인 뒤 복귀 절차를 진행합니다.`,
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...state.reports,
+    ].slice(0, 6),
   };
 }
 
@@ -491,6 +584,36 @@ function assertForeignSlotAvailable(
   }
 }
 
+function assertTemporaryReplacementEligible(
+  state: GameState,
+  candidate: ForeignScoutCandidate,
+): void {
+  if (state.seasonPhase !== 'REGULAR_SEASON') {
+    throw new Error('6주 대체 외국인은 정규시즌 장기 부상 대응 때만 계약할 수 있습니다.');
+  }
+  const targetPlayerId = candidate.replacementForPlayerId;
+  const targetContract = state.playerContracts?.find(
+    (contract) =>
+      contract.playerId === targetPlayerId &&
+      contract.teamId === state.selectedTeamId &&
+      contract.kind === candidate.category &&
+      contract.status === 'ACTIVE',
+  );
+  const targetHealth = state.playerHealth?.find((health) => health.playerId === targetPlayerId);
+  if (
+    !targetContract ||
+    !targetHealth ||
+    !['INJURED', 'REHAB'].includes(targetHealth.availability)
+  ) {
+    throw new Error('장기 부상 중인 원 외국인 선수가 없어 대체 계약을 진행할 수 없습니다.');
+  }
+  const alreadyCovered = state.playerContracts?.some(
+    (contract) =>
+      contract.status === 'ACTIVE' && contract.temporaryReplacementForPlayerId === targetPlayerId,
+  );
+  if (alreadyCovered) throw new Error('이 선수의 6주 대체 외국인 계약이 이미 진행 중입니다.');
+}
+
 function createHealthyPlayer(player: PlayerSimulationSeed, date: string): PlayerHealthState {
   return {
     playerId: player.playerId,
@@ -505,4 +628,10 @@ function createHealthyPlayer(player: PlayerSimulationSeed, date: string): Player
 
 function formatMillionsKrw(value: number): string {
   return `${(value / 100).toFixed(1)}억원`;
+}
+
+function addDays(date: string, days: number): string {
+  const value = new Date(`${date}T00:00:00.000Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
 }

@@ -32,6 +32,7 @@ export default function ForeignContractHub({
   const candidates = (game.foreignScoutCandidates ?? []).filter(
     (entry) => entry.targetTeamId === game.selectedTeamId,
   );
+  const hasTemporaryCandidates = candidates.some((candidate) => candidate.replacementForPlayerId);
   return (
     <section className="panel">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -43,7 +44,9 @@ export default function ForeignContractHub({
           <p className="mt-2 text-xs leading-5 text-[#667085]">
             {offseason
               ? '선수별 구단 친밀도와 연봉 성향 때문에 요구액을 맞춰도 거절할 수 있습니다. 3회 결렬되면 협상에서 이탈합니다.'
-              : '교체를 확정하려면 기존 외국인 선수와 결별해 슬롯을 비운 뒤 조사한 후보에게 제안하세요.'}
+              : hasTemporaryCandidates
+                ? '6주 대체 후보는 원선수를 방출하지 않고 계약할 수 있으며, 6주 종료 또는 원선수 복귀 때 자동으로 팀을 떠납니다.'
+                : '정규 교체를 확정하려면 기존 외국인 선수와 결별해 슬롯을 비운 뒤 조사한 후보에게 제안하세요.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -179,7 +182,10 @@ function ForeignCandidateCard({
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-[9px] font-black tracking-[0.12em] text-[#a13d2d]">
-            {foreignCategoryName(candidate.category)} · {personPositionName(candidate.position)}
+            {candidate.replacementForPlayerId
+              ? `${candidate.temporaryWeeks ?? 6}주 대체 외국인`
+              : foreignCategoryName(candidate.category)}{' '}
+            · {personPositionName(candidate.position)}
           </p>
           <h3 className="mt-1 text-lg font-black">{candidate.displayName}</h3>
         </div>

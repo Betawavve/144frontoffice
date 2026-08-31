@@ -77,7 +77,7 @@ import RosterManagementPanel, { type RosterManagementPlayer } from './roster-man
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.10.0');
+const build = createBuildIdentity('0.11.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {

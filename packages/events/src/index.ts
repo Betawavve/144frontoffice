@@ -67,7 +67,11 @@ function buildEventDrafts(state: GameState, random: RandomSource): EventDraft[] 
   const foreignContracts = activeContracts(state, (contract) => contract.kind !== 'DOMESTIC');
   const injuredForeign = foreignContracts.filter((contract) => {
     const health = state.playerHealth?.find((entry) => entry.playerId === contract.playerId);
-    return health && ['INJURED', 'REHAB'].includes(health.availability);
+    return (
+      health &&
+      ['INJURED', 'REHAB'].includes(health.availability) &&
+      (health.injury?.daysRemaining ?? 0) >= 42
+    );
   });
   const foreignPitchers = foreignContracts.filter(
     (contract) =>

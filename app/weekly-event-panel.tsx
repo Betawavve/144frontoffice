@@ -63,7 +63,7 @@ function urgencyName(urgency: WeeklyOfficeEvent['urgency']): string {
 function followUpName(followUp: NonNullable<WeeklyOfficeEvent['options'][number]['followUp']>) {
   return {
     FOREIGN_REPLACEMENT_SCOUT: '외국인 교체 후보',
-    TEMP_FOREIGN_SCOUT: '대체 외국인 후보',
+    TEMP_FOREIGN_SCOUT: '6주 임시 대체 후보',
     TRADE_TALKS: '트레이드 협상',
     AMATEUR_LIVE_SCOUT: '아마추어 스카우팅',
     POSTING_MEETING: '포스팅 면담',

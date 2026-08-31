@@ -36,6 +36,7 @@ import type {
 import { generateWeeklyOfficeEvent } from '@fo144/events';
 import { generatePlayerTrueRating } from '@fo144/ratings';
 import { generateScoutingReport } from '@fo144/scouting';
+import { expireTemporaryForeignReplacements } from './foreign-market';
 import { simulateRatingBasedGame } from './game-engine';
 import { createOffseasonState } from './offseason';
 import { SeededPrng } from './prng';
@@ -45,6 +46,7 @@ export {
   submitDomesticExtensionOffer,
 } from './domestic-contracts';
 export {
+  expireTemporaryForeignReplacements,
   releaseForeignPlayer,
   scoutForeignPlayerMarket,
   submitForeignRenewalOffer,
@@ -469,7 +471,7 @@ export function approvePlayerReturn(state: GameState, playerId: PlayerId): GameS
     body: '의료진의 재활 완료 보고를 확인하고 경기 출전 가능한 상태로 복귀시켰습니다.',
     gameGenerated: true,
   };
-  return {
+  const returned: GameState = {
     ...state,
     playerHealth: state.playerHealth?.map((entry) =>
       entry.playerId === playerId
@@ -496,6 +498,7 @@ export function approvePlayerReturn(state: GameState, playerId: PlayerId): GameS
     ),
     reports: [report, ...state.reports].slice(0, 6),
   };
+  return expireTemporaryForeignReplacements(returned, state.currentDate);
 }
 
 export function acceptGmJobOffer(state: GameState, offerId: string): GameState {
@@ -713,8 +716,15 @@ export function advanceWeek(
   const nextDate = addDays(state.currentDate, 7);
   nextState.lastWeekGames = games;
   const medicalReports = updatePlayerHealth(nextState, action, prng, rules, nextDate);
+  const replacementChecked = expireTemporaryForeignReplacements(nextState, nextDate);
+  nextState.playerContracts = replacementChecked.playerContracts;
+  nextState.organizationAssignments = replacementChecked.organizationAssignments;
+  const temporaryReports = replacementChecked.reports.filter((report) =>
+    report.id.startsWith('temporary-foreign-ended:'),
+  );
   nextState.reports = [
     ...emergencyPromotionReports(nextState, emergencyPromotions),
+    ...temporaryReports,
     ...buildReports(nextState, action),
     ...medicalReports,
   ].slice(0, 6);
@@ -1221,6 +1231,12 @@ function advancePostseasonRound(
 
   const nextDate = addDays(state.currentDate, 7);
   const medicalReports = updatePlayerHealth(nextState, action, prng, rules, nextDate);
+  const replacementChecked = expireTemporaryForeignReplacements(nextState, nextDate);
+  nextState.playerContracts = replacementChecked.playerContracts;
+  nextState.organizationAssignments = replacementChecked.organizationAssignments;
+  const temporaryReports = replacementChecked.reports.filter((report) =>
+    report.id.startsWith('temporary-foreign-ended:'),
+  );
   nextState.reports = [
     {
       id: `season-${state.season}-${completedSeries.round}-result`,
@@ -1230,6 +1246,7 @@ function advancePostseasonRound(
       body: `${teamShortName(nextState, winnerTeamId)}가 다음 단계로 진출${completedSeries.round === 'KOREAN_SERIES' ? '하며 우승을 확정' : ''}했습니다.`,
       gameGenerated: true,
     } satisfies GameGeneratedReport,
+    ...temporaryReports,
     ...emergencyPromotionReports(nextState, emergencyPromotions),
     ...medicalReports,
   ].slice(0, 6);

@@ -176,6 +176,8 @@ export interface PlayerContract {
   readonly endSeason: number;
   readonly annualSalaryMillionsKrw: number;
   readonly promisedRole: ContractRole;
+  readonly temporaryReplacementForPlayerId?: PlayerId;
+  readonly temporaryEndDate?: string;
   readonly status: 'ACTIVE' | 'EXPIRED' | 'RELEASED';
   readonly sourceStatus: 'GAME_GENERATED';
   readonly gameGenerated: true;
@@ -250,6 +252,8 @@ export interface ForeignScoutCandidate {
   readonly scoutingReport: PlayerScoutingReport;
   readonly contractProfile: PlayerContractProfile;
   readonly askingAnnualSalaryMillionsKrw: number;
+  readonly replacementForPlayerId?: PlayerId;
+  readonly temporaryWeeks?: number;
   status: 'SCOUTED' | 'NEGOTIATING' | 'REJECTED' | 'SIGNED' | 'UNAVAILABLE';
   attempts: number;
   readonly sourceStatus: 'GAME_GENERATED';
