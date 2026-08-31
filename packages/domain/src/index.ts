@@ -114,11 +114,162 @@ export type OrganizationLevel =
 
 export interface OrganizationAssignment {
   readonly playerId: PlayerId;
+  readonly teamId?: TeamId;
   readonly level: OrganizationLevel;
   readonly effectiveDate: string;
   readonly sourceStatus: SourceStatus;
   readonly gameGenerated: boolean;
   readonly recallEligibleDate?: string;
+}
+
+export interface PlayerSimulationSeed {
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly position: PlayerPosition;
+}
+
+export type PlayerAvailability = 'AVAILABLE' | 'DAY_TO_DAY' | 'INJURED' | 'REHAB';
+export type InjurySeverity = 'MINOR' | 'MODERATE' | 'MAJOR';
+
+export interface GameGeneratedInjury {
+  readonly id: string;
+  readonly label: string;
+  readonly severity: InjurySeverity;
+  readonly occurredDate: string;
+  readonly expectedReturnDate: string;
+  daysRemaining: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface PlayerHealthState {
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly position: PlayerPosition;
+  fatigue: number;
+  availability: PlayerAvailability;
+  injury?: GameGeneratedInjury;
+  rehabWeeks: number;
+  updatedDate: string;
+}
+
+export type SeasonPhase = 'REGULAR_SEASON' | 'POSTSEASON' | 'OFFSEASON';
+export type PostseasonRound = 'WILD_CARD' | 'SEMI_PLAYOFF' | 'PLAYOFF' | 'KOREAN_SERIES';
+export type HomeSide = 'HIGHER' | 'LOWER';
+
+export interface PostseasonRoundRule {
+  readonly round: PostseasonRound;
+  readonly higherSeed: number;
+  readonly winsToAdvance: number;
+  readonly maximumGames: number;
+  readonly homePattern: readonly HomeSide[];
+  readonly higherSeedAdvancesOnWinOrDraw?: true;
+}
+
+export interface KboSeasonRules {
+  readonly schemaVersion: 1;
+  readonly rulesetId: string;
+  readonly season: number;
+  readonly sourceUrl: string;
+  readonly sourceStatus: SourceStatus;
+  readonly calendar: {
+    readonly seasonStartDate: string;
+    readonly sourceStatus: SourceStatus;
+  };
+  readonly league: {
+    readonly gamesPerTeam: number;
+  };
+  readonly simulation: {
+    readonly sourceStatus: 'GAME_GENERATED';
+    readonly weeklyInjuryRiskByLevel: Readonly<Record<OrganizationLevel, number>>;
+    readonly weeklyFatigueByLevel: Readonly<Record<OrganizationLevel, number>>;
+    readonly recoveryActionFatigueReduction: number;
+    readonly injuryDurationDays: readonly number[];
+  };
+  readonly postseason: {
+    readonly sourceUrl: string;
+    readonly sourceStatus: SourceStatus;
+    readonly rounds: readonly PostseasonRoundRule[];
+  };
+  readonly career: {
+    readonly sourceStatus: 'GAME_GENERATED';
+    readonly startingContractYears: number;
+    readonly dismissalConfidenceThreshold: number;
+    readonly externalOfferCount: number;
+  };
+}
+
+export interface PostseasonGame extends SimulatedGame {
+  readonly round: PostseasonRound;
+  readonly gameNumber: number;
+  readonly gameGenerated: true;
+}
+
+export interface PostseasonSeries {
+  readonly round: PostseasonRound;
+  readonly higherSeedTeamId: TeamId;
+  readonly lowerSeedTeamId: TeamId;
+  readonly winsToAdvance: number;
+  readonly maximumGames: number;
+  readonly homePattern: readonly HomeSide[];
+  readonly higherSeedAdvancesOnWinOrDraw: boolean;
+  higherSeedWins: number;
+  lowerSeedWins: number;
+  draws: number;
+  games: PostseasonGame[];
+  winnerTeamId?: TeamId;
+}
+
+export interface PostseasonState {
+  readonly rulesetId: string;
+  readonly sourceUrl: string;
+  readonly sourceStatus: SourceStatus;
+  readonly seeds: readonly TeamId[];
+  currentSeries?: PostseasonSeries;
+  completedSeries: PostseasonSeries[];
+  championTeamId?: TeamId;
+}
+
+export interface GmContract {
+  readonly id: string;
+  readonly teamId: TeamId;
+  readonly startSeason: number;
+  readonly endSeason: number;
+  readonly annualSalaryMillionsKrw: number;
+  readonly expectation: 'REBUILD' | 'CONTEND' | 'CHAMPIONSHIP';
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface GmJobOffer extends GmContract {
+  readonly offeredAfterSeason: number;
+  readonly expiresBeforeSeason: number;
+}
+
+export interface GmSeasonRecord {
+  readonly season: number;
+  readonly teamId: TeamId;
+  readonly regularSeasonRank: number;
+  readonly wins: number;
+  readonly losses: number;
+  readonly draws: number;
+  readonly postseasonFinish:
+    | 'MISSED'
+    | 'WILD_CARD'
+    | 'SEMI_PLAYOFF'
+    | 'PLAYOFF'
+    | 'RUNNER_UP'
+    | 'CHAMPION';
+  readonly ownerEvaluation: number;
+}
+
+export interface GmCareerState {
+  employmentStatus: 'EMPLOYED' | 'FREE_AGENT';
+  reputation: number;
+  ownerConfidence: number;
+  currentContract?: GmContract;
+  jobOffers: GmJobOffer[];
+  history: GmSeasonRecord[];
 }
 
 export interface BuildIdentity {
@@ -210,6 +361,12 @@ export interface GameState {
   lastWeekGames: SimulatedGame[];
   reports: GameGeneratedReport[];
   organizationAssignments?: OrganizationAssignment[];
+  playerHealth?: PlayerHealthState[];
+  seasonPhase?: SeasonPhase;
+  postseason?: PostseasonState;
+  rulesetId?: string;
+  seasonRules?: KboSeasonRules;
+  career?: GmCareerState;
   lastAction?: WeeklyActionId;
   cloudToken?: string;
   cloudRevision?: number;

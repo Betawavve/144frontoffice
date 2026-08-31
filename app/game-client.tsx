@@ -4,17 +4,22 @@ import { enableCloudProtection, syncCloudSave } from '@fo144/cloud';
 import {
   createBuildIdentity,
   type GameState,
+  type GmJobOffer,
+  type KboSeasonRules,
   type LeagueSnapshot,
   type OrganizationLevel,
   type PeopleBlurbsSnapshot,
   type PeopleSnapshot,
+  type PlayerHealthState,
   type PlayerId,
   type PlayerPosition,
+  type PlayerSimulationSeed,
   type RegisteredPerson,
   type TeamId,
   WEEKLY_ACTIONS,
   type WeeklyActionId,
 } from '@fo144/domain';
+import { rulesForSeason } from '@fo144/rules';
 import {
   createSaveEnvelope,
   LocalSaveRepository,
@@ -22,26 +27,35 @@ import {
   serializeSaveEnvelope,
 } from '@fo144/save';
 import {
+  acceptGmJobOffer,
   advanceWeek,
+  approvePlayerReturn,
   assignPlayerToLevel,
   createNewGame,
   ensureRegisteredPlayers,
+  startNextSeason,
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-const build = createBuildIdentity('0.2.0');
+const build = createBuildIdentity('0.3.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
   readonly snapshot: LeagueSnapshot;
   readonly peopleSnapshot: PeopleSnapshot;
   readonly blurbsSnapshot: PeopleBlurbsSnapshot;
+  readonly baseRules: KboSeasonRules;
 }
 
 type RosterTab = 'PLAYERS' | 'STAFF';
 type PositionFilter = 'ALL' | PlayerPosition;
 
-export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }: GameClientProps) {
+export default function GameClient({
+  snapshot,
+  peopleSnapshot,
+  blurbsSnapshot,
+  baseRules,
+}: GameClientProps) {
   const [game, setGame] = useState<GameState>();
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(snapshot.teams[0].id);
   const [selectedAction, setSelectedAction] = useState<WeeklyActionId>('ALIGN');
@@ -61,11 +75,14 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
       .then((envelope) => {
         if (!active) return;
         if (envelope) {
-          const registeredPlayerIds = playerIdsForTeam(
-            peopleSnapshot,
-            envelope.payload.selectedTeamId,
+          const activeRules = rulesForSeason(baseRules, envelope.payload.season);
+          setGame(
+            ensureRegisteredPlayers(
+              envelope.payload,
+              playerSeedsForLeague(peopleSnapshot),
+              activeRules,
+            ),
           );
-          setGame(ensureRegisteredPlayers(envelope.payload, registeredPlayerIds));
           setSaveStatus('이 기기에 저장됨');
           setCloudStatus(
             envelope.payload.cloudToken
@@ -86,7 +103,7 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
     return () => {
       active = false;
     };
-  }, [peopleSnapshot]);
+  }, [baseRules, peopleSnapshot]);
 
   const standings = useMemo(() => (game ? rankTeams(game) : []), [game]);
   const selectedTeam = game?.teams.find((team) => team.id === game.selectedTeamId);
@@ -111,6 +128,17 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
       ),
     [game],
   );
+  const healthByPlayerId = useMemo(
+    () => new Map(game?.playerHealth?.map((health) => [health.playerId, health])),
+    [game],
+  );
+  const selectedPlayerHealth = useMemo(
+    () => game?.playerHealth?.filter((health) => health.teamId === game.selectedTeamId) ?? [],
+    [game],
+  );
+  const unavailablePlayers = selectedPlayerHealth.filter(
+    (health) => health.availability !== 'AVAILABLE',
+  ).length;
   const rosterPeople = useMemo(() => {
     if (!selectedOrganization) return [];
     const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
@@ -163,7 +191,8 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
       crypto.randomUUID(),
       crypto.randomUUID(),
       build.version,
-      playerIdsForTeam(peopleSnapshot, selectedTeamId),
+      playerSeedsForLeague(peopleSnapshot),
+      baseRules,
     );
     const persisted = await persist(nextGame, '첫 세이브 완료');
     if (persisted) setGame(persisted);
@@ -171,20 +200,50 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
 
   async function changePlayerLevel(playerId: PlayerId, level: OrganizationLevel) {
     if (!game) return;
-    const nextGame = assignPlayerToLevel(game, playerId, level);
-    if (nextGame === game) return;
-    const persisted = await persist(nextGame, '선수단 변경 자동저장 완료');
-    if (persisted) setGame(persisted);
+    setError(undefined);
+    try {
+      const nextGame = assignPlayerToLevel(game, playerId, level);
+      if (nextGame === game) return;
+      const persisted = await persist(nextGame, '선수단 변경 자동저장 완료');
+      if (persisted) setGame(persisted);
+    } catch (rosterError) {
+      setError(
+        rosterError instanceof Error ? rosterError.message : '선수단 분류를 변경하지 못했습니다.',
+      );
+    }
   }
 
   async function playNextWeek() {
     if (!game) return;
-    const nextGame = advanceWeek(game, selectedAction);
+    const activeRules = game.seasonRules ?? rulesForSeason(baseRules, game.season);
+    const nextGame = advanceWeek(game, selectedAction, activeRules);
     const persisted = await persist(nextGame, '주간 자동저장 완료');
     if (persisted) {
       setGame(persisted);
       setSelectedAction('ALIGN');
     }
+  }
+
+  async function approveReturn(playerId: PlayerId) {
+    if (!game) return;
+    const nextGame = approvePlayerReturn(game, playerId);
+    const persisted = await persist(nextGame, '복귀 승인 자동저장 완료');
+    if (persisted) setGame(persisted);
+  }
+
+  async function acceptJob(offerId: string) {
+    if (!game) return;
+    const nextGame = acceptGmJobOffer(game, offerId);
+    const persisted = await persist(nextGame, '새 단장 계약 자동저장 완료');
+    if (persisted) setGame(persisted);
+  }
+
+  async function beginNextSeason() {
+    if (!game) return;
+    const nextRules = rulesForSeason(baseRules, game.season + 1);
+    const nextGame = startNextSeason(game, nextRules);
+    const persisted = await persist(nextGame, `${nextRules.season}시즌 시작 자동저장 완료`);
+    if (persisted) setGame(persisted);
   }
 
   async function protectInCloud() {
@@ -228,7 +287,8 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
       await repository.save(envelope);
       const hydrated = ensureRegisteredPlayers(
         envelope.payload,
-        playerIdsForTeam(peopleSnapshot, envelope.payload.selectedTeamId),
+        playerSeedsForLeague(peopleSnapshot),
+        rulesForSeason(baseRules, envelope.payload.season),
       );
       setGame(hydrated);
       setSaveStatus('가져온 세이브 저장 완료');
@@ -328,13 +388,13 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
         <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-[11px] font-bold tracking-[0.18em] text-[#a13d2d]">
-              WEEK {game.week}
+              {seasonPhaseName(game)} · WEEK {game.week}
             </p>
             <h1 className="mt-1 text-3xl font-black tracking-[-0.045em] sm:text-4xl">
               {formatGameDate(game.currentDate)} 단장실
             </h1>
             <p className="mt-2 text-sm text-[#667085]">
-              {selectedTeam.name} · 현재 {selectedRank}위
+              {selectedTeam.name} · 정규시즌 {selectedRank}위
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -387,7 +447,12 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
                 <TrustBar label="육성 집중" value={selectedTeam.developmentFocus} />
                 <TrustBar label="의료 준비" value={selectedTeam.medicalReadiness} />
               </div>
+              <p className="mt-4 border-t border-white/10 pt-3 text-xs font-bold text-white/65">
+                출전 불가·재활 {unavailablePlayers}명
+              </p>
             </section>
+
+            <CareerCard game={game} />
 
             <section className="panel">
               <p className="panel-kicker">지난주 결과</p>
@@ -408,6 +473,8 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
           </aside>
 
           <div className="space-y-4">
+            {game.postseason ? <PostseasonCard game={game} /> : null}
+
             <section className="panel">
               <div className="flex items-center justify-between">
                 <div>
@@ -432,41 +499,79 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
               </div>
             </section>
 
-            <section className="panel">
-              <p className="panel-kicker">ONE BIG MOVE</p>
-              <h2 className="mt-1 text-xl font-black">이번 주 주요 행동 1개</h2>
-              <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {WEEKLY_ACTIONS.map((action) => (
-                  <button
-                    key={action.id}
-                    type="button"
-                    aria-pressed={selectedAction === action.id}
-                    onClick={() => setSelectedAction(action.id)}
-                    className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
-                  >
-                    <strong>{action.title}</strong>
-                    <span>{action.description}</span>
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={playNextWeek}
-                className="primary-action mt-4 w-full sm:w-auto"
-              >
-                선택 적용하고 다음 주로
-              </button>
-            </section>
+            {game.seasonPhase === 'OFFSEASON' ? (
+              <section className="panel">
+                <p className="panel-kicker">GM CAREER MARKET</p>
+                <h2 className="mt-1 text-xl font-black">
+                  {game.career?.employmentStatus === 'FREE_AGENT'
+                    ? '다음 단장직을 선택하세요'
+                    : `${game.season + 1}시즌으로 이동`}
+                </h2>
+                {game.career?.employmentStatus === 'FREE_AGENT' ? (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {game.career.jobOffers.map((offer) => (
+                      <JobOfferCard key={offer.id} offer={offer} game={game} onAccept={acceptJob} />
+                    ))}
+                  </div>
+                ) : (
+                  <>
+                    <p className="mt-3 text-sm leading-6 text-[#667085]">
+                      계약이 이어집니다. 새 시즌에는 정규시즌과 가을야구가 다시 반복되며, 미래
+                      연도는 최신 공식 규칙을 승계한 게임 생성 일정으로 진행됩니다.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={beginNextSeason}
+                      className="primary-action mt-4 w-full sm:w-auto"
+                    >
+                      {game.season + 1}시즌 시작
+                    </button>
+                  </>
+                )}
+              </section>
+            ) : (
+              <section className="panel">
+                <p className="panel-kicker">ONE BIG MOVE</p>
+                <h2 className="mt-1 text-xl font-black">
+                  {game.seasonPhase === 'POSTSEASON'
+                    ? '가을야구 라운드 운영 방향'
+                    : '이번 주 주요 행동 1개'}
+                </h2>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                  {WEEKLY_ACTIONS.map((action) => (
+                    <button
+                      key={action.id}
+                      type="button"
+                      aria-pressed={selectedAction === action.id}
+                      onClick={() => setSelectedAction(action.id)}
+                      className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
+                    >
+                      <strong>{action.title}</strong>
+                      <span>{action.description}</span>
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={playNextWeek}
+                  className="primary-action mt-4 w-full sm:w-auto"
+                >
+                  {game.seasonPhase === 'POSTSEASON'
+                    ? '선택 적용하고 이번 라운드 진행'
+                    : '선택 적용하고 다음 주로'}
+                </button>
+              </section>
+            )}
           </div>
 
           <aside className="panel h-fit">
             <div className="flex items-end justify-between">
               <div>
-                <p className="panel-kicker">2026 KBO</p>
+                <p className="panel-kicker">{game.season} KBO</p>
                 <h2 className="mt-1 text-xl font-black">리그 순위</h2>
               </div>
               <span className="text-[10px] font-semibold text-[#8a92a0]">
-                개막 0-0 + 시뮬레이션
+                {game.seasonRules?.sourceStatus === 'OFFICIAL' ? '공식 연도 규칙' : '승계 규칙'}
               </span>
             </div>
             <div className="mt-4 overflow-x-auto">
@@ -601,7 +706,13 @@ export default function GameClient({ snapshot, peopleSnapshot, blurbsSnapshot }:
                       'REGISTERED')
                     : undefined
                 }
+                health={
+                  person.kind === 'PLAYER'
+                    ? healthByPlayerId.get(person.id as unknown as PlayerId)
+                    : undefined
+                }
                 onAssign={changePlayerLevel}
+                onApproveReturn={approveReturn}
               />
             ))}
           </div>
@@ -666,16 +777,151 @@ function ErrorNotice({ message }: { readonly message: string }) {
   );
 }
 
+function CareerCard({ game }: { readonly game: GameState }) {
+  const career = game.career;
+  const contract = career?.currentContract;
+  return (
+    <section className="panel">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="panel-kicker">GM CAREER</p>
+          <h2 className="mt-1 text-lg font-black">
+            {career?.employmentStatus === 'FREE_AGENT' ? '구직 중' : '단장 계약'}
+          </h2>
+        </div>
+        <span className="source-badge">게임 생성</span>
+      </div>
+      {contract ? (
+        <div className="mt-4 space-y-2 text-xs">
+          <div className="flex justify-between">
+            <span className="text-[#77808f]">계약</span>
+            <strong>
+              {contract.startSeason}–{contract.endSeason}
+            </strong>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#77808f]">연봉</span>
+            <strong>{formatGmSalary(contract.annualSalaryMillionsKrw)}</strong>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-[#77808f]">구단 기대</span>
+            <strong>{gmExpectationName(contract.expectation)}</strong>
+          </div>
+        </div>
+      ) : (
+        <p className="mt-3 text-xs leading-5 text-[#667085]">
+          도착한 구단 오퍼를 선택하면 다음 시즌부터 소속 구단이 바뀝니다.
+        </p>
+      )}
+      <div className="mt-4 grid grid-cols-2 gap-2 text-center">
+        <div className="rounded-lg bg-[#f7f3ea] px-2 py-2">
+          <strong className="block">{career?.ownerConfidence ?? 50}</strong>
+          <span className="text-[10px] text-[#77808f]">구단주 신뢰</span>
+        </div>
+        <div className="rounded-lg bg-[#f7f3ea] px-2 py-2">
+          <strong className="block">{career?.reputation ?? 50}</strong>
+          <span className="text-[10px] text-[#77808f]">단장 평판</span>
+        </div>
+      </div>
+      <p className="mt-3 text-[10px] font-semibold text-[#77808f]">
+        완료 시즌 {career?.history.length ?? 0} · 구단 이동 이력 보존
+      </p>
+    </section>
+  );
+}
+
+function PostseasonCard({ game }: { readonly game: GameState }) {
+  const postseason = game.postseason;
+  if (!postseason) return null;
+  const current = postseason.currentSeries;
+  return (
+    <section className="panel panel-dark">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="panel-kicker text-white/55">KBO POSTSEASON</p>
+          <h2 className="mt-1 text-xl font-black">
+            {current
+              ? postseasonRoundName(current.round)
+              : `${teamName(game, postseason.championTeamId)} 통합 우승`}
+          </h2>
+        </div>
+        <a
+          href={postseason.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="text-[10px] font-bold text-white/55"
+        >
+          KBO 방식 ↗
+        </a>
+      </div>
+      {current ? (
+        <div className="mt-4 rounded-xl bg-white/8 p-4">
+          <div className="flex items-center justify-between gap-4 text-sm font-black">
+            <span>{teamName(game, current.higherSeedTeamId)}</span>
+            <span className="text-[#d8b49c]">
+              {current.higherSeedWins} : {current.lowerSeedWins}
+            </span>
+            <span className="text-right">{teamName(game, current.lowerSeedTeamId)}</span>
+          </div>
+          <p className="mt-2 text-center text-[10px] text-white/55">
+            {current.maximumGames}경기 이내 · {current.winsToAdvance}승 선착
+            {current.round === 'WILD_CARD' ? ' · 4위 1승·무승부 시 진출' : ''}
+          </p>
+        </div>
+      ) : null}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {postseason.seeds.map((teamId, index) => (
+          <span key={teamId} className="rounded-full bg-white/8 px-2.5 py-1 text-[10px] font-bold">
+            {index + 1}위 {teamName(game, teamId)}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function JobOfferCard({
+  offer,
+  game,
+  onAccept,
+}: {
+  readonly offer: GmJobOffer;
+  readonly game: GameState;
+  readonly onAccept: (offerId: string) => Promise<void>;
+}) {
+  return (
+    <article className="person-card min-h-0">
+      <p className="text-[10px] font-black tracking-[0.12em] text-[#a13d2d]">GM OFFER</p>
+      <h3 className="mt-1 text-lg font-black">{teamName(game, offer.teamId)}</h3>
+      <p className="mt-2 text-xs leading-5 text-[#667085]">
+        {offer.startSeason}–{offer.endSeason} · {gmExpectationName(offer.expectation)} · 연봉{' '}
+        {formatGmSalary(offer.annualSalaryMillionsKrw)}
+      </p>
+      <button
+        type="button"
+        className="primary-action mt-3 w-full"
+        onClick={() => void onAccept(offer.id)}
+      >
+        이 구단과 계약
+      </button>
+    </article>
+  );
+}
+
 function PersonCard({
   person,
   blurb,
   assignment,
+  health,
   onAssign,
+  onApproveReturn,
 }: {
   readonly person: RegisteredPerson;
   readonly blurb: string;
   readonly assignment?: OrganizationLevel;
+  readonly health?: PlayerHealthState;
   readonly onAssign: (playerId: PlayerId, level: OrganizationLevel) => Promise<void>;
+  readonly onApproveReturn: (playerId: PlayerId) => Promise<void>;
 }) {
   const playerId = person.id as unknown as PlayerId;
   return (
@@ -693,6 +939,33 @@ function PersonCard({
       {person.rawNote ? (
         <p className="mt-3 text-[10px] font-bold text-[#a13d2d]">{person.rawNote}</p>
       ) : null}
+      {health ? (
+        <div className="mt-3 rounded-lg bg-white/70 px-3 py-2.5 text-[10px]">
+          <div className="flex items-center justify-between gap-2 font-bold">
+            <span
+              className={health.availability === 'AVAILABLE' ? 'text-[#315f50]' : 'text-[#a13d2d]'}
+            >
+              {playerAvailabilityName(health)}
+            </span>
+            <span className="text-[#77808f]">피로 {health.fatigue}</span>
+          </div>
+          {health.injury ? (
+            <p className="mt-1 leading-4 text-[#667085]">
+              {health.injury.label} · 예상 복귀 {formatShortDate(health.injury.expectedReturnDate)}{' '}
+              · 게임 생성
+            </p>
+          ) : null}
+          {health.availability === 'REHAB' ? (
+            <button
+              type="button"
+              className="assignment-button mt-2 w-full"
+              onClick={() => void onApproveReturn(playerId)}
+            >
+              의료진 확인 후 복귀 승인
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {person.kind === 'PLAYER' && assignment ? (
         <div className="mt-4 border-t border-[#172238]/8 pt-3">
           <div className="mb-2 flex items-center justify-between text-[10px] font-bold">
@@ -705,7 +978,10 @@ function PersonCard({
                 key={level}
                 type="button"
                 aria-pressed={assignment === level}
-                disabled={assignment === level}
+                disabled={
+                  assignment === level ||
+                  (level === 'KBO_ACTIVE' && health?.availability !== 'AVAILABLE')
+                }
                 className={`assignment-button ${assignment === level ? 'assignment-button-active' : ''}`}
                 onClick={() => void onAssign(playerId, level)}
               >
@@ -788,13 +1064,24 @@ function formatGameDate(value: string) {
   return `${year}년 ${month}월 ${day}일`;
 }
 
-function playerIdsForTeam(peopleSnapshot: PeopleSnapshot, teamId: TeamId): PlayerId[] {
-  return (
-    peopleSnapshot.teams
-      .find((team) => team.teamId === teamId)
-      ?.people.filter((person) => person.kind === 'PLAYER')
-      .map((person) => person.id as unknown as PlayerId) ?? []
+function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationSeed[] {
+  return peopleSnapshot.teams.flatMap((team) =>
+    team.people.flatMap((person) =>
+      person.kind === 'PLAYER' && isPlayerPosition(person.role)
+        ? [
+            {
+              playerId: person.id as unknown as PlayerId,
+              teamId: team.teamId,
+              position: person.role,
+            },
+          ]
+        : [],
+    ),
   );
+}
+
+function isPlayerPosition(role: RegisteredPerson['role']): role is PlayerPosition {
+  return ['PITCHER', 'CATCHER', 'INFIELDER', 'OUTFIELDER'].includes(role);
 }
 
 function personRoleName(person: RegisteredPerson): string {
@@ -820,4 +1107,53 @@ function organizationLevelName(level: OrganizationLevel): string {
     MILITARY: '군보류',
     OVERSEAS: '해외',
   }[level];
+}
+
+function seasonPhaseName(game: GameState): string {
+  return {
+    REGULAR_SEASON: `${game.season} REGULAR`,
+    POSTSEASON: `${game.season} POSTSEASON`,
+    OFFSEASON: `${game.season} OFFSEASON`,
+  }[game.seasonPhase ?? 'REGULAR_SEASON'];
+}
+
+function playerAvailabilityName(health: PlayerHealthState): string {
+  return {
+    AVAILABLE: '출전 가능',
+    DAY_TO_DAY: '경기별 판단',
+    INJURED: '부상 이탈',
+    REHAB: '복귀 승인 대기',
+  }[health.availability];
+}
+
+function formatShortDate(value: string): string {
+  const [, month, day] = value.split('-');
+  return `${Number(month)}/${Number(day)}`;
+}
+
+function postseasonRoundName(
+  round: NonNullable<GameState['postseason']>['completedSeries'][number]['round'],
+) {
+  return {
+    WILD_CARD: '와일드카드 결정전',
+    SEMI_PLAYOFF: '준플레이오프',
+    PLAYOFF: '플레이오프',
+    KOREAN_SERIES: '한국시리즈',
+  }[round];
+}
+
+function teamName(game: GameState, teamId: TeamId | undefined): string {
+  return game.teams.find((team) => team.id === teamId)?.shortName ?? '미정';
+}
+
+function gmExpectationName(expectation: GmJobOffer['expectation']): string {
+  return {
+    REBUILD: '리빌딩',
+    CONTEND: '가을야구 경쟁',
+    CHAMPIONSHIP: '우승 경쟁',
+  }[expectation];
+}
+
+function formatGmSalary(millionsKrw: number): string {
+  return `${(millionsKrw / 100).toFixed(1)}억원`;
 }

@@ -1,6 +1,6 @@
 {
   "name": "front-office-144",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "engines": {
     "node": ">=22.13.0"
@@ -18,6 +18,7 @@
   "dependencies": {
     "@fo144/cloud": "workspace:*",
     "@fo144/domain": "workspace:*",
+    "@fo144/rules": "workspace:*",
     "@fo144/save": "workspace:*",
     "@fo144/sim": "workspace:*",
     "next": "16.2.6",

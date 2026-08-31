@@ -45,6 +45,19 @@ Source: KBO `선수등록현황`.
 
 Source: KBO Futures pages.
 
+### KBO 정규시즌·포스트시즌 운영 방식
+
+- KBO 공식 경기운영체제 페이지에서 팀당 144경기를 확인한다.
+- 와일드카드 결정전은 4위 구단 홈 최대 2경기이며 4위 구단은 1승 또는 1무승부로 진출한다.
+- 준플레이오프와 플레이오프는 5전 3선승제, 한국시리즈는 7전 4선승제로 구현한다.
+- Source: KBO `경기운영체제`, `https://m.koreabaseball.com/About/GameManage.aspx`.
+
+### 2026 부상자명단 규정 변경
+
+- 2026년 개막 전 부상자명단 신청과 동일 부상 연장 절차의 변경은 KBO 공식 공지를 근거로 규칙 데이터의 provenance에 기록한다.
+- 현재 게임에서 생성되는 개별 선수 부상명·발생일·치료기간은 공식 사실이 아니라 결정론적 `GAME_GENERATED` 시뮬레이션 값이다.
+- Source: KBO `2026 KBO 리그 규정·규칙 변화`, `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11795`.
+
 ## 2. 외국인 계약 규정
 
 ### 일반 외국인

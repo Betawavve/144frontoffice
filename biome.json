@@ -8,6 +8,7 @@
       "!.vinext",
       "!node_modules",
       "!.wrangler",
+      "!work",
       "!docs",
       "!data",
       "!examples",

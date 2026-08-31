@@ -1,12 +1,32 @@
-import type { LeagueSnapshot, PlayerId, TeamId } from '@fo144/domain';
+import type {
+  GameState,
+  KboSeasonRules,
+  LeagueSnapshot,
+  PlayerId,
+  PlayerSimulationSeed,
+  TeamId,
+} from '@fo144/domain';
+import { rulesForSeason } from '@fo144/rules';
 import { describe, expect, it } from 'vitest';
+import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
+  acceptGmJobOffer,
   advanceWeek,
+  approvePlayerReturn,
   assignPlayerToLevel,
   createNewGame,
   ensureRegisteredPlayers,
   SeededPrng,
+  startNextSeason,
 } from './index';
+
+const rules = rulesJson as KboSeasonRules;
+const playerId = 'kbo-2026-reg-a-p-001' as PlayerId;
+const playerSeed: PlayerSimulationSeed = {
+  playerId,
+  teamId: 'a' as TeamId,
+  position: 'PITCHER',
+};
 
 const snapshot: LeagueSnapshot = {
   snapshotDate: '2026-03-28',
@@ -56,12 +76,12 @@ describe('SeededPrng', () => {
 
 describe('weekly simulation', () => {
   it('produces the same week from the same state and command', () => {
-    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1');
+    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1', '0.3.0', [], rules);
     expect(advanceWeek(initial, 'DEVELOP')).toEqual(advanceWeek(initial, 'DEVELOP'));
   });
 
   it('keeps league wins and losses balanced', () => {
-    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1');
+    const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1', '0.3.0', [], rules);
     const next = advanceWeek(initial, 'ALIGN');
     const addedWins = next.teams.reduce(
       (sum, team, index) => sum + team.wins - initial.teams[index].wins,
@@ -78,14 +98,14 @@ describe('weekly simulation', () => {
 
 describe('organization assignments', () => {
   it('hydrates old saves and records GM roster planning as game-generated state', () => {
-    const playerId = 'kbo-2026-reg-a-p-001' as PlayerId;
     const initial = createNewGame(snapshot, 'a' as TeamId, 'seed', 'save-1');
-    const hydrated = ensureRegisteredPlayers(initial, [playerId]);
+    const hydrated = ensureRegisteredPlayers(initial, [playerSeed], rules);
     const moved = assignPlayerToLevel(hydrated, playerId, 'FUTURES');
 
     expect(moved.organizationAssignments).toEqual([
       {
         playerId,
+        teamId: 'a',
         level: 'FUTURES',
         effectiveDate: '2026-03-28',
         sourceStatus: 'GAME_GENERATED',
@@ -94,5 +114,153 @@ describe('organization assignments', () => {
       },
     ]);
     expect(moved.reports[0].gameGenerated).toBe(true);
+  });
+});
+
+describe('player health', () => {
+  it('creates deterministic game-generated injuries and requires GM return approval', () => {
+    const forcedInjuryRules: KboSeasonRules = {
+      ...rules,
+      simulation: {
+        ...rules.simulation,
+        weeklyInjuryRiskByLevel: {
+          ...rules.simulation.weeklyInjuryRiskByLevel,
+          REGISTERED: 10,
+        },
+        injuryDurationDays: [7],
+      },
+    };
+    const initial = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'injury-seed',
+      'save-injury',
+      '0.3.0',
+      [playerSeed],
+      forcedInjuryRules,
+    );
+
+    const injured = advanceWeek(initial, 'ALIGN', forcedInjuryRules);
+    const injuryState = injured.playerHealth?.find((entry) => entry.playerId === playerId);
+    expect(injuryState?.availability).toBe('DAY_TO_DAY');
+    expect(injuryState?.injury).toMatchObject({
+      daysRemaining: 7,
+      sourceStatus: 'GAME_GENERATED',
+      gameGenerated: true,
+    });
+    expect(() => assignPlayerToLevel(injured, playerId, 'KBO_ACTIVE')).toThrow(
+      '부상 또는 재활 중인 선수',
+    );
+
+    const rehab = advanceWeek(injured, 'RECOVER', forcedInjuryRules);
+    expect(rehab.playerHealth?.find((entry) => entry.playerId === playerId)?.availability).toBe(
+      'REHAB',
+    );
+
+    const returned = approvePlayerReturn(rehab, playerId);
+    expect(returned.playerHealth?.find((entry) => entry.playerId === playerId)).toMatchObject({
+      availability: 'AVAILABLE',
+      injury: undefined,
+      rehabWeeks: 0,
+    });
+  });
+});
+
+describe('recurring seasons and GM career', () => {
+  it('runs postseason, changes teams after contract expiry, and starts the next season', () => {
+    const initial = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'career-seed',
+      'save-career',
+      '0.3.0',
+      [playerSeed],
+      rules,
+    );
+    let state: GameState = {
+      ...initial,
+      teams: initial.teams.map((team, index) => ({
+        ...team,
+        games: 144,
+        wins: 90 - index * 4,
+        losses: 54 + index * 4,
+        draws: 0,
+      })),
+      career: initial.career
+        ? {
+            ...initial.career,
+            currentContract: initial.career.currentContract
+              ? { ...initial.career.currentContract, endSeason: 2026 }
+              : undefined,
+          }
+        : undefined,
+    };
+
+    state = advanceWeek(state, 'ALIGN', rules);
+    expect(state.seasonPhase).toBe('POSTSEASON');
+    expect(state.postseason?.currentSeries?.round).toBe('WILD_CARD');
+
+    for (const round of ['SEMI_PLAYOFF', 'PLAYOFF', 'KOREAN_SERIES'] as const) {
+      state = advanceWeek(state, 'ALIGN', rules);
+      expect(state.postseason?.currentSeries?.round).toBe(round);
+    }
+    state = advanceWeek(state, 'ALIGN', rules);
+
+    expect(state.seasonPhase).toBe('OFFSEASON');
+    expect(state.postseason?.completedSeries.map((series) => series.round)).toEqual([
+      'WILD_CARD',
+      'SEMI_PLAYOFF',
+      'PLAYOFF',
+      'KOREAN_SERIES',
+    ]);
+    expect(state.postseason?.championTeamId).toBeDefined();
+    expect(state.career).toMatchObject({ employmentStatus: 'FREE_AGENT' });
+    expect(state.career?.history).toHaveLength(1);
+
+    const otherTeamOffer = state.career?.jobOffers.find((offer) => offer.teamId !== 'a');
+    expect(otherTeamOffer).toBeDefined();
+    state = acceptGmJobOffer(state, otherTeamOffer?.id ?? 'missing');
+    expect(state.selectedTeamId).toBe(otherTeamOffer?.teamId);
+    expect(state.career).toMatchObject({ employmentStatus: 'EMPLOYED', jobOffers: [] });
+
+    state = startNextSeason(state, rulesForSeason(rules, 2027));
+    expect(state).toMatchObject({
+      season: 2027,
+      currentDate: '2027-03-27',
+      week: 1,
+      seasonPhase: 'REGULAR_SEASON',
+      rulesetId: 'kbo-2027-inherited-from-2026',
+    });
+    expect(state.teams.every((team) => team.games === 0)).toBe(true);
+    expect(state.career?.history).toHaveLength(1);
+
+    for (const completedSeason of [2027, 2028, 2029]) {
+      state = {
+        ...state,
+        teams: state.teams.map((team, index) => ({
+          ...team,
+          games: 144,
+          wins: 90 - index * 4,
+          losses: 54 + index * 4,
+          draws: 0,
+        })),
+      };
+      state = advanceWeek(state, 'ALIGN');
+      for (let roundIndex = 0; roundIndex < 4; roundIndex += 1) {
+        state = advanceWeek(state, 'ALIGN');
+      }
+      expect(state.seasonPhase).toBe('OFFSEASON');
+      expect(state.postseason?.completedSeries).toHaveLength(4);
+      if (state.career?.employmentStatus === 'FREE_AGENT') {
+        const offer = state.career.jobOffers[0];
+        expect(offer).toBeDefined();
+        state = acceptGmJobOffer(state, offer?.id ?? 'missing');
+      }
+      state = startNextSeason(state, rulesForSeason(rules, completedSeason + 1));
+    }
+
+    expect(state.season).toBe(2030);
+    expect(state.seasonPhase).toBe('REGULAR_SEASON');
+    expect(state.career?.history.map((record) => record.season)).toEqual([2026, 2027, 2028, 2029]);
   });
 });

@@ -1,9 +1,21 @@
 import type {
   GameGeneratedReport,
   GameState,
+  GmCareerState,
+  GmContract,
+  GmJobOffer,
+  InjurySeverity,
+  KboSeasonRules,
   LeagueSnapshot,
   OrganizationLevel,
+  PlayerHealthState,
   PlayerId,
+  PlayerSimulationSeed,
+  PostseasonGame,
+  PostseasonRound,
+  PostseasonRoundRule,
+  PostseasonSeries,
+  PostseasonState,
   SimulatedGame,
   TeamId,
   TeamState,
@@ -76,8 +88,9 @@ export function createNewGame(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.1.0',
-  registeredPlayerIds: readonly PlayerId[] = [],
+  gameVersion = '0.3.0',
+  registeredPlayers: readonly PlayerSimulationSeed[] = [],
+  seasonRules?: KboSeasonRules,
 ): GameState {
   if (!snapshot.teams.some((team) => team.id === selectedTeamId)) {
     throw new Error(`Unknown team: ${selectedTeamId}`);
@@ -92,6 +105,10 @@ export function createNewGame(
     medicalReadiness: 50,
   }));
 
+  const career = seasonRules
+    ? createStartingCareer(selectedTeamId, snapshot.season, seasonRules, prng)
+    : undefined;
+
   return {
     schemaVersion: 1,
     gameVersion,
@@ -104,22 +121,30 @@ export function createNewGame(
     selectedTeamId,
     teams,
     lastWeekGames: [],
-    organizationAssignments: registeredPlayerIds.map((playerId) => ({
-      playerId,
+    organizationAssignments: registeredPlayers.map((player) => ({
+      playerId: player.playerId,
+      teamId: player.teamId,
       level: 'REGISTERED',
       effectiveDate: snapshot.snapshotDate,
       sourceStatus: 'OFFICIAL',
       gameGenerated: false,
     })),
+    playerHealth: registeredPlayers.map((player) =>
+      createHealthyPlayer(player, snapshot.snapshotDate),
+    ),
+    seasonPhase: 'REGULAR_SEASON',
+    seasonRules,
+    rulesetId: seasonRules?.rulesetId,
+    career,
     reports: [
       {
         id: 'welcome',
         category: 'ROSTER',
         severity: 'INFO',
         title: '단장 취임 준비 완료',
-        body: '공식 팀 순위 스냅샷을 불러왔습니다. 선수·계약 데이터는 검증된 데이터팩만 순차 연결됩니다.',
+        body: '공식 팀·선수 스냅샷과 게임 생성 단장 계약을 불러왔습니다. 부상과 계약 평가는 실제 사실이 아닌 시뮬레이션 상태로 구분됩니다.',
         gameGenerated: true,
-      },
+      } satisfies GameGeneratedReport,
     ],
     updatedAt: `${snapshot.snapshotDate}T00:00:00.000Z`,
   };
@@ -127,21 +152,50 @@ export function createNewGame(
 
 export function ensureRegisteredPlayers(
   state: GameState,
-  registeredPlayerIds: readonly PlayerId[],
+  registeredPlayers: readonly PlayerSimulationSeed[],
+  rules = state.seasonRules,
 ): GameState {
   const assignments = state.organizationAssignments ?? [];
+  const playersById = new Map(registeredPlayers.map((player) => [player.playerId, player]));
   const knownIds = new Set(assignments.map((assignment) => assignment.playerId));
-  const additions = registeredPlayerIds
-    .filter((playerId) => !knownIds.has(playerId))
-    .map((playerId) => ({
-      playerId,
+  const hydratedAssignments = assignments.map((assignment) => ({
+    ...assignment,
+    teamId: assignment.teamId ?? playersById.get(assignment.playerId)?.teamId,
+  }));
+  const additions = registeredPlayers
+    .filter((player) => !knownIds.has(player.playerId))
+    .map((player) => ({
+      playerId: player.playerId,
+      teamId: player.teamId,
       level: 'REGISTERED' as const,
       effectiveDate: state.currentDate,
       sourceStatus: 'OFFICIAL' as const,
       gameGenerated: false,
     }));
-  if (state.organizationAssignments && additions.length === 0) return state;
-  return { ...state, organizationAssignments: [...assignments, ...additions] };
+  const health = state.playerHealth ?? [];
+  const knownHealthIds = new Set(health.map((entry) => entry.playerId));
+  const healthAdditions = registeredPlayers
+    .filter((player) => !knownHealthIds.has(player.playerId))
+    .map((player) => createHealthyPlayer(player, state.currentDate));
+  const activeRules = state.seasonRules ?? rules;
+  return {
+    ...state,
+    organizationAssignments: [...hydratedAssignments, ...additions],
+    playerHealth: [...health, ...healthAdditions],
+    seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
+    seasonRules: activeRules,
+    rulesetId: state.rulesetId ?? activeRules?.rulesetId,
+    career:
+      state.career ??
+      (activeRules
+        ? createStartingCareer(
+            state.selectedTeamId,
+            state.season,
+            activeRules,
+            SeededPrng.restore(state.rngState),
+          )
+        : undefined),
+  };
 }
 
 export function assignPlayerToLevel(
@@ -152,6 +206,10 @@ export function assignPlayerToLevel(
   const assignments = state.organizationAssignments ?? [];
   const current = assignments.find((assignment) => assignment.playerId === playerId);
   if (!current) throw new Error(`Player is not registered in this organization: ${playerId}`);
+  const health = state.playerHealth?.find((entry) => entry.playerId === playerId);
+  if (level === 'KBO_ACTIVE' && health && health.availability !== 'AVAILABLE') {
+    throw new Error('부상 또는 재활 중인 선수는 1군 계획에 넣을 수 없습니다.');
+  }
   if (current.level === level) return state;
   const rosterReport: GameGeneratedReport = {
     id: `week-${state.week}-assignment-${playerId}-${level}`,
@@ -180,7 +238,128 @@ export function assignPlayerToLevel(
   };
 }
 
-export function advanceWeek(state: GameState, action: WeeklyActionId): GameState {
+export function approvePlayerReturn(state: GameState, playerId: PlayerId): GameState {
+  const health = state.playerHealth?.find((entry) => entry.playerId === playerId);
+  if (!health || health.availability !== 'REHAB') {
+    throw new Error('복귀 승인 대상인 재활 선수가 아닙니다.');
+  }
+  const report: GameGeneratedReport = {
+    id: `week-${state.week}-return-${playerId}`,
+    category: 'MEDICAL',
+    severity: 'INFO',
+    title: '선수 복귀 승인',
+    body: '의료진의 재활 완료 보고를 확인하고 경기 출전 가능한 상태로 복귀시켰습니다.',
+    gameGenerated: true,
+  };
+  return {
+    ...state,
+    playerHealth: state.playerHealth?.map((entry) =>
+      entry.playerId === playerId
+        ? {
+            ...entry,
+            availability: 'AVAILABLE',
+            injury: undefined,
+            fatigue: Math.min(entry.fatigue, 25),
+            rehabWeeks: 0,
+            updatedDate: state.currentDate,
+          }
+        : entry,
+    ),
+    reports: [report, ...state.reports].slice(0, 6),
+  };
+}
+
+export function acceptGmJobOffer(state: GameState, offerId: string): GameState {
+  if (state.seasonPhase !== 'OFFSEASON' || state.career?.employmentStatus !== 'FREE_AGENT') {
+    throw new Error('오프시즌 구직 상태에서만 단장 오퍼를 수락할 수 있습니다.');
+  }
+  const offer = state.career.jobOffers.find((candidate) => candidate.id === offerId);
+  if (!offer) throw new Error(`Unknown GM job offer: ${offerId}`);
+  const contract: GmContract = { ...offer };
+  return {
+    ...state,
+    selectedTeamId: offer.teamId,
+    career: {
+      ...state.career,
+      employmentStatus: 'EMPLOYED',
+      ownerConfidence: 55,
+      currentContract: contract,
+      jobOffers: [],
+    },
+    reports: [
+      {
+        id: `gm-job-${offer.id}`,
+        category: 'ROSTER',
+        severity: 'ACTION',
+        title: '새 구단 단장 계약 체결',
+        body: `${offer.startSeason}시즌부터 새 구단의 단장으로 커리어를 이어갑니다. 이전 구단 기록은 커리어 이력에 보존됩니다.`,
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...state.reports,
+    ].slice(0, 6),
+  };
+}
+
+export function startNextSeason(state: GameState, nextRules: KboSeasonRules): GameState {
+  if (state.seasonPhase !== 'OFFSEASON')
+    throw new Error('오프시즌에만 다음 시즌을 시작할 수 있습니다.');
+  if (nextRules.season !== state.season + 1) throw new Error('다음 연도의 규칙 파일이 필요합니다.');
+  if (state.career?.employmentStatus !== 'EMPLOYED' || !state.career.currentContract) {
+    throw new Error('다음 시즌을 시작하려면 먼저 단장 계약을 체결해야 합니다.');
+  }
+  const startDate = nextRules.calendar.seasonStartDate;
+  return {
+    ...state,
+    season: nextRules.season,
+    currentDate: startDate,
+    week: 1,
+    selectedTeamId: state.career.currentContract.teamId,
+    teams: state.teams.map((team) => ({
+      ...team,
+      games: 0,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+    })),
+    lastWeekGames: [],
+    reports: [
+      {
+        id: `season-${nextRules.season}-opening`,
+        category: 'ROSTER',
+        severity: 'INFO',
+        title: `${nextRules.season}시즌 개막 준비 완료`,
+        body:
+          nextRules.sourceStatus === 'OFFICIAL'
+            ? '공식 연도 규칙과 일정 기준으로 새 시즌을 시작합니다.'
+            : '아직 확정되지 않은 미래 시즌은 최신 공식 규칙을 승계한 게임 생성 일정으로 시작합니다.',
+        gameGenerated: true,
+      },
+    ],
+    playerHealth: state.playerHealth?.map((entry) => ({
+      ...entry,
+      fatigue: 0,
+      availability: 'AVAILABLE',
+      injury: undefined,
+      rehabWeeks: 0,
+      updatedDate: startDate,
+    })),
+    seasonPhase: 'REGULAR_SEASON',
+    postseason: undefined,
+    seasonRules: nextRules,
+    rulesetId: nextRules.rulesetId,
+    updatedAt: `${startDate}T00:00:00.000Z`,
+  };
+}
+
+export function advanceWeek(
+  state: GameState,
+  action: WeeklyActionId,
+  rules = state.seasonRules,
+): GameState {
+  if (!rules) throw new Error('A versioned season ruleset is required to advance the game.');
+  if (state.seasonPhase === 'OFFSEASON') return state;
+  if (state.seasonPhase === 'POSTSEASON') return advancePostseasonRound(state, action, rules);
+
   const nextState: GameState = {
     ...state,
     teams: state.teams.map((team) => ({ ...team })),
@@ -193,7 +372,7 @@ export function advanceWeek(state: GameState, action: WeeklyActionId): GameState
   applyWeeklyAction(selectedTeam, action);
 
   const games: SimulatedGame[] = [];
-  for (let day = 0; day < 6; day += 1) {
+  for (let day = 0; day < 6 && !regularSeasonComplete(nextState, rules); day += 1) {
     const round = ((state.week - 1) * 6 + day) % (nextState.teams.length - 1);
     const pairs = roundRobinPairs(
       nextState.teams.map((team) => team.id),
@@ -202,7 +381,7 @@ export function advanceWeek(state: GameState, action: WeeklyActionId): GameState
     for (const [firstId, secondId] of pairs) {
       const first = requireTeam(nextState, firstId);
       const second = requireTeam(nextState, secondId);
-      if (first.games >= 144 || second.games >= 144) {
+      if (first.games >= rules.league.gamesPerTeam || second.games >= rules.league.gamesPerTeam) {
         continue;
       }
       const homeFirst = day % 2 === 0;
@@ -210,20 +389,568 @@ export function advanceWeek(state: GameState, action: WeeklyActionId): GameState
         simulateGame(
           homeFirst ? first : second,
           homeFirst ? second : first,
-          addDays(state.currentDate, day + 1),
+          addDays(state.currentDate, day),
           prng,
         ),
       );
     }
   }
 
-  nextState.rngState = prng.state;
+  const nextDate = addDays(state.currentDate, 7);
   nextState.lastWeekGames = games;
-  nextState.reports = buildReports(nextState, action);
-  nextState.currentDate = addDays(state.currentDate, 7);
+  const medicalReports = updatePlayerHealth(nextState, action, prng, rules, nextDate);
+  nextState.reports = [...buildReports(nextState, action), ...medicalReports].slice(0, 6);
+  nextState.currentDate = nextDate;
   nextState.week = state.week + 1;
+  if (regularSeasonComplete(nextState, rules)) {
+    nextState.seasonPhase = 'POSTSEASON';
+    nextState.postseason = initializePostseason(nextState, rules);
+    nextState.reports = [
+      {
+        id: `season-${state.season}-postseason-field`,
+        category: 'RESULT',
+        severity: 'ACTION',
+        title: `${state.season} KBO 포스트시즌 대진 확정`,
+        body: '정규시즌 상위 5개 구단이 와일드카드 결정전부터 한국시리즈까지 우승 경쟁을 시작합니다.',
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...nextState.reports,
+    ].slice(0, 6);
+  }
+  nextState.rngState = prng.state;
   nextState.updatedAt = `${nextState.currentDate}T00:00:00.000Z`;
   return nextState;
+}
+
+function createHealthyPlayer(player: PlayerSimulationSeed, date: string): PlayerHealthState {
+  return {
+    playerId: player.playerId,
+    teamId: player.teamId,
+    position: player.position,
+    fatigue: 0,
+    availability: 'AVAILABLE',
+    rehabWeeks: 0,
+    updatedDate: date,
+  };
+}
+
+function createStartingCareer(
+  teamId: TeamId,
+  season: number,
+  rules: KboSeasonRules,
+  prng: SeededPrng,
+): GmCareerState {
+  const contract: GmContract = {
+    id: `gm-contract-${season}-${teamId}`,
+    teamId,
+    startSeason: season,
+    endSeason: season + rules.career.startingContractYears - 1,
+    annualSalaryMillionsKrw: 250 + prng.nextInt(0, 101),
+    expectation: 'CONTEND',
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  };
+  return {
+    employmentStatus: 'EMPLOYED',
+    reputation: 50,
+    ownerConfidence: 55,
+    currentContract: contract,
+    jobOffers: [],
+    history: [],
+  };
+}
+
+function updatePlayerHealth(
+  state: GameState,
+  action: WeeklyActionId,
+  prng: SeededPrng,
+  rules: KboSeasonRules,
+  nextDate: string,
+): GameGeneratedReport[] {
+  if (!state.playerHealth) return [];
+  const assignments = new Map(
+    state.organizationAssignments?.map((assignment) => [assignment.playerId, assignment]) ?? [],
+  );
+  let selectedNewInjuries = 0;
+  let selectedRehabReady = 0;
+
+  state.playerHealth = state.playerHealth.map((entry) => {
+    const selected = entry.teamId === state.selectedTeamId;
+    if (entry.availability === 'REHAB') {
+      if (!selected && entry.rehabWeeks >= 1) {
+        return {
+          ...entry,
+          availability: 'AVAILABLE',
+          injury: undefined,
+          fatigue: Math.min(entry.fatigue, 20),
+          rehabWeeks: 0,
+          updatedDate: nextDate,
+        };
+      }
+      return {
+        ...entry,
+        fatigue: clamp(entry.fatigue - 12, 0, 100),
+        rehabWeeks: entry.rehabWeeks + 1,
+        updatedDate: nextDate,
+      };
+    }
+
+    if (entry.injury) {
+      const recoveryBoost = selected && action === 'RECOVER' ? 7 : 0;
+      const daysRemaining = Math.max(0, entry.injury.daysRemaining - 7 - recoveryBoost);
+      if (daysRemaining === 0) {
+        if (selected) selectedRehabReady += 1;
+        return {
+          ...entry,
+          availability: 'REHAB',
+          fatigue: clamp(entry.fatigue - 10, 0, 100),
+          injury: { ...entry.injury, daysRemaining: 0 },
+          rehabWeeks: 0,
+          updatedDate: nextDate,
+        };
+      }
+      return {
+        ...entry,
+        fatigue: clamp(entry.fatigue - 7, 0, 100),
+        injury: { ...entry.injury, daysRemaining },
+        updatedDate: nextDate,
+      };
+    }
+
+    const level = assignments.get(entry.playerId)?.level ?? 'REGISTERED';
+    const actionRecovery =
+      selected && action === 'RECOVER' ? rules.simulation.recoveryActionFatigueReduction : 0;
+    const fatigue = clamp(
+      entry.fatigue + rules.simulation.weeklyFatigueByLevel[level] - actionRecovery,
+      0,
+      100,
+    );
+    const team = requireTeam(state, entry.teamId);
+    const medicalFactor = 1.15 - team.medicalReadiness / 200;
+    const fatigueFactor = 0.7 + fatigue / 100;
+    const injuryRisk =
+      rules.simulation.weeklyInjuryRiskByLevel[level] * medicalFactor * fatigueFactor;
+    if (prng.nextFloat() >= injuryRisk) {
+      return { ...entry, fatigue, updatedDate: nextDate };
+    }
+
+    const durations = rules.simulation.injuryDurationDays;
+    const durationDays = durations[prng.nextInt(0, durations.length)];
+    const severity: InjurySeverity =
+      durationDays <= 7 ? 'MINOR' : durationDays <= 28 ? 'MODERATE' : 'MAJOR';
+    const injury = {
+      id: `injury-${state.season}-${state.week}-${entry.playerId}-${prng.nextUint32().toString(16)}`,
+      label: injuryLabel(entry.position, prng),
+      severity,
+      occurredDate: nextDate,
+      expectedReturnDate: addDays(nextDate, durationDays),
+      daysRemaining: durationDays,
+      sourceStatus: 'GAME_GENERATED' as const,
+      gameGenerated: true as const,
+    };
+    if (selected) selectedNewInjuries += 1;
+    return {
+      ...entry,
+      fatigue,
+      availability: durationDays <= 7 ? ('DAY_TO_DAY' as const) : ('INJURED' as const),
+      injury,
+      rehabWeeks: 0,
+      updatedDate: nextDate,
+    };
+  });
+
+  const reports: GameGeneratedReport[] = [];
+  if (selectedNewInjuries > 0) {
+    reports.push({
+      id: `week-${state.week}-new-injuries`,
+      category: 'MEDICAL',
+      severity: 'ACTION',
+      title: `새 부상 보고 ${selectedNewInjuries}건`,
+      body: '게임 내 경기·훈련 부하로 발생한 가상 부상입니다. 선수 카드에서 예상 복귀일과 재활 상태를 확인하세요.',
+      gameGenerated: true,
+    });
+  }
+  if (selectedRehabReady > 0) {
+    reports.push({
+      id: `week-${state.week}-rehab-ready`,
+      category: 'MEDICAL',
+      severity: 'ACTION',
+      title: `복귀 승인 대기 ${selectedRehabReady}명`,
+      body: '예상 치료기간을 마쳤습니다. 선수 카드에서 복귀를 승인하면 출전 가능한 상태로 전환됩니다.',
+      gameGenerated: true,
+    });
+  }
+  return reports;
+}
+
+function injuryLabel(position: PlayerSimulationSeed['position'], prng: SeededPrng): string {
+  const common = ['하체 불편', '옆구리 근육 피로', '등 부위 불편', '발목 염좌'];
+  const positionSpecific =
+    position === 'PITCHER' ? ['투구팔 피로', '어깨 근육 불편'] : ['손목 불편', '햄스트링 불편'];
+  const labels = [...common, ...positionSpecific];
+  return labels[prng.nextInt(0, labels.length)];
+}
+
+function regularSeasonComplete(state: GameState, rules: KboSeasonRules): boolean {
+  return state.teams.every((team) => team.games >= rules.league.gamesPerTeam);
+}
+
+function initializePostseason(state: GameState, rules: KboSeasonRules): PostseasonState {
+  const seeds = rankTeamsForPostseason(state.teams)
+    .slice(0, 5)
+    .map((team) => team.id);
+  if (seeds.length < 5) throw new Error('KBO postseason requires five seeded teams.');
+  const wildCardRule = requireRoundRule(rules, 'WILD_CARD');
+  return {
+    rulesetId: rules.rulesetId,
+    sourceUrl: rules.postseason.sourceUrl,
+    sourceStatus: rules.postseason.sourceStatus,
+    seeds,
+    currentSeries: createPostseasonSeries(wildCardRule, seeds[3], seeds[4]),
+    completedSeries: [],
+  };
+}
+
+function advancePostseasonRound(
+  state: GameState,
+  action: WeeklyActionId,
+  rules: KboSeasonRules,
+): GameState {
+  const postseason = state.postseason;
+  if (!postseason?.currentSeries) throw new Error('Postseason series is not initialized.');
+  const nextState: GameState = {
+    ...state,
+    teams: state.teams.map((team) => ({ ...team })),
+    playerHealth: state.playerHealth?.map((entry) => ({
+      ...entry,
+      injury: entry.injury ? { ...entry.injury } : undefined,
+    })),
+    postseason: {
+      ...postseason,
+      seeds: [...postseason.seeds],
+      completedSeries: postseason.completedSeries.map(cloneSeries),
+      currentSeries: cloneSeries(postseason.currentSeries),
+    },
+    lastWeekGames: [],
+    reports: [],
+    lastAction: action,
+  };
+  const prng = SeededPrng.restore(state.rngState);
+  applyWeeklyAction(requireTeam(nextState, nextState.selectedTeamId), action);
+  const nextPostseason = nextState.postseason;
+  if (!nextPostseason) throw new Error('Postseason state clone failed.');
+  const series = nextPostseason.currentSeries;
+  if (!series) throw new Error('Postseason series clone failed.');
+
+  let guard = 0;
+  while (!series.winnerTeamId && guard < 20) {
+    const decisionIndex = series.higherSeedWins + series.lowerSeedWins;
+    if (decisionIndex >= series.maximumGames) break;
+    const homeSide = series.homePattern[Math.min(decisionIndex, series.homePattern.length - 1)];
+    const homeTeamId = homeSide === 'HIGHER' ? series.higherSeedTeamId : series.lowerSeedTeamId;
+    const awayTeamId = homeSide === 'HIGHER' ? series.lowerSeedTeamId : series.higherSeedTeamId;
+    const game = simulatePostseasonGame(
+      nextState,
+      series.round,
+      series.games.length + 1,
+      homeTeamId,
+      awayTeamId,
+      addDays(state.currentDate, series.games.length),
+      prng,
+    );
+    series.games.push(game);
+    applyPostseasonResult(series, game);
+    guard += 1;
+  }
+  if (!series.winnerTeamId) throw new Error(`${series.round} did not produce a winner.`);
+
+  const completedSeries = cloneSeries(series);
+  const winnerTeamId = completedSeries.winnerTeamId;
+  if (!winnerTeamId) throw new Error('Completed postseason series is missing a winner.');
+  nextPostseason.completedSeries.push(completedSeries);
+  nextState.lastWeekGames = [...completedSeries.games];
+  const currentRoundIndex = rules.postseason.rounds.findIndex(
+    (round) => round.round === completedSeries.round,
+  );
+  const nextRoundRule = rules.postseason.rounds[currentRoundIndex + 1];
+  if (nextRoundRule) {
+    const higherSeedTeamId = nextPostseason.seeds[nextRoundRule.higherSeed - 1];
+    nextPostseason.currentSeries = createPostseasonSeries(
+      nextRoundRule,
+      higherSeedTeamId,
+      winnerTeamId,
+    );
+  } else {
+    nextPostseason.currentSeries = undefined;
+    nextPostseason.championTeamId = winnerTeamId;
+    nextState.seasonPhase = 'OFFSEASON';
+  }
+
+  const nextDate = addDays(state.currentDate, 7);
+  const medicalReports = updatePlayerHealth(nextState, action, prng, rules, nextDate);
+  nextState.reports = [
+    {
+      id: `season-${state.season}-${completedSeries.round}-result`,
+      category: 'RESULT',
+      severity: 'ACTION',
+      title: `${postseasonRoundName(completedSeries.round)} 종료`,
+      body: `${teamShortName(nextState, winnerTeamId)}가 다음 단계로 진출${completedSeries.round === 'KOREAN_SERIES' ? '하며 우승을 확정' : ''}했습니다.`,
+      gameGenerated: true,
+    } satisfies GameGeneratedReport,
+    ...medicalReports,
+  ].slice(0, 6);
+  if (nextState.seasonPhase === 'OFFSEASON') finalizeGmSeason(nextState, rules, prng);
+  nextState.currentDate = nextDate;
+  nextState.week = state.week + 1;
+  nextState.rngState = prng.state;
+  nextState.updatedAt = `${nextDate}T00:00:00.000Z`;
+  return nextState;
+}
+
+function createPostseasonSeries(
+  rule: PostseasonRoundRule,
+  higherSeedTeamId: TeamId,
+  lowerSeedTeamId: TeamId,
+): PostseasonSeries {
+  return {
+    round: rule.round,
+    higherSeedTeamId,
+    lowerSeedTeamId,
+    winsToAdvance: rule.winsToAdvance,
+    maximumGames: rule.maximumGames,
+    homePattern: [...rule.homePattern],
+    higherSeedAdvancesOnWinOrDraw: rule.higherSeedAdvancesOnWinOrDraw ?? false,
+    higherSeedWins: 0,
+    lowerSeedWins: 0,
+    draws: 0,
+    games: [],
+  };
+}
+
+function cloneSeries(series: PostseasonSeries): PostseasonSeries {
+  return {
+    ...series,
+    homePattern: [...series.homePattern],
+    games: series.games.map((game) => ({ ...game })),
+  };
+}
+
+function simulatePostseasonGame(
+  state: GameState,
+  round: PostseasonRound,
+  gameNumber: number,
+  homeTeamId: TeamId,
+  awayTeamId: TeamId,
+  date: string,
+  prng: SeededPrng,
+): PostseasonGame {
+  const home = requireTeam(state, homeTeamId);
+  const away = requireTeam(state, awayTeamId);
+  const draw = prng.nextFloat() < 0.02;
+  let homeRuns: number;
+  let awayRuns: number;
+  if (draw) {
+    homeRuns = prng.nextInt(0, 7);
+    awayRuns = homeRuns;
+  } else {
+    const homeWinChance = clamp(
+      0.53 + (winningPercentage(home) - winningPercentage(away)) * 0.7,
+      0.25,
+      0.78,
+    );
+    const homeWins = prng.nextFloat() < homeWinChance;
+    const losingRuns = prng.nextInt(0, 7);
+    const margin = prng.nextInt(1, 5);
+    homeRuns = homeWins ? losingRuns + margin : losingRuns;
+    awayRuns = homeWins ? losingRuns : losingRuns + margin;
+  }
+  return {
+    date,
+    homeTeamId,
+    awayTeamId,
+    homeRuns,
+    awayRuns,
+    round,
+    gameNumber,
+    gameGenerated: true,
+  };
+}
+
+function applyPostseasonResult(series: PostseasonSeries, game: PostseasonGame): void {
+  const higherRuns = game.homeTeamId === series.higherSeedTeamId ? game.homeRuns : game.awayRuns;
+  const lowerRuns = game.homeTeamId === series.lowerSeedTeamId ? game.homeRuns : game.awayRuns;
+  if (higherRuns === lowerRuns) series.draws += 1;
+  else if (higherRuns > lowerRuns) series.higherSeedWins += 1;
+  else series.lowerSeedWins += 1;
+
+  if (series.round === 'WILD_CARD') {
+    if (higherRuns >= lowerRuns) series.winnerTeamId = series.higherSeedTeamId;
+    else if (series.lowerSeedWins >= 2) series.winnerTeamId = series.lowerSeedTeamId;
+    return;
+  }
+  if (series.higherSeedWins >= series.winsToAdvance) {
+    series.winnerTeamId = series.higherSeedTeamId;
+  } else if (series.lowerSeedWins >= series.winsToAdvance) {
+    series.winnerTeamId = series.lowerSeedTeamId;
+  }
+}
+
+function requireRoundRule(rules: KboSeasonRules, round: PostseasonRound): PostseasonRoundRule {
+  const rule = rules.postseason.rounds.find((candidate) => candidate.round === round);
+  if (!rule) throw new Error(`Missing postseason rule: ${round}`);
+  return rule;
+}
+
+function rankTeamsForPostseason(teams: readonly TeamState[]): TeamState[] {
+  return [...teams].sort(
+    (a, b) =>
+      winningPercentage(b) - winningPercentage(a) || b.wins - a.wins || a.id.localeCompare(b.id),
+  );
+}
+
+function finalizeGmSeason(state: GameState, rules: KboSeasonRules, prng: SeededPrng): void {
+  const career = state.career;
+  if (!career?.currentContract || !state.postseason?.championTeamId) return;
+  const standings = rankTeamsForPostseason(state.teams);
+  const selectedTeam = requireTeam(state, state.selectedTeamId);
+  const rank = standings.findIndex((team) => team.id === state.selectedTeamId) + 1;
+  const postseasonFinish = gmPostseasonFinish(state, state.selectedTeamId);
+  const expectedRank = { REBUILD: 8, CONTEND: 5, CHAMPIONSHIP: 2 }[
+    career.currentContract.expectation
+  ];
+  const postseasonBonus = {
+    MISSED: 0,
+    WILD_CARD: 2,
+    SEMI_PLAYOFF: 5,
+    PLAYOFF: 9,
+    RUNNER_UP: 15,
+    CHAMPION: 25,
+  }[postseasonFinish];
+  const ownerEvaluation = clamp(50 + (expectedRank - rank) * 5 + postseasonBonus, 0, 100);
+  const ownerConfidence = clamp(
+    career.ownerConfidence + Math.round((ownerEvaluation - 50) / 2),
+    0,
+    100,
+  );
+  const reputation = clamp(career.reputation + Math.round((ownerEvaluation - 45) / 5), 0, 100);
+  const history = [
+    ...career.history,
+    {
+      season: state.season,
+      teamId: state.selectedTeamId,
+      regularSeasonRank: rank,
+      wins: selectedTeam.wins,
+      losses: selectedTeam.losses,
+      draws: selectedTeam.draws,
+      postseasonFinish,
+      ownerEvaluation,
+    },
+  ];
+  const contractExpired = state.season >= career.currentContract.endSeason;
+  const dismissed = ownerConfidence < rules.career.dismissalConfidenceThreshold;
+  if (contractExpired || dismissed) {
+    state.career = {
+      ...career,
+      employmentStatus: 'FREE_AGENT',
+      reputation,
+      ownerConfidence,
+      currentContract: undefined,
+      history,
+      jobOffers: buildGmJobOffers(state, rules, reputation, dismissed, prng),
+    };
+    state.reports = [
+      {
+        id: `season-${state.season}-gm-market`,
+        category: 'ROSTER',
+        severity: 'ACTION',
+        title: dismissed ? '구단과 계약 종료' : '단장 계약 만료 · 오퍼 도착',
+        body: dismissed
+          ? '구단주 평가에 따라 현 계약이 종료됐습니다. 다른 구단의 제안을 검토해 커리어를 이어가세요.'
+          : '현 구단 재계약과 타 구단 제안을 포함한 단장 채용 시장이 열렸습니다.',
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...state.reports,
+    ].slice(0, 6);
+  } else {
+    state.career = {
+      ...career,
+      reputation,
+      ownerConfidence,
+      history,
+      jobOffers: [],
+    };
+  }
+}
+
+function buildGmJobOffers(
+  state: GameState,
+  rules: KboSeasonRules,
+  reputation: number,
+  dismissed: boolean,
+  prng: SeededPrng,
+): GmJobOffer[] {
+  const standings = rankTeamsForPostseason(state.teams);
+  const candidates = standings.map((team) => team.id);
+  const selected: TeamId[] = [];
+  if (!dismissed) selected.push(state.selectedTeamId);
+  const targetCount = rules.career.externalOfferCount + (dismissed ? 0 : 1);
+  while (selected.length < Math.min(targetCount, candidates.length)) {
+    const candidate = candidates[prng.nextInt(0, candidates.length)];
+    if (!selected.includes(candidate)) selected.push(candidate);
+  }
+  return selected.map((teamId, index) => {
+    const rank = standings.findIndex((team) => team.id === teamId) + 1;
+    const startSeason = state.season + 1;
+    const years = 2 + prng.nextInt(0, 3);
+    return {
+      id: `gm-offer-${startSeason}-${teamId}-${index + 1}`,
+      teamId,
+      startSeason,
+      endSeason: startSeason + years - 1,
+      annualSalaryMillionsKrw: 180 + reputation * 4 + prng.nextInt(0, 121),
+      expectation: rank <= 3 ? 'CHAMPIONSHIP' : rank <= 7 ? 'CONTEND' : 'REBUILD',
+      sourceStatus: 'GAME_GENERATED',
+      gameGenerated: true,
+      offeredAfterSeason: state.season,
+      expiresBeforeSeason: startSeason,
+    };
+  });
+}
+
+function gmPostseasonFinish(
+  state: GameState,
+  teamId: TeamId,
+): 'MISSED' | 'WILD_CARD' | 'SEMI_PLAYOFF' | 'PLAYOFF' | 'RUNNER_UP' | 'CHAMPION' {
+  if (state.postseason?.championTeamId === teamId) return 'CHAMPION';
+  const completed = state.postseason?.completedSeries ?? [];
+  const koreanSeries = completed.find((series) => series.round === 'KOREAN_SERIES');
+  if (
+    koreanSeries &&
+    (koreanSeries.higherSeedTeamId === teamId || koreanSeries.lowerSeedTeamId === teamId)
+  ) {
+    return 'RUNNER_UP';
+  }
+  const latest = [...completed]
+    .reverse()
+    .find((series) => series.higherSeedTeamId === teamId || series.lowerSeedTeamId === teamId);
+  if (!latest) return 'MISSED';
+  if (latest.round === 'WILD_CARD') return 'WILD_CARD';
+  if (latest.round === 'SEMI_PLAYOFF') return 'SEMI_PLAYOFF';
+  if (latest.round === 'PLAYOFF') return 'PLAYOFF';
+  return 'RUNNER_UP';
+}
+
+function postseasonRoundName(round: PostseasonRound): string {
+  return {
+    WILD_CARD: '와일드카드 결정전',
+    SEMI_PLAYOFF: '준플레이오프',
+    PLAYOFF: '플레이오프',
+    KOREAN_SERIES: '한국시리즈',
+  }[round];
+}
+
+function teamShortName(state: GameState, teamId: TeamId): string {
+  return requireTeam(state, teamId).shortName;
 }
 
 function applyWeeklyAction(team: TeamState, action: WeeklyActionId): void {
@@ -339,7 +1066,7 @@ function buildReports(state: GameState, action: WeeklyActionId): GameGeneratedRe
       category: 'MEDICAL',
       severity: 'INFO',
       title: '회복 중심 운영 완료',
-      body: '의료·퍼포먼스 준비도가 개선됐습니다. 실제 선수 부상 상태는 공식 스냅샷 연결 후 반영됩니다.',
+      body: '의료·퍼포먼스 준비도가 개선됐고 선수 피로와 게임 생성 부상의 회복이 빨라졌습니다. 현재 상태는 선수 카드에 반영됩니다.',
       gameGenerated: true,
     },
     ALIGN: {

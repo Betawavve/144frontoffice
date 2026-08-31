@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "rulesetId": "kbo-2026-v1",
+  "season": 2026,
+  "sourceUrl": "https://www.koreabaseball.com/Kbo/League/GameManageRule/GameManage.aspx",
+  "sourceStatus": "OFFICIAL",
+  "calendar": {
+    "seasonStartDate": "2026-03-28",
+    "sourceStatus": "OFFICIAL"
+  },
+  "league": {
+    "gamesPerTeam": 144
+  },
+  "simulation": {
+    "sourceStatus": "GAME_GENERATED",
+    "weeklyInjuryRiskByLevel": {
+      "REGISTERED": 0.002,
+      "KBO_ACTIVE": 0.012,
+      "KBO_INACTIVE": 0.003,
+      "FUTURES": 0.006,
+      "DEVELOPMENT": 0.004,
+      "REHAB": 0,
+      "MILITARY": 0,
+      "OVERSEAS": 0.004
+    },
+    "weeklyFatigueByLevel": {
+      "REGISTERED": 1,
+      "KBO_ACTIVE": 12,
+      "KBO_INACTIVE": 2,
+      "FUTURES": 7,
+      "DEVELOPMENT": 4,
+      "REHAB": -10,
+      "MILITARY": -5,
+      "OVERSEAS": 6
+    },
+    "recoveryActionFatigueReduction": 12,
+    "injuryDurationDays": [7, 14, 21, 28, 42, 56]
+  },
+  "postseason": {
+    "sourceUrl": "https://m.koreabaseball.com/About/GameManage.aspx",
+    "sourceStatus": "OFFICIAL",
+    "rounds": [
+      {
+        "round": "WILD_CARD",
+        "higherSeed": 4,
+        "winsToAdvance": 1,
+        "maximumGames": 2,
+        "homePattern": ["HIGHER", "HIGHER"],
+        "higherSeedAdvancesOnWinOrDraw": true
+      },
+      {
+        "round": "SEMI_PLAYOFF",
+        "higherSeed": 3,
+        "winsToAdvance": 3,
+        "maximumGames": 5,
+        "homePattern": ["HIGHER", "HIGHER", "LOWER", "LOWER", "HIGHER"]
+      },
+      {
+        "round": "PLAYOFF",
+        "higherSeed": 2,
+        "winsToAdvance": 3,
+        "maximumGames": 5,
+        "homePattern": ["HIGHER", "HIGHER", "LOWER", "LOWER", "HIGHER"]
+      },
+      {
+        "round": "KOREAN_SERIES",
+        "higherSeed": 1,
+        "winsToAdvance": 4,
+        "maximumGames": 7,
+        "homePattern": ["HIGHER", "HIGHER", "LOWER", "LOWER", "LOWER", "HIGHER", "HIGHER"]
+      }
+    ]
+  },
+  "career": {
+    "sourceStatus": "GAME_GENERATED",
+    "startingContractYears": 3,
+    "dismissalConfidenceThreshold": 20,
+    "externalOfferCount": 3
+  }
+}
