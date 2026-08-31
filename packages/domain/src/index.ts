@@ -101,6 +101,8 @@ export interface GameState {
   lastWeekGames: SimulatedGame[];
   reports: GameGeneratedReport[];
   lastAction?: WeeklyActionId;
+  cloudToken?: string;
+  cloudRevision?: number;
   updatedAt: string;
 }
 

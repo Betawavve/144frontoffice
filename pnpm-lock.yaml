@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fo144/cloud':
+        specifier: workspace:*
+        version: link:packages/cloud
       '@fo144/domain':
         specifier: workspace:*
         version: link:packages/domain
@@ -93,7 +96,14 @@ importers:
 
   packages/ai: {}
 
-  packages/cloud: {}
+  packages/cloud:
+    dependencies:
+      '@fo144/domain':
+        specifier: workspace:*
+        version: link:../domain
+      '@fo144/save':
+        specifier: workspace:*
+        version: link:../save
 
   packages/contracts: {}
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { enableCloudProtection, syncCloudSave } from '@fo144/cloud';
 import {
   createBuildIdentity,
   type GameState,
@@ -29,6 +30,7 @@ export default function GameClient({ snapshot }: GameClientProps) {
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(snapshot.teams[0].id);
   const [selectedAction, setSelectedAction] = useState<WeeklyActionId>('ALIGN');
   const [saveStatus, setSaveStatus] = useState('저장 확인 중');
+  const [cloudStatus, setCloudStatus] = useState('로컬 전용');
   const [error, setError] = useState<string>();
   const importInput = useRef<HTMLInputElement>(null);
 
@@ -41,6 +43,11 @@ export default function GameClient({ snapshot }: GameClientProps) {
         if (envelope) {
           setGame(envelope.payload);
           setSaveStatus('이 기기에 저장됨');
+          setCloudStatus(
+            envelope.payload.cloudToken
+              ? `클라우드 r${envelope.payload.cloudRevision ?? 0}`
+              : '로컬 전용',
+          );
         } else {
           setSaveStatus('새 게임 준비 완료');
         }
@@ -65,18 +72,34 @@ export default function GameClient({ snapshot }: GameClientProps) {
       fixture.homeTeamId === game.selectedTeamId || fixture.awayTeamId === game.selectedTeamId,
   );
 
-  async function persist(nextGame: GameState, successMessage: string): Promise<boolean> {
+  async function persist(
+    nextGame: GameState,
+    successMessage: string,
+  ): Promise<GameState | undefined> {
     setSaveStatus('저장 중');
     setError(undefined);
     try {
       const envelope = await createSaveEnvelope(nextGame);
       await repository.save(envelope);
       setSaveStatus(successMessage);
-      return true;
+      if (!nextGame.cloudToken) return nextGame;
+      try {
+        setCloudStatus('클라우드 동기화 중');
+        const syncedGame = await syncCloudSave(nextGame);
+        await repository.save(await createSaveEnvelope(syncedGame));
+        setCloudStatus(`클라우드 r${syncedGame.cloudRevision}`);
+        return syncedGame;
+      } catch (cloudError) {
+        setCloudStatus('클라우드 지연 · 로컬 안전');
+        setError(
+          cloudError instanceof Error ? cloudError.message : '클라우드 동기화가 지연됐습니다.',
+        );
+        return nextGame;
+      }
     } catch (saveError) {
       setSaveStatus('저장 실패');
       setError(saveError instanceof Error ? saveError.message : '로컬 저장에 실패했습니다.');
-      return false;
+      return undefined;
     }
   }
 
@@ -88,15 +111,35 @@ export default function GameClient({ snapshot }: GameClientProps) {
       crypto.randomUUID(),
       build.version,
     );
-    if (await persist(nextGame, '첫 세이브 완료')) setGame(nextGame);
+    const persisted = await persist(nextGame, '첫 세이브 완료');
+    if (persisted) setGame(persisted);
   }
 
   async function playNextWeek() {
     if (!game) return;
     const nextGame = advanceWeek(game, selectedAction);
-    if (await persist(nextGame, '주간 자동저장 완료')) {
-      setGame(nextGame);
+    const persisted = await persist(nextGame, '주간 자동저장 완료');
+    if (persisted) {
+      setGame(persisted);
       setSelectedAction('ALIGN');
+    }
+  }
+
+  async function protectInCloud() {
+    if (!game) return;
+    setError(undefined);
+    setCloudStatus('클라우드 보호 설정 중');
+    try {
+      const protectedGame = await enableCloudProtection(game);
+      await repository.save(await createSaveEnvelope(protectedGame));
+      setGame(protectedGame);
+      setCloudStatus(`클라우드 r${protectedGame.cloudRevision}`);
+      setSaveStatus('로컬 + 클라우드 보호됨');
+    } catch (cloudError) {
+      setCloudStatus('클라우드 연결 실패');
+      setError(
+        cloudError instanceof Error ? cloudError.message : '클라우드 보호를 시작하지 못했습니다.',
+      );
     }
   }
 
@@ -123,6 +166,11 @@ export default function GameClient({ snapshot }: GameClientProps) {
       await repository.save(envelope);
       setGame(envelope.payload);
       setSaveStatus('가져온 세이브 저장 완료');
+      setCloudStatus(
+        envelope.payload.cloudToken
+          ? `클라우드 r${envelope.payload.cloudRevision ?? 0}`
+          : '로컬 전용',
+      );
     } catch (importError) {
       setError(
         importError instanceof Error ? importError.message : '세이브를 가져오지 못했습니다.',
@@ -147,7 +195,7 @@ export default function GameClient({ snapshot }: GameClientProps) {
             <div className="relative z-10 max-w-3xl">
               <p className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#a13d2d]">
                 <span className="h-px w-8 bg-[#a13d2d]" />
-                2026년 8월 31일, 단장실의 문이 열립니다
+                2026년 3월 28일, 새 시즌이 시작됩니다
               </p>
               <h1 className="font-display text-[clamp(3.7rem,9vw,8rem)] font-black leading-[0.8] tracking-[-0.075em]">
                 FRONT
@@ -158,8 +206,8 @@ export default function GameClient({ snapshot }: GameClientProps) {
                 실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션
               </p>
               <p className="mt-3 max-w-lg text-sm leading-6 text-[#6f7785]">
-                공식 2026년 8월 30일 팀 순위에서 시작합니다. 가입 없이 플레이하고 이 브라우저에 자동
-                저장합니다.
+                공식 2026년 3월 28일 개막일부터 새 시즌을 시작합니다. 가입 없이 플레이하고 이
+                브라우저에 자동 저장합니다.
               </p>
             </div>
 
@@ -179,7 +227,7 @@ export default function GameClient({ snapshot }: GameClientProps) {
                 <span className="text-xs font-semibold text-[#77808f]">10개 구단</span>
               </div>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
-                {snapshot.teams.map((team, index) => (
+                {snapshot.teams.map((team) => (
                   <button
                     key={team.id}
                     type="button"
@@ -187,11 +235,9 @@ export default function GameClient({ snapshot }: GameClientProps) {
                     onClick={() => setSelectedTeamId(team.id)}
                     className={`team-choice ${selectedTeamId === team.id ? 'team-choice-active' : ''}`}
                   >
-                    <span className="text-[10px] font-bold text-[#8a92a0]">{index + 1}위</span>
+                    <span className="text-[10px] font-bold text-[#8a92a0]">2026 NEW</span>
                     <strong>{team.shortName}</strong>
-                    <span>
-                      {team.wins}승 {team.losses}패
-                    </span>
+                    <span>0승 0패 · 개막 준비</span>
                   </button>
                 ))}
               </div>
@@ -235,6 +281,14 @@ export default function GameClient({ snapshot }: GameClientProps) {
               onClick={() => importInput.current?.click()}
             >
               가져오기
+            </button>
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={protectInCloud}
+              disabled={Boolean(game.cloudToken)}
+            >
+              {game.cloudToken ? cloudStatus : '클라우드 보호 켜기'}
             </button>
             <button type="button" className="secondary-action text-[#a13d2d]" onClick={resetGame}>
               새 게임
@@ -346,7 +400,7 @@ export default function GameClient({ snapshot }: GameClientProps) {
                 <h2 className="mt-1 text-xl font-black">리그 순위</h2>
               </div>
               <span className="text-[10px] font-semibold text-[#8a92a0]">
-                공식 8/30 + 시뮬레이션
+                개막 0-0 + 시뮬레이션
               </span>
             </div>
             <div className="mt-4 overflow-x-auto">

@@ -1,0 +1,20 @@
+{
+  "snapshotDate": "2026-03-28",
+  "season": 2026,
+  "gamesPerTeam": 144,
+  "sourceUrl": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11794",
+  "sourceStatus": "OFFICIAL",
+  "sourceAsOf": "2026-03-28",
+  "teams": [
+    { "id": "lg", "name": "LG 트윈스", "shortName": "LG", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "hanwha", "name": "한화 이글스", "shortName": "한화", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "ssg", "name": "SSG 랜더스", "shortName": "SSG", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "samsung", "name": "삼성 라이온즈", "shortName": "삼성", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "nc", "name": "NC 다이노스", "shortName": "NC", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "doosan", "name": "두산 베어스", "shortName": "두산", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "lotte", "name": "롯데 자이언츠", "shortName": "롯데", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "kia", "name": "KIA 타이거즈", "shortName": "KIA", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "kiwoom", "name": "키움 히어로즈", "shortName": "키움", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" },
+    { "id": "kt", "name": "KT 위즈", "shortName": "KT", "games": 0, "wins": 0, "losses": 0, "draws": 0, "sourceStatus": "OFFICIAL" }
+  ]
+}

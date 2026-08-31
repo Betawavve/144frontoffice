@@ -15,6 +15,26 @@ const displayFont = Oswald({
 export const metadata: Metadata = {
   title: 'FRONT OFFICE 144',
   description: '실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션',
+  metadataBase: new URL('https://front-office-144.dudgur1227765916.chatgpt.site'),
+  openGraph: {
+    title: 'FRONT OFFICE 144',
+    description: '실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션',
+    url: 'https://front-office-144.dudgur1227765916.chatgpt.site',
+    images: [
+      {
+        url: 'https://front-office-144.dudgur1227765916.chatgpt.site/og.png',
+        width: 1672,
+        height: 941,
+        alt: 'FRONT OFFICE 144',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'FRONT OFFICE 144',
+    description: '실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션',
+    images: ['https://front-office-144.dudgur1227765916.chatgpt.site/og.png'],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

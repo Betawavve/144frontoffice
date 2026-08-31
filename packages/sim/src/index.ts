@@ -129,7 +129,7 @@ export function advanceWeek(state: GameState, action: WeeklyActionId): GameState
 
   const games: SimulatedGame[] = [];
   for (let day = 0; day < 6; day += 1) {
-    const round = (state.week * 6 + day) % (nextState.teams.length - 1);
+    const round = ((state.week - 1) * 6 + day) % (nextState.teams.length - 1);
     const pairs = roundRobinPairs(
       nextState.teams.map((team) => team.id),
       round,
@@ -140,7 +140,7 @@ export function advanceWeek(state: GameState, action: WeeklyActionId): GameState
       if (first.games >= 144 || second.games >= 144) {
         continue;
       }
-      const homeFirst = (day + state.week) % 2 === 0;
+      const homeFirst = day % 2 === 0;
       games.push(
         simulateGame(
           homeFirst ? first : second,

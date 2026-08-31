@@ -15,6 +15,7 @@
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
+    "@fo144/cloud": "workspace:*",
     "@fo144/domain": "workspace:*",
     "@fo144/save": "workspace:*",
     "@fo144/sim": "workspace:*",

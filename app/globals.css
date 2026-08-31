@@ -190,6 +190,11 @@ button {
   font-weight: 800;
 }
 
+.secondary-action:disabled {
+  cursor: default;
+  opacity: 0.68;
+}
+
 .panel {
   border: 1px solid rgba(23, 34, 56, 0.1);
   border-radius: 1.2rem;

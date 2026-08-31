@@ -12,6 +12,7 @@
       "!data",
       "!examples",
       "!infra",
+      "!drizzle/meta",
       "!next-env.d.ts"
     ]
   },
