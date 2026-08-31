@@ -1,0 +1,131 @@
+# Sources and Assumptions — 2026-08-31
+
+이 문서는 데이터팩과 규정파일을 만들 때 참고한 source class를 기록한다. 웹페이지 내용을 런타임에서 직접 호출하거나 재배포하지 않는다.
+
+## 1. 공식 KBO 자료
+
+### 2026 주요 규정·규칙 변화
+
+확인 항목:
+
+- 소속선수 65명→68명
+- 아시아쿼터 대상과 자격
+- 팀당 1명, 포지션 제한 없음
+- 1군 29명 등록·28명 출장
+
+Source: KBO, `2026 규정/규칙 변화`.
+
+### KBO 선수등록현황
+
+확인 항목:
+
+- 날짜별 1군 등록·말소
+- 구단별 감독·코치·선수
+
+Source: KBO `선수등록현황`.
+
+### 퓨처스 선수등록현황·기록·순위·일정
+
+확인 항목:
+
+- 실제 퓨처스 감독·코치·선수
+- 북부·남부 순위
+- 선수별 퓨처스 기록
+- 챔피언결정전과 Fall League 메뉴
+
+Source: KBO Futures pages.
+
+## 2. 외국인 계약 규정
+
+### 일반 외국인
+
+공개된 KBO 이사회 발표 및 연합뉴스 보도로 확인한 구현값:
+
+- 신규 1명 총액 1,000,000 USD
+- 일반 외국인 최대 3명 팀 총액 4,000,000 USD
+- 연봉·계약금·이적료·실지급 옵션 포함
+- 기존 선수 재계약 연차별 100,000 USD 가산
+- 반복 초과 제재금 및 2라운드 지명순위 제재
+
+팀 총액·제재는 `PUBLIC_REPORT`로 저장하고 정식 규정 원문 확보 시 `OFFICIAL`로 승격한다.
+
+### 아시아쿼터
+
+확인값:
+
+- 신규 총지출 상한 200,000 USD
+- 재계약 연차 가산 100,000 USD가 공개 보도에 언급
+
+공식 KBO 변경 페이지는 선수 자격과 엔트리 수를 확인하는 source이며 계약금액은 규정 원문 추가 검증이 필요하다.
+
+## 3. 포스팅
+
+### MLB 공식 Korean Posting System glossary
+
+확인 항목:
+
+- 국제 FA에 필요한 9년 미만 KBO 선수의 posting
+- 통상 11월 1일~12월 5일 posting period
+- MLB 30개 구단 30일 협상
+- 협상 실패 시 KBO 복귀, 다음 offseason까지 재posting 불가
+- release fee 20% / 17.5% / 15%
+- minor contract signing bonus의 25%
+
+### KBO posting eligibility
+
+공개 규약 보도를 통해 `7 정규시즌 이상 + 구단 승인`을 구현 전제로 둔다. 정확한 activity season 계산은 KBO 규약 원문을 확보해 fixture test로 고정한다.
+
+## 4. 웹 배포·클라우드 세이브
+
+### Cloudflare Pages
+
+공식 React/Pages 문서에서:
+
+- React/Vite 배포
+- Git repository import
+- main 자동배포
+- pull request preview
+- SPA 지원
+
+### Supabase
+
+공식 Auth/RLS 문서에서:
+
+- anonymous sign-in
+- anonymous user도 authenticated role 사용
+- identity linking
+- 브라우저 데이터 삭제·다른 기기에서 익명 계정 복구 불가
+- Row Level Security 기반 owner-scoped access
+
+## 5. OOTP 설계 참고
+
+OOTP 공식 manual에서 참고한 개념:
+
+- 표시 rating과 실제 rating 분리
+- scouting accuracy가 scout 능력, 예산, 나이, 관찰횟수, 조직 소속 여부에 영향
+- 감독·코치·스카우트·트레이너 rating이 육성·평가·회복에 영향
+- 선수성장에 coaching과 playing time이 영향
+- minor league 승격·강등과 lineup 업무의 위임 설정
+- minor league report의 코치 추천
+- 자동 진행 중 부상 interruption
+- staff cohesion과 양방향 관계
+
+OOTP의 UI·문구·코드를 복제하지 않고 시스템 원리만 참고한다.
+
+## 6. 데이터 가정
+
+- 공개되지 않은 실제 계약은 `UNKNOWN`.
+- 팀별 정확한 재정은 공개자료 기반 추정 또는 게임 밸런스용 manual 값.
+- 실제 감독·코치의 능력치는 game evaluation이며 객관적 사실이 아님.
+- 실제 선수의 잠재력·성격·해외 의향·충성도는 세이브 생성값.
+- 해외 후보 풀의 계약 가능성은 공개 로스터·기록을 기반으로 한 게임 추정.
+
+## 7. 공개 배포 주의
+
+KBO 공식 페이지의 기사·사진 등에는 무단전재·재배포 금지 문구가 표시된다. 따라서:
+
+- 공식 사진·기사 본문·로고를 패키지하지 않는다.
+- 공개 페이지를 통째로 복제하지 않는다.
+- 날짜 고정 스냅샷과 자체 rating·게임 데이터로 변환한다.
+- 출처·기준일·정정절차를 표시한다.
+- 공개 범위가 커지기 전 별도 권리 검토를 수행한다.

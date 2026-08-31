@@ -1,0 +1,17 @@
+{
+  "saveId": "0190-example",
+  "slotIndex": 1,
+  "title": "KIA 왕조 도전",
+  "teamId": "KIA",
+  "currentDate": "2027-06-14",
+  "gameVersion": "0.1.0",
+  "schemaVersion": 1,
+  "rulesetVersion": "kbo-2026@1.0.0",
+  "dataPackVersion": "kbo-2026-08-31@1.0.0",
+  "revision": 42,
+  "baseRevision": 41,
+  "rngState": "base64-encoded-state",
+  "checksum": "sha256-placeholder",
+  "createdAt": "2026-08-31T10:00:00+09:00",
+  "updatedAt": "2026-08-31T10:30:00+09:00"
+}

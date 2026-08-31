@@ -1,0 +1,94 @@
+{
+  "package": "FRONT OFFICE 144 Codex Spec",
+  "version": "2.1.0",
+  "baselineDate": "2026-08-31",
+  "generatedAt": "2026-08-31T20:10:28+09:00",
+  "entrypoints": {
+    "codexInstructions": "AGENTS.md",
+    "masterSpecification": "docs/MASTER_SPEC.md",
+    "taskBacklog": "docs/TASK_BACKLOG.md",
+    "firstPrompt": "CODEX_START_PROMPT.md"
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 6685,
+      "sha256": "a13d2f20b54109cb43129b10629c9cd3bc5d0b4e68935e8a1c06cda3d8ef2d6b"
+    },
+    {
+      "path": "CODEX_START_PROMPT.md",
+      "bytes": 1870,
+      "sha256": "7d07e7fc347380b703f45769c4a378239234ab3185ce7949ce68cfa50825eeae"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2007,
+      "sha256": "5038a95fe4333fa16752768c333d99f97c38a396bb6abacb949a741d8f238bb6"
+    },
+    {
+      "path": "data/examples/people-blurbs.ko.sample.json",
+      "bytes": 845,
+      "sha256": "c204d18a9eb32e80797cb61155d7f9a5b933fe9bf36a11595fd7cd7d7221b79f"
+    },
+    {
+      "path": "docs/CARD_COPY_GUIDE.md",
+      "bytes": 5580,
+      "sha256": "3f9d49b1ee0432fd3537ae169c5ec3c1c477d61e3a4808982082889ac04473cf"
+    },
+    {
+      "path": "docs/CLOUD_SAVE_AND_DEPLOYMENT.md",
+      "bytes": 4836,
+      "sha256": "3d527d94744d71c5ff3fbb7aec9de1820e7478c2c4ac4a017d30629ed830e771"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "bytes": 2670,
+      "sha256": "795b19b1d9a741130e6c18ca8eb354cd04aa1c3b49e51c2eceb2a0caba81df00"
+    },
+    {
+      "path": "docs/KBO_2026_RULES_AND_ASSUMPTIONS.md",
+      "bytes": 3441,
+      "sha256": "69f2b63d943cb75206050d506290b077d5175bdfe98d3aa4b88b5885ada4b9e2"
+    },
+    {
+      "path": "docs/MASTER_SPEC.md",
+      "bytes": 46374,
+      "sha256": "849d24096b0de548085849fc9981226c41b7b50b1692e3544607da485239c711"
+    },
+    {
+      "path": "docs/SCOUTING_FUTURES_POSTING_DESIGN.md",
+      "bytes": 4664,
+      "sha256": "5bbf1e4c23e6fa6b53ae47feeef19e5c2dcad46e881d5f296ec2bd76353779ed"
+    },
+    {
+      "path": "docs/SOURCES_AND_ASSUMPTIONS.md",
+      "bytes": 4260,
+      "sha256": "9d773f0878dea1a341f8ee99d0277bbf17b63ca743a8446abeda52a94b409625"
+    },
+    {
+      "path": "docs/TASK_BACKLOG.md",
+      "bytes": 10354,
+      "sha256": "7e0409375d0ebf9af511b3a2c56ca1e0a16ab47a5b00a8a21d2355ac95ad1dbc"
+    },
+    {
+      "path": "docs/V2_CHANGELOG.md",
+      "bytes": 773,
+      "sha256": "7145d09222e42684cb94d991d9da56f387c92a1255479d9740ed2580c1a98a72"
+    },
+    {
+      "path": "examples/rules_2026.example.json",
+      "bytes": 4064,
+      "sha256": "178cdce1acac31dc47b1d0cfb6f50dd1f8a99598b22482e62ec7f7fa4fe6403f"
+    },
+    {
+      "path": "examples/save_envelope.example.json",
+      "bytes": 464,
+      "sha256": "840604bfd1f3791a42e80e4f53129e2e062026a0eeaf928c604ffbf5d4b6148f"
+    },
+    {
+      "path": "infra/supabase/001_schema.sql",
+      "bytes": 2518,
+      "sha256": "888258f81d37487691876e35ab023e797d2c01eab1baf06af303f43f0b0700ec"
+    }
+  ]
+}

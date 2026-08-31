@@ -1,0 +1,344 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f4efe5;
+  --foreground: #172238;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+.font-display {
+  font-family: var(--font-display), sans-serif;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.7rem;
+  height: 2.7rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #172238;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.feature-card {
+  min-height: 10rem;
+  border-top: 3px solid #172238;
+  border-radius: 0 0 1rem 1rem;
+  background: rgba(255, 255, 255, 0.68);
+  padding: 1.25rem;
+  box-shadow: 0 16px 45px rgba(38, 35, 28, 0.07);
+  backdrop-filter: blur(8px);
+}
+
+.feature-card h2 {
+  margin-top: 1.35rem;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.feature-card p {
+  margin-top: 0.45rem;
+  color: #667085;
+  font-size: 0.78rem;
+  line-height: 1.45rem;
+}
+
+.feature-number {
+  color: #172238;
+  font-family: var(--font-display), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.baseball-seam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 29rem);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(161, 61, 45, 0.16);
+  border-radius: 50%;
+}
+
+.baseball-seam::before,
+.baseball-seam::after {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  width: 28%;
+  border: 1px dashed rgba(161, 61, 45, 0.24);
+  border-radius: 50%;
+  content: "";
+}
+
+.baseball-seam::before {
+  left: 10%;
+}
+
+.baseball-seam::after {
+  right: 10%;
+}
+
+@media (max-width: 640px) {
+  .feature-card {
+    min-height: auto;
+  }
+}
+
+.team-choice {
+  display: flex;
+  min-height: 6.6rem;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  border: 1px solid rgba(23, 34, 56, 0.12);
+  border-radius: 0.9rem;
+  background: rgba(255, 255, 255, 0.58);
+  padding: 0.8rem;
+  text-align: left;
+  transition: 160ms ease;
+}
+
+.team-choice:hover {
+  border-color: rgba(161, 61, 45, 0.5);
+  transform: translateY(-2px);
+}
+
+.team-choice:focus-visible,
+.decision-card:focus-visible,
+.primary-action:focus-visible,
+.secondary-action:focus-visible {
+  outline: 2px solid #a13d2d;
+  outline-offset: 3px;
+}
+
+.team-choice strong {
+  font-size: 1rem;
+  font-weight: 900;
+}
+
+.team-choice > span:last-child {
+  color: #6f7785;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.team-choice-active {
+  border-color: #172238;
+  background: #172238;
+  color: white;
+  box-shadow: 0 10px 22px rgba(23, 34, 56, 0.15);
+}
+
+.team-choice-active > span,
+.team-choice-active > span:last-child {
+  color: rgba(255, 255, 255, 0.64);
+}
+
+.primary-action {
+  border-radius: 999px;
+  background: #172238;
+  padding: 0.85rem 1.5rem;
+  color: white;
+  font-size: 0.84rem;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(23, 34, 56, 0.16);
+  transition: 160ms ease;
+}
+
+.primary-action:hover {
+  background: #263652;
+  transform: translateY(-1px);
+}
+
+.secondary-action {
+  border: 1px solid rgba(23, 34, 56, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  padding: 0.55rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.panel {
+  border: 1px solid rgba(23, 34, 56, 0.1);
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 1.15rem;
+  box-shadow: 0 14px 36px rgba(23, 34, 56, 0.05);
+}
+
+.panel-dark {
+  border-color: #172238;
+  background: #172238;
+  color: white;
+}
+
+.panel-kicker {
+  color: #a13d2d;
+  font-size: 0.65rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.report-card {
+  min-height: 9rem;
+  border-left: 3px solid #77808f;
+  border-radius: 0 0.8rem 0.8rem 0;
+  background: #f7f3ea;
+  padding: 1rem;
+}
+
+.report-card > span {
+  color: #77808f;
+  font-size: 0.6rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.report-card h3 {
+  margin-top: 0.55rem;
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.report-card p {
+  margin-top: 0.45rem;
+  color: #667085;
+  font-size: 0.75rem;
+  line-height: 1.35rem;
+}
+
+.report-action {
+  border-left-color: #a13d2d;
+}
+
+.report-watch {
+  border-left-color: #c89032;
+}
+
+.decision-card {
+  display: flex;
+  min-height: 7rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  border: 1px solid rgba(23, 34, 56, 0.11);
+  border-radius: 0.9rem;
+  background: #faf8f3;
+  padding: 1rem;
+  text-align: left;
+  transition: 150ms ease;
+}
+
+.decision-card strong {
+  font-size: 0.88rem;
+  font-weight: 900;
+}
+
+.decision-card span {
+  color: #6f7785;
+  font-size: 0.74rem;
+  line-height: 1.25rem;
+}
+
+.decision-card-active {
+  border-color: #172238;
+  background: #172238;
+  color: white;
+}
+
+.decision-card-active span {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.standings-table th {
+  border-bottom: 1px solid rgba(23, 34, 56, 0.12);
+  padding: 0.55rem 0.4rem;
+  color: #8a92a0;
+  font-size: 0.62rem;
+  text-align: right;
+}
+
+.standings-table th:nth-child(2),
+.standings-table td:nth-child(2) {
+  text-align: left;
+}
+
+.standings-table td {
+  border-bottom: 1px solid rgba(23, 34, 56, 0.06);
+  padding: 0.64rem 0.4rem;
+  text-align: right;
+}
+
+.standings-selected {
+  background: rgba(161, 61, 45, 0.08);
+  color: #8f3325;
+}
+
+.result-pill {
+  display: grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #77808f;
+  color: white;
+  font-size: 0.58rem;
+  font-weight: 900;
+}
+
+.result-승 {
+  background: #315f50;
+}
+
+.result-패 {
+  background: #a13d2d;
+}
+
+@media (max-width: 520px) {
+  .team-choice {
+    min-height: 5.8rem;
+  }
+
+  .panel {
+    padding: 1rem;
+  }
+}

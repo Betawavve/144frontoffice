@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "rulesetId": "kbo-2026",
+  "effectiveFrom": "2026-01-01",
+  "season": 2026,
+  "league": {
+    "gamesPerTeam": {
+      "value": 144,
+      "status": "OFFICIAL"
+    },
+    "organizationPlayerLimit": {
+      "value": 68,
+      "status": "OFFICIAL"
+    },
+    "activeRosterRegistered": {
+      "value": 29,
+      "status": "OFFICIAL"
+    },
+    "gameEligibleRoster": {
+      "value": 28,
+      "status": "OFFICIAL"
+    }
+  },
+  "futures": {
+    "teams": {
+      "value": 12,
+      "status": "OFFICIAL"
+    },
+    "divisions": {
+      "north": [
+        "HANWHA_F",
+        "LG_F",
+        "SSG_F",
+        "DOOSAN_F",
+        "GOYANG",
+        "SANGMU"
+      ],
+      "south": [
+        "KT_F",
+        "NC_F",
+        "LOTTE_F",
+        "SAMSUNG_F",
+        "KIA_F",
+        "ULSAN"
+      ]
+    },
+    "scheduleSource": "DATA_PACK"
+  },
+  "foreignPlayers": {
+    "regular": {
+      "maxRostered": {
+        "value": 3,
+        "status": "OFFICIAL_CURRENT"
+      },
+      "maxPitchers": {
+        "value": 2,
+        "status": "NEEDS_RULEBOOK_CHECK"
+      },
+      "maxPositionPlayers": {
+        "value": 2,
+        "status": "NEEDS_RULEBOOK_CHECK"
+      },
+      "newContractMaxUsd": {
+        "value": 1000000,
+        "status": "OFFICIAL_ANNOUNCEMENT"
+      },
+      "aggregateBaseCapUsd": {
+        "value": 4000000,
+        "status": "OFFICIAL_ANNOUNCEMENT"
+      },
+      "aggregateRenewalIncrementUsdPerPlayerYear": {
+        "value": 100000,
+        "status": "OFFICIAL_ANNOUNCEMENT_NEEDS_TEXT_CHECK"
+      },
+      "countedCostComponents": [
+        "SIGNING_BONUS",
+        "GUARANTEED_SALARY",
+        "MAX_OPTIONS",
+        "TRANSFER_FEE",
+        "OTHER_RULE_COUNTED"
+      ],
+      "maxSeasonReplacements": {
+        "value": 2,
+        "status": "CURRENT_2026_REPORT"
+      }
+    },
+    "asiaQuota": {
+      "maxRostered": {
+        "value": 1,
+        "status": "OFFICIAL"
+      },
+      "positionRestricted": {
+        "value": false,
+        "status": "OFFICIAL"
+      },
+      "newContractMaxUsd": {
+        "value": 200000,
+        "status": "CURRENT_2026_PUBLIC"
+      },
+      "proratedMonthlyMaxUsd": {
+        "value": 20000,
+        "status": "CURRENT_REPORT_NEEDS_RULEBOOK_CHECK"
+      },
+      "maxSeasonReplacements": {
+        "value": 1,
+        "status": "CURRENT_2026_REPORT"
+      },
+      "eligibleRegions": [
+        "WBSC_ASIA_MEMBER",
+        "AUSTRALIA"
+      ],
+      "disallowNonAsianDualNationality": true,
+      "requiresRecentAsianLeagueMembership": true
+    },
+    "postseasonEligibilityRegistrationDeadline": {
+      "value": "08-15",
+      "status": "CURRENT_2026_REPORT"
+    },
+    "injuryReplacement": {
+      "minimumDiagnosisWeeks": {
+        "value": 6,
+        "status": "CURRENT_PUBLIC"
+      },
+      "monthlyMaxUsd": {
+        "value": 100000,
+        "status": "NEEDS_RULEBOOK_CHECK"
+      },
+      "countsAgainstNormalReplacement": {
+        "value": false,
+        "status": "NEEDS_RULEBOOK_CHECK"
+      }
+    }
+  },
+  "transactions": {
+    "minorAssignmentRecallWaitDays": {
+      "value": 10,
+      "status": "NEEDS_RULEBOOK_CHECK"
+    },
+    "tradeDeadline": {
+      "value": "07-31",
+      "status": "CURRENT_PUBLIC"
+    }
+  },
+  "posting": {
+    "eligibilityServiceSeasons": {
+      "value": 7,
+      "status": "NEEDS_OFFICIAL_KBO_RULEBOOK_CHECK"
+    },
+    "clubApprovalRequired": {
+      "value": true,
+      "status": "CURRENT_PUBLIC"
+    },
+    "maxSimultaneouslyPostedPerClub": {
+      "value": 1,
+      "status": "MLB_OFFICIAL"
+    },
+    "maxDeparturesPerClubPerOffseason": {
+      "value": 1,
+      "status": "MLB_OFFICIAL"
+    },
+    "mlbNegotiationDays": {
+      "value": 30,
+      "status": "MLB_OFFICIAL_CURRENT"
+    },
+    "releaseFee": {
+      "majorLeagueGuaranteedTiers": [
+        {
+          "upToUsd": 25000000,
+          "rate": 0.2
+        },
+        {
+          "upToUsd": 50000000,
+          "rate": 0.175
+        },
+        {
+          "aboveUsd": 50000000,
+          "rate": 0.15
+        }
+      ],
+      "minorLeagueSigningBonusRate": 0.25
+    }
+  }
+}

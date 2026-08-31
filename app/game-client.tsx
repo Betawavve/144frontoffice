@@ -1,0 +1,495 @@
+'use client';
+
+import {
+  createBuildIdentity,
+  type GameState,
+  type LeagueSnapshot,
+  type TeamId,
+  WEEKLY_ACTIONS,
+  type WeeklyActionId,
+} from '@fo144/domain';
+import {
+  createSaveEnvelope,
+  LocalSaveRepository,
+  parseSaveFile,
+  serializeSaveEnvelope,
+} from '@fo144/save';
+import { advanceWeek, createNewGame } from '@fo144/sim';
+import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+
+const build = createBuildIdentity('0.1.0');
+const repository = new LocalSaveRepository();
+
+interface GameClientProps {
+  readonly snapshot: LeagueSnapshot;
+}
+
+export default function GameClient({ snapshot }: GameClientProps) {
+  const [game, setGame] = useState<GameState>();
+  const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(snapshot.teams[0].id);
+  const [selectedAction, setSelectedAction] = useState<WeeklyActionId>('ALIGN');
+  const [saveStatus, setSaveStatus] = useState('저장 확인 중');
+  const [error, setError] = useState<string>();
+  const importInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    repository
+      .load()
+      .then((envelope) => {
+        if (!active) return;
+        if (envelope) {
+          setGame(envelope.payload);
+          setSaveStatus('이 기기에 저장됨');
+        } else {
+          setSaveStatus('새 게임 준비 완료');
+        }
+      })
+      .catch((loadError: unknown) => {
+        if (!active) return;
+        setSaveStatus('로컬 저장 사용 불가');
+        setError(
+          loadError instanceof Error ? loadError.message : '저장 데이터를 확인하지 못했습니다.',
+        );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const standings = useMemo(() => (game ? rankTeams(game) : []), [game]);
+  const selectedTeam = game?.teams.find((team) => team.id === game.selectedTeamId);
+  const selectedRank = standings.findIndex((team) => team.id === game?.selectedTeamId) + 1;
+  const selectedGames = game?.lastWeekGames.filter(
+    (fixture) =>
+      fixture.homeTeamId === game.selectedTeamId || fixture.awayTeamId === game.selectedTeamId,
+  );
+
+  async function persist(nextGame: GameState, successMessage: string): Promise<boolean> {
+    setSaveStatus('저장 중');
+    setError(undefined);
+    try {
+      const envelope = await createSaveEnvelope(nextGame);
+      await repository.save(envelope);
+      setSaveStatus(successMessage);
+      return true;
+    } catch (saveError) {
+      setSaveStatus('저장 실패');
+      setError(saveError instanceof Error ? saveError.message : '로컬 저장에 실패했습니다.');
+      return false;
+    }
+  }
+
+  async function startGame() {
+    const nextGame = createNewGame(
+      snapshot,
+      selectedTeamId,
+      crypto.randomUUID(),
+      crypto.randomUUID(),
+      build.version,
+    );
+    if (await persist(nextGame, '첫 세이브 완료')) setGame(nextGame);
+  }
+
+  async function playNextWeek() {
+    if (!game) return;
+    const nextGame = advanceWeek(game, selectedAction);
+    if (await persist(nextGame, '주간 자동저장 완료')) {
+      setGame(nextGame);
+      setSelectedAction('ALIGN');
+    }
+  }
+
+  async function exportSave() {
+    if (!game) return;
+    const envelope = await createSaveEnvelope(game);
+    const blob = new Blob([serializeSaveEnvelope(envelope)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${game.saveId}.fo144save`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setSaveStatus('세이브 내보내기 완료');
+  }
+
+  async function importSave(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setError(undefined);
+    try {
+      const envelope = await parseSaveFile(file);
+      await repository.save(envelope);
+      setGame(envelope.payload);
+      setSaveStatus('가져온 세이브 저장 완료');
+    } catch (importError) {
+      setError(
+        importError instanceof Error ? importError.message : '세이브를 가져오지 못했습니다.',
+      );
+    }
+  }
+
+  async function resetGame() {
+    if (!window.confirm('현재 로컬 세이브를 지우고 구단 선택으로 돌아갈까요?')) return;
+    await repository.remove();
+    setGame(undefined);
+    setError(undefined);
+    setSaveStatus('새 게임 준비 완료');
+  }
+
+  if (!game) {
+    return (
+      <main className="min-h-screen overflow-hidden bg-[#f4efe5] text-[#172238]">
+        <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-5 pb-8 pt-5 sm:px-10 lg:px-16">
+          <ProductHeader status={saveStatus} />
+          <section className="grid flex-1 items-center gap-10 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:py-14">
+            <div className="relative z-10 max-w-3xl">
+              <p className="mb-5 flex items-center gap-2 text-xs font-bold tracking-[0.18em] text-[#a13d2d]">
+                <span className="h-px w-8 bg-[#a13d2d]" />
+                2026년 8월 31일, 단장실의 문이 열립니다
+              </p>
+              <h1 className="font-display text-[clamp(3.7rem,9vw,8rem)] font-black leading-[0.8] tracking-[-0.075em]">
+                FRONT
+                <br />
+                OFFICE <span className="text-[#a13d2d]">144</span>
+              </h1>
+              <p className="mt-7 max-w-xl text-lg font-medium leading-8 text-[#526077]">
+                실제 2026 KBO에서 시작하는 주간 단장 시뮬레이션
+              </p>
+              <p className="mt-3 max-w-lg text-sm leading-6 text-[#6f7785]">
+                공식 2026년 8월 30일 팀 순위에서 시작합니다. 가입 없이 플레이하고 이 브라우저에 자동
+                저장합니다.
+              </p>
+            </div>
+
+            <section
+              aria-label="구단 선택"
+              className="rounded-3xl border border-[#172238]/12 bg-white/60 p-5 shadow-[0_24px_60px_rgba(23,34,56,0.08)] sm:p-7"
+            >
+              <div className="mb-5 flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-bold tracking-[0.16em] text-[#a13d2d]">
+                    NEW CAREER
+                  </p>
+                  <h2 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+                    취임할 구단을 선택하세요
+                  </h2>
+                </div>
+                <span className="text-xs font-semibold text-[#77808f]">10개 구단</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+                {snapshot.teams.map((team, index) => (
+                  <button
+                    key={team.id}
+                    type="button"
+                    aria-pressed={selectedTeamId === team.id}
+                    onClick={() => setSelectedTeamId(team.id)}
+                    className={`team-choice ${selectedTeamId === team.id ? 'team-choice-active' : ''}`}
+                  >
+                    <span className="text-[10px] font-bold text-[#8a92a0]">{index + 1}위</span>
+                    <strong>{team.shortName}</strong>
+                    <span>
+                      {team.wins}승 {team.losses}패
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" onClick={startGame} className="primary-action mt-5 w-full">
+                {snapshot.teams.find((team) => team.id === selectedTeamId)?.shortName} 단장으로 시작
+              </button>
+              {error ? <ErrorNotice message={error} /> : null}
+            </section>
+          </section>
+          <ProductFooter />
+        </div>
+      </main>
+    );
+  }
+
+  if (!selectedTeam) return null;
+
+  return (
+    <main className="min-h-screen bg-[#f4efe5] text-[#172238]">
+      <div className="mx-auto max-w-[1500px] px-4 pb-10 pt-4 sm:px-7 lg:px-10">
+        <ProductHeader status={saveStatus} />
+        <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] font-bold tracking-[0.18em] text-[#a13d2d]">
+              WEEK {game.week}
+            </p>
+            <h1 className="mt-1 text-3xl font-black tracking-[-0.045em] sm:text-4xl">
+              {formatGameDate(game.currentDate)} 단장실
+            </h1>
+            <p className="mt-2 text-sm text-[#667085]">
+              {selectedTeam.name} · 현재 {selectedRank}위
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="secondary-action" onClick={exportSave}>
+              내보내기
+            </button>
+            <button
+              type="button"
+              className="secondary-action"
+              onClick={() => importInput.current?.click()}
+            >
+              가져오기
+            </button>
+            <button type="button" className="secondary-action text-[#a13d2d]" onClick={resetGame}>
+              새 게임
+            </button>
+            <input
+              ref={importInput}
+              type="file"
+              accept=".fo144save,application/json"
+              className="sr-only"
+              onChange={importSave}
+            />
+          </div>
+        </div>
+
+        {error ? <ErrorNotice message={error} /> : null}
+
+        <div className="mt-5 grid gap-4 xl:grid-cols-[260px_minmax(0,1fr)_340px]">
+          <aside className="space-y-4">
+            <section className="panel panel-dark">
+              <p className="panel-kicker text-white/55">MY CLUB</p>
+              <h2 className="mt-2 text-2xl font-black">{selectedTeam.shortName}</h2>
+              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                <Metric label="승" value={selectedTeam.wins} />
+                <Metric label="패" value={selectedTeam.losses} />
+                <Metric label="무" value={selectedTeam.draws} />
+              </div>
+              <div className="mt-5 space-y-3">
+                <TrustBar label="팬 신뢰" value={selectedTeam.fanTrust} />
+                <TrustBar label="감독 신뢰" value={selectedTeam.managerTrust} />
+                <TrustBar label="육성 집중" value={selectedTeam.developmentFocus} />
+                <TrustBar label="의료 준비" value={selectedTeam.medicalReadiness} />
+              </div>
+            </section>
+
+            <section className="panel">
+              <p className="panel-kicker">지난주 결과</p>
+              <div className="mt-3 space-y-2">
+                {selectedGames && selectedGames.length > 0 ? (
+                  selectedGames.map((fixture) => (
+                    <GameLine
+                      key={`${fixture.date}-${fixture.homeTeamId}-${fixture.awayTeamId}`}
+                      game={game}
+                      fixture={fixture}
+                    />
+                  ))
+                ) : (
+                  <p className="text-sm text-[#77808f]">아직 진행한 경기가 없습니다.</p>
+                )}
+              </div>
+            </section>
+          </aside>
+
+          <div className="space-y-4">
+            <section className="panel">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="panel-kicker">MONDAY BRIEF</p>
+                  <h2 className="mt-1 text-xl font-black">이번 주 핵심 보고</h2>
+                </div>
+                <span className="rounded-full bg-[#f4efe5] px-3 py-1 text-xs font-bold text-[#667085]">
+                  {game.reports.length}건
+                </span>
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {game.reports.map((report) => (
+                  <article
+                    key={report.id}
+                    className={`report-card report-${report.severity.toLowerCase()}`}
+                  >
+                    <span>{report.category}</span>
+                    <h3>{report.title}</h3>
+                    <p>{report.body}</p>
+                  </article>
+                ))}
+              </div>
+            </section>
+
+            <section className="panel">
+              <p className="panel-kicker">ONE BIG MOVE</p>
+              <h2 className="mt-1 text-xl font-black">이번 주 주요 행동 1개</h2>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {WEEKLY_ACTIONS.map((action) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    aria-pressed={selectedAction === action.id}
+                    onClick={() => setSelectedAction(action.id)}
+                    className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
+                  >
+                    <strong>{action.title}</strong>
+                    <span>{action.description}</span>
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={playNextWeek}
+                className="primary-action mt-4 w-full sm:w-auto"
+              >
+                선택 적용하고 다음 주로
+              </button>
+            </section>
+          </div>
+
+          <aside className="panel h-fit">
+            <div className="flex items-end justify-between">
+              <div>
+                <p className="panel-kicker">2026 KBO</p>
+                <h2 className="mt-1 text-xl font-black">리그 순위</h2>
+              </div>
+              <span className="text-[10px] font-semibold text-[#8a92a0]">
+                공식 8/30 + 시뮬레이션
+              </span>
+            </div>
+            <div className="mt-4 overflow-x-auto">
+              <table className="standings-table">
+                <thead>
+                  <tr>
+                    <th>순위</th>
+                    <th>팀</th>
+                    <th>경기</th>
+                    <th>승률</th>
+                    <th>게임차</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {standings.map((team, index) => (
+                    <tr
+                      key={team.id}
+                      className={team.id === game.selectedTeamId ? 'standings-selected' : ''}
+                    >
+                      <td>{index + 1}</td>
+                      <td className="font-bold">{team.shortName}</td>
+                      <td>{team.games}</td>
+                      <td>{winningPercentage(team).toFixed(3).replace(/^0/, '')}</td>
+                      <td>{gamesBehind(standings[0], team)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </aside>
+        </div>
+        <ProductFooter />
+      </div>
+    </main>
+  );
+}
+
+function ProductHeader({ status }: { readonly status: string }) {
+  return (
+    <header className="flex items-center justify-between border-b border-[#172238]/15 pb-4">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className="brand-mark">
+          144
+        </span>
+        <div>
+          <p className="font-display text-sm font-bold tracking-[0.16em]">FRONT OFFICE</p>
+          <p className="text-[10px] font-semibold tracking-[0.24em] text-[#667085]">
+            KBO GM SIMULATION
+          </p>
+        </div>
+      </div>
+      <span className="rounded-full border border-[#172238]/15 bg-white/55 px-3 py-1.5 text-[11px] font-semibold text-[#526077]">
+        {status}
+      </span>
+    </header>
+  );
+}
+
+function ProductFooter() {
+  return (
+    <footer className="mt-7 flex items-center justify-between border-t border-[#172238]/15 pt-5 text-[10px] font-semibold tracking-[0.1em] text-[#77808f]">
+      <span>BUILD {build.version} · CODEX SPEC V2</span>
+      <span>DETERMINISTIC · LOCAL FIRST</span>
+    </footer>
+  );
+}
+
+function ErrorNotice({ message }: { readonly message: string }) {
+  return (
+    <p
+      role="alert"
+      className="mt-4 rounded-xl border border-[#a13d2d]/25 bg-[#a13d2d]/8 px-4 py-3 text-sm font-semibold text-[#8f3325]"
+    >
+      {message}
+    </p>
+  );
+}
+
+function Metric({ label, value }: { readonly label: string; readonly value: number }) {
+  return (
+    <div className="rounded-xl bg-white/8 px-2 py-3">
+      <strong className="block text-xl">{value}</strong>
+      <span className="text-[10px] text-white/55">{label}</span>
+    </div>
+  );
+}
+
+function TrustBar({ label, value }: { readonly label: string; readonly value: number }) {
+  return (
+    <div>
+      <div className="mb-1 flex justify-between text-[11px]">
+        <span className="text-white/60">{label}</span>
+        <strong>{value}</strong>
+      </div>
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+        <span className="block h-full rounded-full bg-[#c95d47]" style={{ width: `${value}%` }} />
+      </div>
+    </div>
+  );
+}
+
+function GameLine({
+  game,
+  fixture,
+}: {
+  readonly game: GameState;
+  readonly fixture: GameState['lastWeekGames'][number];
+}) {
+  const home = game.teams.find((team) => team.id === fixture.homeTeamId);
+  const away = game.teams.find((team) => team.id === fixture.awayTeamId);
+  const selectedHome = fixture.homeTeamId === game.selectedTeamId;
+  const selectedRuns = selectedHome ? fixture.homeRuns : fixture.awayRuns;
+  const opponentRuns = selectedHome ? fixture.awayRuns : fixture.homeRuns;
+  const result = selectedRuns > opponentRuns ? '승' : selectedRuns < opponentRuns ? '패' : '무';
+  return (
+    <div className="flex items-center justify-between rounded-lg bg-[#f7f3ea] px-3 py-2 text-xs">
+      <span className={`result-pill result-${result}`}>{result}</span>
+      <span className="font-semibold">
+        {away?.shortName} {fixture.awayRuns} : {fixture.homeRuns} {home?.shortName}
+      </span>
+    </div>
+  );
+}
+
+function rankTeams(game: GameState) {
+  return [...game.teams].sort(
+    (a, b) => winningPercentage(b) - winningPercentage(a) || b.wins - a.wins,
+  );
+}
+
+function winningPercentage(team: { readonly wins: number; readonly losses: number }) {
+  return team.wins + team.losses === 0 ? 0 : team.wins / (team.wins + team.losses);
+}
+
+function gamesBehind(
+  leader: { wins: number; losses: number },
+  team: { wins: number; losses: number },
+) {
+  const value = (leader.wins - team.wins + team.losses - leader.losses) / 2;
+  return value === 0 ? '-' : value.toFixed(1).replace('.0', '');
+}
+
+function formatGameDate(value: string) {
+  const [year, month, day] = value.split('-').map(Number);
+  return `${year}년 ${month}월 ${day}일`;
+}

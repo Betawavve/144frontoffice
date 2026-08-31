@@ -1,0 +1,30 @@
+[
+  {
+    "personId": "KBO-PLAYER-KIA-KIMDOYEONG",
+    "locale": "ko-KR",
+    "baseTagline": "KBO 슈퍼스타. 한국 야구의 희망.",
+    "source": "MANUAL",
+    "category": "STAR"
+  },
+  {
+    "personId": "SAMPLE-VETERAN-CATCHER",
+    "locale": "ko-KR",
+    "baseTagline": "풍부한 경험으로 투수진을 이끄는 안방의 중심.",
+    "source": "TEMPLATE",
+    "category": "VETERAN"
+  },
+  {
+    "personId": "SAMPLE-FUTURES-MANAGER",
+    "locale": "ko-KR",
+    "baseTagline": "실전 기회와 장기 성장을 함께 관리하는 퓨처스 사령탑.",
+    "source": "TEMPLATE",
+    "category": "MANAGER"
+  },
+  {
+    "personId": "SAMPLE-PITCHING-COACH",
+    "locale": "ko-KR",
+    "baseTagline": "젊은 투수의 구종 개발과 제구 교정을 맡는 육성 코치.",
+    "source": "TEMPLATE",
+    "category": "COACH"
+  }
+]
