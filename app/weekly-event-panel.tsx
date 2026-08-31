@@ -67,7 +67,7 @@ function followUpName(followUp: NonNullable<WeeklyOfficeEvent['options'][number]
     TRADE_TALKS: '트레이드 협상',
     AMATEUR_LIVE_SCOUT: '아마추어 스카우팅',
     POSTING_MEETING: '포스팅 면담',
-    EXTENSION_TALKS: '장기계약 협상',
+    SALARY_REVIEW: '차기 연봉 검토',
     COACH_REVIEW: '코칭스태프 인사',
     CALL_UP_MEETING: '감독 콜업 협의',
   }[followUp];

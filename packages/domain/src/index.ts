@@ -128,8 +128,32 @@ export interface PlayerSimulationSeed {
   readonly teamId: TeamId;
   readonly position: PlayerPosition;
   readonly displayName?: string;
+  readonly rookie?: boolean;
   readonly foreignCategory?: ForeignPlayerCategory;
   readonly contractProfileOverride?: PlayerContractProfileOverride;
+}
+
+export interface KboTeamSalaryReference {
+  readonly teamId: TeamId;
+  readonly domesticPlayerCount: number;
+  readonly totalSalaryMillionsKrw: number;
+  readonly averageSalaryMillionsKrw: number;
+  readonly topRosterTotalSalaryMillionsKrw: number;
+  readonly topRosterAverageSalaryMillionsKrw: number;
+}
+
+export interface KboDisclosedPlayerSalary {
+  readonly teamId: TeamId;
+  readonly displayName: string;
+  readonly annualSalaryMillionsKrw: number;
+}
+
+export interface KboSalaryReferenceSnapshot {
+  readonly season: number;
+  readonly source: SourceReference;
+  readonly minimumAnnualSalaryMillionsKrw: number;
+  readonly teams: readonly KboTeamSalaryReference[];
+  readonly disclosedPlayers: readonly KboDisclosedPlayerSalary[];
 }
 
 export type ForeignPlayerCategory = 'STANDARD_FOREIGN' | 'ASIAN_QUOTA';
@@ -175,6 +199,8 @@ export interface PlayerContract {
   readonly startSeason: number;
   readonly endSeason: number;
   readonly annualSalaryMillionsKrw: number;
+  readonly salarySourceStatus?: SourceStatus;
+  readonly salarySourceLabel?: string;
   readonly promisedRole: ContractRole;
   readonly temporaryReplacementForPlayerId?: PlayerId;
   readonly temporaryEndDate?: string;
@@ -631,7 +657,7 @@ export type WeeklyEventFollowUp =
   | 'TRADE_TALKS'
   | 'AMATEUR_LIVE_SCOUT'
   | 'POSTING_MEETING'
-  | 'EXTENSION_TALKS'
+  | 'SALARY_REVIEW'
   | 'COACH_REVIEW'
   | 'CALL_UP_MEETING';
 

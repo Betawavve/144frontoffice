@@ -9,12 +9,7 @@ import type {
   TeamId,
   TradeProposal,
 } from '@fo144/domain';
-import {
-  domesticExtensionQuote,
-  isTradeWindowOpen,
-  type PostingDecision,
-  tradeDeadlineDate,
-} from '@fo144/sim';
+import { isTradeWindowOpen, type PostingDecision, tradeDeadlineDate } from '@fo144/sim';
 import { useMemo, useState } from 'react';
 
 interface MarketPlayer {
@@ -30,7 +25,6 @@ export default function MarketHub({
   onAcceptTrade,
   onRejectTrade,
   onProposeTrade,
-  onExtension,
   onPostingDecision,
   onAdvancePosting,
 }: {
@@ -43,11 +37,6 @@ export default function MarketHub({
     offeredPlayerId: PlayerId,
     requestedPlayerId: PlayerId,
   ) => Promise<void>;
-  readonly onExtension: (
-    playerId: PlayerId,
-    years: number,
-    annualSalaryMillionsKrw: number,
-  ) => Promise<void>;
   readonly onPostingDecision: (caseId: string, decision: PostingDecision) => Promise<void>;
   readonly onAdvancePosting: (caseId: string) => Promise<void>;
 }) {
@@ -59,8 +48,6 @@ export default function MarketHub({
   );
   const [offeredPlayerId, setOfferedPlayerId] = useState<PlayerId | ''>('');
   const [requestedPlayerId, setRequestedPlayerId] = useState<PlayerId | ''>('');
-  const [extensionPlayerId, setExtensionPlayerId] = useState<PlayerId | ''>('');
-  const [extensionYears, setExtensionYears] = useState(4);
   const domesticIds = new Set(
     (game.playerContracts ?? [])
       .filter(
@@ -84,11 +71,6 @@ export default function MarketHub({
       .map((contract) => contract.playerId),
   );
   const tradableTargets = targetPlayers.filter((player) => targetDomesticIds.has(player.playerId));
-  const extensionPlayers = tradableOwn;
-  const extensionQuote =
-    extensionPlayerId && domesticIds.has(extensionPlayerId)
-      ? safeExtensionQuote(game, extensionPlayerId, extensionYears)
-      : undefined;
   const tradeOpen = isTradeWindowOpen(game);
   const proposals = (game.tradeProposals ?? []).filter(
     (proposal) =>
@@ -100,11 +82,11 @@ export default function MarketHub({
   );
 
   return (
-    <section className="panel" aria-label="트레이드 장기계약 포스팅 시장">
+    <section className="panel" aria-label="트레이드 계약 규칙 포스팅 시장">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="panel-kicker">PLAYER MARKET</p>
-          <h2 className="mt-1 text-xl font-black">트레이드·장기계약·포스팅</h2>
+          <h2 className="mt-1 text-xl font-black">트레이드·계약·포스팅</h2>
         </div>
         <span className="source-badge">
           트레이드 {tradeOpen ? `${tradeDeadlineDate(game)}까지` : '마감'}
@@ -178,53 +160,13 @@ export default function MarketHub({
           </div>
         </div>
 
-        <div>
-          <p className="panel-kicker">LONG-TERM CONTRACT</p>
-          <h3 className="mt-1 font-black">국내 선수 장기계약</h3>
-          <div className="mt-3 grid gap-2">
-            <PlayerSelect
-              label="협상할 선수"
-              players={extensionPlayers}
-              value={extensionPlayerId}
-              onChange={setExtensionPlayerId}
-            />
-            <select
-              className="rounded-xl border border-[#172238]/10 bg-white px-3 py-2 text-xs"
-              value={extensionYears}
-              onChange={(event) => setExtensionYears(Number(event.target.value))}
-            >
-              {[2, 3, 4, 5, 6, 7].map((years) => (
-                <option key={years} value={years}>
-                  {years}년 계약
-                </option>
-              ))}
-            </select>
-            {extensionQuote ? (
-              <div className="grid grid-cols-3 gap-2">
-                {[0.9, 1, 1.15].map((factor) => {
-                  const amount = roundToFive(extensionQuote * factor);
-                  return (
-                    <button
-                      key={factor}
-                      type="button"
-                      className={factor > 1 ? 'primary-action' : 'secondary-action'}
-                      onClick={() => {
-                        if (extensionPlayerId) {
-                          void onExtension(extensionPlayerId, extensionYears, amount);
-                        }
-                      }}
-                    >
-                      {factor < 1 ? '절충' : factor === 1 ? '요구액' : '상향'}
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="rounded-xl bg-[#f7f3ea] px-3 py-3 text-xs text-[#77808f]">
-                선수를 고르면 구단 친밀도·연봉 성향·기간을 반영한 요구액 선택지가 표시됩니다.
-              </p>
-            )}
-          </div>
+        <div className="rounded-xl bg-[#f7f3ea] px-4 py-4">
+          <p className="panel-kicker">CONTRACT POLICY</p>
+          <h3 className="mt-1 font-black">비FA는 1년 · 다년은 FA만</h3>
+          <p className="mt-3 text-xs leading-5 text-[#667085]">
+            보류선수 연봉 재계약은 매년 스토브리그에서 1년 단위로 진행합니다. 2년 이상 계약은 FA
+            시장에서만 제안할 수 있습니다.
+          </p>
         </div>
       </div>
 
@@ -432,14 +374,6 @@ function marketPlayers(game: GameState, peopleSnapshot: PeopleSnapshot): MarketP
   });
 }
 
-function safeExtensionQuote(game: GameState, playerId: PlayerId, years: number) {
-  try {
-    return domesticExtensionQuote(game, playerId, years);
-  } catch {
-    return undefined;
-  }
-}
-
 function playerName(players: readonly MarketPlayer[], playerId: PlayerId): string {
   return players.find((player) => player.playerId === playerId)?.name ?? '선수 정보 확인 중';
 }
@@ -465,10 +399,6 @@ function positionName(position: PlayerPosition): string {
 
 function isPosition(value: string): value is PlayerPosition {
   return ['PITCHER', 'CATCHER', 'INFIELDER', 'OUTFIELDER'].includes(value);
-}
-
-function roundToFive(value: number): number {
-  return Math.max(5, Math.round(value / 5) * 5);
 }
 
 function formatMillions(value: number): string {

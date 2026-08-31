@@ -9,6 +9,7 @@ import type {
 import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
+  acceptAllDomesticRenewalDemands,
   advanceOffseasonStage,
   chooseSpringCampPlan,
   chooseStaffPlan,
@@ -96,15 +97,37 @@ describe('stove league', () => {
       opening.foreignNegotiations?.find((entry) => entry.playerId === foreignPlayerId),
     ).toMatchObject({ status: 'ELIGIBLE', attempts: 0 });
 
-    const selectedDomesticCount =
-      opening.playerContracts?.filter(
-        (contract) => contract.teamId === ('a' as TeamId) && contract.kind === 'DOMESTIC',
-      ).length ?? 0;
+    const renewedOpening = acceptAllDomesticRenewalDemands(opening);
+    const renewedDomestic = renewedOpening.playerContracts?.filter(
+      (contract) =>
+        contract.teamId === ('a' as TeamId) &&
+        contract.kind === 'DOMESTIC' &&
+        contract.status === 'ACTIVE',
+    );
+    expect(renewedDomestic).toHaveLength(35);
+    expect(
+      renewedDomestic?.every(
+        (contract) => contract.startSeason === 2026 && contract.endSeason === 2026,
+      ),
+    ).toBe(true);
+    expect(
+      renewedOpening.contractDecisions?.slice(-35).every((decision) => decision.accepted),
+    ).toBe(true);
+
     const faMarket = advanceOffseasonStage(opening);
     expect(faMarket.offseason?.stage).toBe('FA_MARKET');
     expect(
       faMarket.offseason?.freeAgents.filter((entry) => entry.originalTeamId === ('a' as TeamId)),
-    ).toHaveLength(selectedDomesticCount);
+    ).toHaveLength(0);
+    expect(
+      faMarket.playerContracts?.filter(
+        (contract) =>
+          contract.teamId === ('a' as TeamId) &&
+          contract.kind === 'DOMESTIC' &&
+          contract.status === 'ACTIVE' &&
+          contract.startSeason === 2026,
+      ),
+    ).toHaveLength(35);
   });
 
   it('requires the full workflow and resolves renewal, FA, staff, sponsor, and camp decisions', () => {
@@ -153,9 +176,18 @@ describe('stove league', () => {
     state = advanceOffseasonStage(state);
     expect(state.offseason?.stage).toBe('DOMESTIC_RENEWALS');
 
-    const renewalAsk = domesticRenewalQuote(state, selectedExpiring, 2);
-    state = submitDomesticRenewalOffer(state, selectedExpiring, 2, renewalAsk * 2);
+    expect(() => domesticRenewalQuote(state, selectedExpiring, 2)).toThrow('1년');
+    const renewalAsk = domesticRenewalQuote(state, selectedExpiring, 1);
+    state = submitDomesticRenewalOffer(state, selectedExpiring, 1, renewalAsk * 2);
     expect(state.contractDecisions?.at(-1)?.accepted).toBe(true);
+    expect(
+      state.playerContracts?.find(
+        (contract) =>
+          contract.playerId === selectedExpiring &&
+          contract.status === 'ACTIVE' &&
+          contract.startSeason === 2027,
+      ),
+    ).toMatchObject({ endSeason: 2027 });
 
     const released = 'a-player-1' as PlayerId;
     state = {

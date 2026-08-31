@@ -1,6 +1,7 @@
 import { applyManagerDirectivesToPlan, buildManagerGamePlan } from '@fo144/ai';
 import {
   askingAnnualSalaryMillionsKrw,
+  calibrateInitialPlayerContractsToSalaryReference,
   createInitialPlayerContract,
   createPlayerContractProfile,
 } from '@fo144/contracts';
@@ -12,6 +13,7 @@ import type {
   GmContract,
   GmJobOffer,
   InjurySeverity,
+  KboSalaryReferenceSnapshot,
   KboSeasonRules,
   LeagueSnapshot,
   OrganizationAssignment,
@@ -77,6 +79,7 @@ export {
   requestPlayerUsageOpinion,
 } from './manager-directives';
 export {
+  acceptAllDomesticRenewalDemands,
   advanceOffseasonStage,
   chooseSpringCampPlan,
   chooseStaffPlan,
@@ -118,6 +121,7 @@ export function createNewGame(
   gameVersion = '0.7.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
+  salaryReference?: KboSalaryReferenceSnapshot,
 ): GameState {
   if (!snapshot.teams.some((team) => team.id === selectedTeamId)) {
     throw new Error(`Unknown team: ${selectedTeamId}`);
@@ -155,6 +159,7 @@ export function createNewGame(
     registeredPlayers,
     truePlayerRatings,
     [],
+    salaryReference,
   );
   const foreignNegotiations = createMissingForeignNegotiations(
     snapshot.season,
@@ -239,9 +244,10 @@ export function createNewGameFromStoveLeague(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.15.0',
+  gameVersion = '0.16.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
+  salaryReference?: KboSalaryReferenceSnapshot,
 ): GameState {
   const targetSeason = snapshot.season;
   const priorSeason = targetSeason - 1;
@@ -254,6 +260,7 @@ export function createNewGameFromStoveLeague(
     gameVersion,
     registeredPlayers,
     seasonRules,
+    salaryReference,
   );
   const stoveState: GameState = {
     ...seeded,
@@ -956,6 +963,7 @@ function createMissingPlayerContracts(
   players: readonly PlayerSimulationSeed[],
   ratings: readonly PlayerTrueRating[],
   existing: readonly PlayerContract[],
+  salaryReference?: KboSalaryReferenceSnapshot,
 ): PlayerContract[] {
   const known = new Set(existing.map((contract) => contract.playerId));
   const ratingsById = new Map(ratings.map((rating) => [rating.playerId, rating]));
@@ -971,7 +979,10 @@ function createMissingPlayerContracts(
         SeededPrng.fromSeed(`${gameSeed}:initial-contract:${player.playerId}`),
       );
     });
-  return [...existing, ...additions];
+  const calibratedAdditions = salaryReference
+    ? calibrateInitialPlayerContractsToSalaryReference(additions, players, ratings, salaryReference)
+    : additions;
+  return [...existing, ...calibratedAdditions];
 }
 
 function createMissingForeignNegotiations(

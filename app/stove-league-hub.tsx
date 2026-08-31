@@ -29,6 +29,7 @@ export default function StoveLeagueHub({
   onAdvanceStage,
   onDraftProspect,
   onRenewDomestic,
+  onRenewAllDomestic,
   onSendToFa,
   onOfferFa,
   onChooseStaff,
@@ -44,6 +45,7 @@ export default function StoveLeagueHub({
     years: number,
     annualSalaryMillionsKrw: number,
   ) => Promise<void>;
+  readonly onRenewAllDomestic: () => Promise<void>;
   readonly onSendToFa: (playerId: PlayerId) => Promise<void>;
   readonly onOfferFa: (
     playerId: PlayerId,
@@ -111,37 +113,42 @@ export default function StoveLeagueHub({
         <div className="mt-5">
           <StageIntro
             title="국내 선수 재계약"
-            body="선수별 구단 친밀도·연봉 민감도·장기 안정 선호가 수락 여부에 반영됩니다. 협상하지 않고 넘어가면 만료 선수는 FA 시장으로 이동합니다."
+            body="보류선수 재계약은 1년 계약입니다. 전체 요구안을 한 번에 수락하거나 필요한 선수만 FA로 보낼 수 있습니다. 바로 다음 단계로 이동하면 남은 요구안은 자동 수락되며, 다년계약은 FA 시장에서만 가능합니다."
           />
+          {expiring.length > 0 ? (
+            <button
+              type="button"
+              className="primary-action mt-3 w-full sm:w-auto"
+              onClick={() => void onRenewAllDomestic()}
+            >
+              전체 {expiring.length}명 요구안 일괄 수락
+            </button>
+          ) : null}
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {expiring.map((contract) => {
-              const quote = safeRenewalQuote(game, contract.playerId, 2);
+              const quote = safeRenewalQuote(game, contract.playerId, 1);
               return (
                 <article key={contract.id} className="person-card min-h-0">
                   <h3 className="font-black">
                     {names.get(contract.playerId) ?? '선수 정보 확인 중'}
                   </h3>
                   <p className="mt-2 text-xs text-[#667085]">
-                    현재 {formatMillions(contract.annualSalaryMillionsKrw)} · 2년 요구 추정{' '}
+                    현재 {formatMillions(contract.annualSalaryMillionsKrw)} · 1년 요구{' '}
                     {quote ? formatMillions(quote) : '산정 중'}
                   </p>
+                  {contract.salarySourceLabel ? (
+                    <p className="mt-1 text-[9px] font-bold text-[#8a92a0]">
+                      기준 · {contract.salarySourceLabel}
+                    </p>
+                  ) : null}
                   {quote ? (
-                    <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="mt-3">
                       <button
                         type="button"
-                        className="primary-action"
-                        onClick={() => void onRenewDomestic(contract.playerId, 2, quote)}
+                        className="primary-action w-full"
+                        onClick={() => void onRenewDomestic(contract.playerId, 1, quote)}
                       >
-                        요구액 제안
-                      </button>
-                      <button
-                        type="button"
-                        className="secondary-action"
-                        onClick={() =>
-                          void onRenewDomestic(contract.playerId, 3, roundToFive(quote * 1.15))
-                        }
-                      >
-                        3년 상향
+                        1년 요구액 제안
                       </button>
                     </div>
                   ) : null}
@@ -150,7 +157,7 @@ export default function StoveLeagueHub({
                     className="mt-3 text-[10px] font-black text-[#a13d2d]"
                     onClick={() => void onSendToFa(contract.playerId)}
                   >
-                    재계약하지 않고 FA 시장으로
+                    보류권 포기 · FA 시장으로
                   </button>
                 </article>
               );
@@ -168,14 +175,20 @@ export default function StoveLeagueHub({
         <div className="mt-5">
           <StageIntro
             title="FA 공개 시장"
-            body={`외부 FA는 최대 ${game.seasonRules?.market.maxExternalFaSignings ?? 3}명까지 영입할 수 있습니다. 현재 외부 영입 ${offseason.externalFaSignings}명입니다.`}
+            body={`관심도가 높은 후보 12명만 먼저 보여줍니다. 추천 계약으로 빠르게 진행하거나, 필요한 선수만 1년 단기로 제안하세요. 외부 FA는 최대 ${game.seasonRules?.market.maxExternalFaSignings ?? 3}명입니다.`}
           />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {offseason.freeAgents
               .filter((entry) => entry.status === 'AVAILABLE')
-              .slice(0, 30)
+              .sort(
+                (left, right) =>
+                  right.askingAnnualSalaryMillionsKrw - left.askingAnnualSalaryMillionsKrw,
+              )
+              .slice(0, 12)
               .map((entry) => {
-                const quote = safeFaQuote(game, entry.playerId, 3);
+                const oneYearQuote = safeFaQuote(game, entry.playerId, 1);
+                const recommendedYears = recommendedFaYears(entry.askingAnnualSalaryMillionsKrw);
+                const recommendedQuote = safeFaQuote(game, entry.playerId, recommendedYears);
                 return (
                   <article key={entry.playerId} className="person-card min-h-0">
                     <div className="flex items-start justify-between gap-2">
@@ -187,26 +200,27 @@ export default function StoveLeagueHub({
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-[#667085]">
-                      3년 요구 추정 {formatMillions(quote ?? entry.askingAnnualSalaryMillionsKrw)} ·
+                      추천 {recommendedYears}년 · 연{' '}
+                      {formatMillions(recommendedQuote ?? entry.askingAnnualSalaryMillionsKrw)} ·
                       협상 {entry.attempts}/3
                     </p>
-                    {quote ? (
+                    {oneYearQuote && recommendedQuote ? (
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           className="secondary-action"
-                          onClick={() => void onOfferFa(entry.playerId, 3, quote)}
+                          onClick={() => void onOfferFa(entry.playerId, 1, oneYearQuote)}
                         >
-                          요구액
+                          1년 단기
                         </button>
                         <button
                           type="button"
                           className="primary-action"
                           onClick={() =>
-                            void onOfferFa(entry.playerId, 4, roundToFive(quote * 1.15))
+                            void onOfferFa(entry.playerId, recommendedYears, recommendedQuote)
                           }
                         >
-                          4년 상향
+                          추천 {recommendedYears}년
                         </button>
                       </div>
                     ) : null}
@@ -499,8 +513,10 @@ function sponsorFocusName(focus: SponsorOffer['focus']): string {
   return { FAN: '팬 확장', STABILITY: '재정 안정', PERFORMANCE: '퍼포먼스 지원' }[focus];
 }
 
-function roundToFive(value: number): number {
-  return Math.max(5, Math.round(value / 5) * 5);
+function recommendedFaYears(askingAnnualSalaryMillionsKrw: number): number {
+  if (askingAnnualSalaryMillionsKrw >= 800) return 4;
+  if (askingAnnualSalaryMillionsKrw >= 400) return 3;
+  return 2;
 }
 
 function formatMillions(value: number): string {

@@ -236,32 +236,32 @@ function buildEventDrafts(state: GameState, random: RandomSource): EventDraft[] 
     });
   }
 
-  const extensionCandidate = pickTopRatedPlayer(
+  const salaryReviewCandidate = pickTopRatedPlayer(
     state,
     (contract) => contract.kind === 'DOMESTIC' && contract.endSeason <= state.season + 1,
   );
-  if (extensionCandidate) {
+  if (salaryReviewCandidate) {
     drafts.push({
-      templateId: 'domestic-extension-window',
+      templateId: 'domestic-salary-review',
       family: 'EXTENSION_WINDOW',
-      title: '장기계약 선제 협상 기회',
-      body: '계약 만료가 가까운 주축 선수 측이 역할과 장기 보장을 포함한 대화를 열 수 있다는 신호를 보냈습니다.',
+      title: '핵심선수 차기 연봉 사전 점검',
+      body: '계약 만료가 가까운 주축 선수의 다음 스토브리그 1년 연봉 요구액이 크게 오를 수 있다는 보고가 올라왔습니다.',
       urgency: 'IMPORTANT',
-      targetPlayerId: extensionCandidate,
+      targetPlayerId: salaryReviewCandidate,
       options: [
         option(
-          'START_EXTENSION_TALKS',
-          '장기계약 협상 시작',
-          '연봉·기간·역할을 포함한 정식 제안을 준비합니다.',
-          '선수 측과 장기계약 조건을 교환하기 시작했습니다.',
+          'PREPARE_SALARY_REVIEW',
+          '연봉 재계약 예산 반영',
+          '다음 스토브리그 1년 재계약 요구액을 예산안에 반영합니다.',
+          '선수의 예상 요구액을 차기 선수 보수 예산에 반영했습니다.',
           { fanTrust: 1, ownerConfidence: -1 },
-          'EXTENSION_TALKS',
+          'SALARY_REVIEW',
         ),
         option(
-          'DEFER_EXTENSION',
-          '시즌 뒤로 보류',
+          'DEFER_SALARY_REVIEW',
+          '스토브리그에서 판단',
           '현재 성적과 건강을 더 지켜봅니다.',
-          '장기계약 판단을 시즌 뒤로 미뤘습니다.',
+          '1년 재계약 판단을 시즌 종료 뒤로 미뤘습니다.',
           { ownerConfidence: 1 },
         ),
       ],

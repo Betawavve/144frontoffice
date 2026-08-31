@@ -10,6 +10,7 @@ import type {
 import { describe, expect, it } from 'vitest';
 import {
   askingAnnualSalaryMillionsKrw,
+  createInitialPlayerContract,
   createPlayerContractProfile,
   evaluatePlayerContractOffer,
 } from './index';
@@ -49,6 +50,17 @@ const rating: PlayerTrueRating = {
 };
 
 describe('player-specific contract preferences', () => {
+  it('creates every non-FA player contract as a one-year deal', () => {
+    const contract = createInitialPlayerContract(
+      { playerId, teamId: kia, position: 'INFIELDER' },
+      rating,
+      2026,
+      new SequenceRandom(2026),
+    );
+
+    expect(contract).toMatchObject({ startSeason: 2026, endSeason: 2026 });
+  });
+
   it('applies game-only scenario overrides and builds affinity for every club', () => {
     const seed: PlayerSimulationSeed = {
       playerId,

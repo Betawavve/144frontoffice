@@ -85,107 +85,116 @@ export default function ManagerDirectivePanel({
         </div>
       </div>
 
-      <div className="mt-4 grid gap-3 lg:grid-cols-3">
-        <DirectiveForm title="2군 콜업 요청" description="감독이 현재 1군 구성을 보고 답합니다.">
-          <select
-            className="roster-control w-full"
-            value={callUpPlayerId}
-            onChange={(event) => setCallUpPlayerId(event.target.value)}
-          >
-            <option value="">2군 선수 선택</option>
-            {futures.map((player) => (
-              <option key={player.playerId} value={player.playerId}>
-                {player.name} · {positionName(player.position)}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="primary-action mt-2 w-full"
-            disabled={!callUpPlayerId || hasDirective(directives, 'CALL_UP')}
-            onClick={() => void onCallUp(callUpPlayerId as PlayerId)}
-          >
-            콜업 의견 전달
-          </button>
-        </DirectiveForm>
-
-        <DirectiveForm
-          title="타순 조정 의견"
-          description="선택한 야수를 희망 타순에 배치해 달라고 요청합니다."
-        >
-          <div className="grid grid-cols-[1fr_80px] gap-2">
+      <details className="mt-4 rounded-xl border border-[#172238]/10 bg-white/50 px-4 py-3">
+        <summary className="cursor-pointer text-sm font-black text-[#667085]">
+          이번 주 감독에게 의견 내기 · 선택 업무
+        </summary>
+        <p className="mt-2 text-[10px] leading-4 text-[#8a92a0]">
+          특별히 바꾸고 싶은 선수가 있을 때만 여세요. 아무 의견을 내지 않아도 감독이 기본 운영을
+          맡습니다.
+        </p>
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
+          <DirectiveForm title="2군 콜업 요청" description="감독이 현재 1군 구성을 보고 답합니다.">
             <select
               className="roster-control w-full"
-              value={battingPlayerId}
-              onChange={(event) => setBattingPlayerId(event.target.value)}
+              value={callUpPlayerId}
+              onChange={(event) => setCallUpPlayerId(event.target.value)}
             >
-              <option value="">야수 선택</option>
-              {activeHitters.map((player) => (
-                <option key={player.playerId} value={player.playerId}>
-                  {player.name}
-                </option>
-              ))}
-            </select>
-            <select
-              aria-label="희망 타순"
-              className="roster-control w-full"
-              value={lineupSlot}
-              onChange={(event) => setLineupSlot(Number(event.target.value))}
-            >
-              {LINEUP_SLOTS.map((slot) => (
-                <option key={slot} value={slot}>
-                  {slot}번
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="button"
-            className="primary-action mt-2 w-full"
-            disabled={!battingPlayerId || hasDirective(directives, 'BATTING_ORDER')}
-            onClick={() => void onBattingOrder(battingPlayerId as PlayerId, lineupSlot)}
-          >
-            타순 의견 전달
-          </button>
-        </DirectiveForm>
-
-        <DirectiveForm
-          title="선수 기용 의견"
-          description="선발 기용 또는 이번 주 휴식을 요청합니다."
-        >
-          <div className="grid grid-cols-[1fr_90px] gap-2">
-            <select
-              className="roster-control w-full"
-              value={usagePlayerId}
-              onChange={(event) => setUsagePlayerId(event.target.value)}
-            >
-              <option value="">선수 선택</option>
-              {usagePlayers.map((player) => (
+              <option value="">2군 선수 선택</option>
+              {futures.map((player) => (
                 <option key={player.playerId} value={player.playerId}>
                   {player.name} · {positionName(player.position)}
                 </option>
               ))}
             </select>
-            <select
-              aria-label="기용 의견"
-              className="roster-control w-full"
-              value={usage}
-              onChange={(event) => setUsage(event.target.value as PlayerUsageIntent)}
+            <button
+              type="button"
+              className="primary-action mt-2 w-full"
+              disabled={!callUpPlayerId || hasDirective(directives, 'CALL_UP')}
+              onClick={() => void onCallUp(callUpPlayerId as PlayerId)}
             >
-              <option value="START">선발</option>
-              <option value="REST">휴식</option>
-            </select>
-          </div>
-          <button
-            type="button"
-            className="primary-action mt-2 w-full"
-            disabled={!usagePlayerId || hasDirective(directives, 'PLAYER_USAGE')}
-            onClick={() => void onUsage(usagePlayerId as PlayerId, usage)}
+              콜업 의견 전달
+            </button>
+          </DirectiveForm>
+
+          <DirectiveForm
+            title="타순 조정 의견"
+            description="선택한 야수를 희망 타순에 배치해 달라고 요청합니다."
           >
-            기용 의견 전달
-          </button>
-        </DirectiveForm>
-      </div>
+            <div className="grid grid-cols-[1fr_80px] gap-2">
+              <select
+                className="roster-control w-full"
+                value={battingPlayerId}
+                onChange={(event) => setBattingPlayerId(event.target.value)}
+              >
+                <option value="">야수 선택</option>
+                {activeHitters.map((player) => (
+                  <option key={player.playerId} value={player.playerId}>
+                    {player.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="희망 타순"
+                className="roster-control w-full"
+                value={lineupSlot}
+                onChange={(event) => setLineupSlot(Number(event.target.value))}
+              >
+                {LINEUP_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}번
+                  </option>
+                ))}
+              </select>
+            </div>
+            <button
+              type="button"
+              className="primary-action mt-2 w-full"
+              disabled={!battingPlayerId || hasDirective(directives, 'BATTING_ORDER')}
+              onClick={() => void onBattingOrder(battingPlayerId as PlayerId, lineupSlot)}
+            >
+              타순 의견 전달
+            </button>
+          </DirectiveForm>
+
+          <DirectiveForm
+            title="선수 기용 의견"
+            description="선발 기용 또는 이번 주 휴식을 요청합니다."
+          >
+            <div className="grid grid-cols-[1fr_90px] gap-2">
+              <select
+                className="roster-control w-full"
+                value={usagePlayerId}
+                onChange={(event) => setUsagePlayerId(event.target.value)}
+              >
+                <option value="">선수 선택</option>
+                {usagePlayers.map((player) => (
+                  <option key={player.playerId} value={player.playerId}>
+                    {player.name} · {positionName(player.position)}
+                  </option>
+                ))}
+              </select>
+              <select
+                aria-label="기용 의견"
+                className="roster-control w-full"
+                value={usage}
+                onChange={(event) => setUsage(event.target.value as PlayerUsageIntent)}
+              >
+                <option value="START">선발</option>
+                <option value="REST">휴식</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              className="primary-action mt-2 w-full"
+              disabled={!usagePlayerId || hasDirective(directives, 'PLAYER_USAGE')}
+              onClick={() => void onUsage(usagePlayerId as PlayerId, usage)}
+            >
+              기용 의견 전달
+            </button>
+          </DirectiveForm>
+        </div>
+      </details>
 
       {directives.length > 0 ? (
         <div className="mt-4 space-y-2 border-t border-[#172238]/10 pt-4">

@@ -54,7 +54,7 @@ const players: PlayerSimulationSeed[] = snapshot.teams.flatMap((team) =>
   })),
 );
 
-describe('trade, long-term contract, and posting workflows', () => {
+describe('trade, contract-policy, and posting workflows', () => {
   it('lets the GM propose a favorable pre-deadline trade and moves both contracts and players', () => {
     const initial = withRating(withRating(create(), ownPlayerId, 80), targetPlayerId, 35);
     const traded = submitTradeProposal(initial, 'b' as TeamId, ownPlayerId, targetPlayerId);
@@ -83,17 +83,12 @@ describe('trade, long-term contract, and posting workflows', () => {
     ).toThrow('2026-07-31');
   });
 
-  it('uses player affinity and salary preferences in a multi-year extension decision', () => {
+  it('reserves multi-year contracts for the FA market', () => {
     const initial = create();
-    const quote = domesticExtensionQuote(initial, ownPlayerId, 5);
-    const extended = submitDomesticExtensionOffer(initial, ownPlayerId, 5, quote * 1.3);
-
-    expect(extended.contractDecisions?.at(-1)?.accepted).toBe(true);
-    expect(
-      extended.playerContracts?.find(
-        (entry) => entry.playerId === ownPlayerId && entry.status === 'ACTIVE',
-      ),
-    ).toMatchObject({ startSeason: 2026, endSeason: 2030 });
+    expect(() => domesticExtensionQuote(initial, ownPlayerId, 5)).toThrow('FA 시장에서만');
+    expect(() => submitDomesticExtensionOffer(initial, ownPlayerId, 5, 1_000)).toThrow(
+      'FA 시장에서만',
+    );
   });
 
   it('lets the GM approve a posting request while overseas clubs and the player decide the result', () => {

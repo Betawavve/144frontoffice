@@ -1,11 +1,13 @@
 import type {
   ContractRole,
   ForeignPlayerCategory,
+  KboSalaryReferenceSnapshot,
   PlayerContract,
   PlayerContractDecision,
   PlayerContractOffer,
   PlayerContractProfile,
   PlayerContractProfileOverride,
+  PlayerId,
   PlayerSimulationSeed,
   PlayerTrueRating,
   RandomSource,
@@ -71,13 +73,116 @@ export function createInitialPlayerContract(
     teamId: player.teamId,
     kind,
     startSeason: season,
-    endSeason: player.foreignCategory ? season : season + random.nextInt(0, 3),
+    endSeason: season,
     annualSalaryMillionsKrw: roundToFive(marketSalary * salaryMultiplier),
+    salarySourceStatus: 'GAME_GENERATED',
+    salarySourceLabel: '능력치 기반 게임 생성 연봉',
     promisedRole: expectedRole(rating),
     status: 'ACTIVE',
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
   };
+}
+
+export function calibrateInitialPlayerContractsToSalaryReference(
+  contracts: readonly PlayerContract[],
+  players: readonly PlayerSimulationSeed[],
+  ratings: readonly PlayerTrueRating[],
+  reference: KboSalaryReferenceSnapshot,
+): PlayerContract[] {
+  const playerById = new Map(players.map((player) => [player.playerId, player]));
+  const ratingById = new Map(ratings.map((rating) => [rating.playerId, rating]));
+  const salaryByPlayerId = new Map<
+    PlayerSimulationSeed['playerId'],
+    Pick<PlayerContract, 'annualSalaryMillionsKrw' | 'salarySourceStatus' | 'salarySourceLabel'>
+  >();
+
+  for (const contract of contracts) {
+    const player = playerById.get(contract.playerId);
+    const rating = ratingById.get(contract.playerId);
+    if (contract.kind !== 'DOMESTIC' || !player?.rookie || !rating) continue;
+    const rookiePremium = clamp((rating.overall - 35) / 45, 0, 1) * 20;
+    salaryByPlayerId.set(contract.playerId, {
+      annualSalaryMillionsKrw: roundToFive(
+        reference.minimumAnnualSalaryMillionsKrw + rookiePremium,
+      ),
+      salarySourceStatus: 'DERIVED',
+      salarySourceLabel: `${reference.season} KBO 최저연봉 기준 신인 보정`,
+    });
+  }
+
+  for (const teamReference of reference.teams) {
+    const eligible = contracts.filter((contract) => {
+      const player = playerById.get(contract.playerId);
+      return (
+        contract.kind === 'DOMESTIC' &&
+        contract.teamId === teamReference.teamId &&
+        player !== undefined &&
+        !player.rookie
+      );
+    });
+    if (eligible.length === 0) continue;
+
+    const disclosures = reference.disclosedPlayers.filter(
+      (entry) => entry.teamId === teamReference.teamId,
+    );
+    const disclosureByName = new Map(
+      disclosures.map((entry) => [normalizeDisplayName(entry.displayName), entry]),
+    );
+    const anchoredIds = new Set<PlayerSimulationSeed['playerId']>();
+    let anchoredTotal = 0;
+    for (const contract of eligible) {
+      const displayName = playerById.get(contract.playerId)?.displayName;
+      const disclosure = displayName
+        ? disclosureByName.get(normalizeDisplayName(displayName))
+        : undefined;
+      if (!disclosure) continue;
+      anchoredIds.add(contract.playerId);
+      anchoredTotal += disclosure.annualSalaryMillionsKrw;
+      salaryByPlayerId.set(contract.playerId, {
+        annualSalaryMillionsKrw: disclosure.annualSalaryMillionsKrw,
+        salarySourceStatus: 'OFFICIAL',
+        salarySourceLabel: `${reference.season} KBO 공식 공시 연봉`,
+      });
+    }
+
+    const unanchored = eligible.filter((contract) => !anchoredIds.has(contract.playerId));
+    const lowestDisclosedSalary = Math.min(
+      ...disclosures.map((entry) => entry.annualSalaryMillionsKrw),
+    );
+    const maximumUnlistedSalary = Number.isFinite(lowestDisclosedSalary)
+      ? Math.max(reference.minimumAnnualSalaryMillionsKrw, lowestDisclosedSalary - 5)
+      : 4_200;
+    const targetForUnanchored = roundToHalfMillion(
+      Math.max(0, teamReference.totalSalaryMillionsKrw - anchoredTotal),
+    );
+    const allocations = allocateBoundedSalaries(
+      unanchored.map((contract) => ({
+        playerId: contract.playerId,
+        weight: Math.max(
+          1,
+          marketAnnualSalaryMillionsKrw(
+            requireRatingForSalaryReference(ratingById, contract.playerId),
+          ),
+        ),
+      })),
+      targetForUnanchored,
+      reference.minimumAnnualSalaryMillionsKrw,
+      maximumUnlistedSalary,
+    );
+    for (const [playerId, annualSalaryMillionsKrw] of allocations) {
+      salaryByPlayerId.set(playerId, {
+        annualSalaryMillionsKrw,
+        salarySourceStatus: 'DERIVED',
+        salarySourceLabel: `${reference.season} KBO 구단 총연봉 보정`,
+      });
+    }
+  }
+
+  return contracts.map((contract) => {
+    const salary = salaryByPlayerId.get(contract.playerId);
+    return salary ? { ...contract, ...salary } : contract;
+  });
 }
 
 export function marketAnnualSalaryMillionsKrw(
@@ -189,6 +294,73 @@ function roleScore(role: ContractRole): number {
   return { DEPTH: 0, ROTATION: 2, REGULAR: 2, ACE: 4, STAR: 4 }[role];
 }
 
+function allocateBoundedSalaries(
+  players: readonly { readonly playerId: PlayerId; readonly weight: number }[],
+  targetTotal: number,
+  minimum: number,
+  maximum: number,
+): Map<PlayerId, number> {
+  const allocations = new Map<PlayerId, number>();
+  let open = [...players];
+  let remainingTarget = targetTotal;
+
+  while (open.length > 0) {
+    const weightTotal = open.reduce((total, player) => total + player.weight, 0);
+    const scale = remainingTarget / Math.max(1, weightTotal);
+    const bounded = open.filter((player) => {
+      const proposed = roundToFive(player.weight * scale);
+      return proposed < minimum || proposed > maximum;
+    });
+    if (bounded.length === 0) {
+      for (const player of open) {
+        allocations.set(player.playerId, roundToFive(player.weight * scale));
+      }
+      break;
+    }
+    const boundedIds = new Set(bounded.map((player) => player.playerId));
+    for (const player of bounded) {
+      const salary = Math.max(minimum, Math.min(maximum, roundToFive(player.weight * scale)));
+      allocations.set(player.playerId, salary);
+      remainingTarget -= salary;
+    }
+    open = open.filter((player) => !boundedIds.has(player.playerId));
+  }
+
+  let difference = roundToHalfMillion(
+    targetTotal - [...allocations.values()].reduce((total, salary) => total + salary, 0),
+  );
+  const adjustmentOrder = [...players].sort((left, right) => right.weight - left.weight);
+  while (Math.abs(difference) >= 0.5) {
+    let changed = false;
+    for (const player of adjustmentOrder) {
+      const current = allocations.get(player.playerId);
+      if (current === undefined) continue;
+      const adjustment = Math.min(5, Math.abs(difference)) * Math.sign(difference);
+      const next = current + adjustment;
+      if (next < minimum || next > maximum) continue;
+      allocations.set(player.playerId, next);
+      difference = roundToHalfMillion(difference - adjustment);
+      changed = true;
+      if (Math.abs(difference) < 0.5) break;
+    }
+    if (!changed) break;
+  }
+  return allocations;
+}
+
+function requireRatingForSalaryReference(
+  ratings: ReadonlyMap<PlayerId, PlayerTrueRating>,
+  playerId: PlayerId,
+): PlayerTrueRating {
+  const rating = ratings.get(playerId);
+  if (!rating) throw new Error(`Missing rating for salary reference: ${playerId}`);
+  return rating;
+}
+
+function normalizeDisplayName(value: string): string {
+  return value.replace(/\s+/g, '');
+}
+
 function clampInteger(value: number, minimum: number, maximum: number): number {
   return Math.round(clamp(value, minimum, maximum));
 }
@@ -199,4 +371,8 @@ function clamp(value: number, minimum: number, maximum: number): number {
 
 function roundToFive(value: number): number {
   return Math.max(5, Math.round(value / 5) * 5);
+}
+
+function roundToHalfMillion(value: number): number {
+  return Math.round(value * 2) / 2;
 }

@@ -6,6 +6,7 @@ import {
   type ForeignScoutCandidate,
   type GameState,
   type GmJobOffer,
+  type KboSalaryReferenceSnapshot,
   type KboSeasonRules,
   type LeagueSnapshot,
   type ManagerDirective,
@@ -38,6 +39,7 @@ import {
   serializeSaveEnvelope,
 } from '@fo144/save';
 import {
+  acceptAllDomesticRenewalDemands,
   acceptGmJobOffer,
   acceptTradeProposal,
   advanceOffseasonStage,
@@ -65,7 +67,6 @@ import {
   selectSponsorOffer,
   sendDomesticPlayerToFreeAgency,
   startNextSeason,
-  submitDomesticExtensionOffer,
   submitDomesticRenewalOffer,
   submitForeignRenewalOffer,
   submitFreeAgentOffer,
@@ -74,6 +75,7 @@ import {
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
+import salaryReferenceJson from '@/data/snapshots/kbo-2026-season-start/salaries.json';
 import FinancePanel from './finance-panel';
 import ForeignContractHub from './foreign-contract-hub';
 import FuturesLeaguePanel from './futures-league-panel';
@@ -85,8 +87,9 @@ import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.15.0');
+const build = createBuildIdentity('0.16.0');
 const repository = new LocalSaveRepository();
+const salaryReference = salaryReferenceJson as unknown as KboSalaryReferenceSnapshot;
 
 interface GameClientProps {
   readonly snapshot: LeagueSnapshot;
@@ -267,6 +270,7 @@ export default function GameClient({
       event.status === 'OPEN',
   );
   const narrativeCheckpoint = game ? nextSeasonNarrativeCheckpoint(game) : undefined;
+  const recommendedAction = game ? recommendedWeeklyAction(game) : WEEKLY_ACTIONS[3];
   const rosterPeople = useMemo(() => {
     if (!selectedOrganization) return [];
     const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
@@ -356,6 +360,7 @@ export default function GameClient({
       build.version,
       playerSeedsForLeague(peopleSnapshot),
       baseRules,
+      salaryReference,
     );
     const persisted = await persist(nextGame, '첫 세이브 완료');
     if (persisted) {
@@ -379,12 +384,12 @@ export default function GameClient({
     }
   }
 
-  async function playNextWeek() {
+  async function playNextWeek(action: WeeklyActionId = selectedAction) {
     if (!game) return;
     setError(undefined);
     try {
       const activeRules = game.seasonRules ?? rulesForSeason(baseRules, game.season);
-      const nextGame = advanceWeek(game, selectedAction, activeRules);
+      const nextGame = advanceWeek(game, action, activeRules);
       const persisted = await persist(nextGame, '주간 자동저장 완료');
       if (persisted) {
         setGame(persisted);
@@ -534,18 +539,6 @@ export default function GameClient({
     );
   }
 
-  async function offerDomesticExtension(
-    playerId: PlayerId,
-    years: number,
-    annualSalaryMillionsKrw: number,
-  ) {
-    if (!game) return;
-    await applyMarketChange(
-      () => submitDomesticExtensionOffer(game, playerId, years, annualSalaryMillionsKrw),
-      '장기계약 협상 자동저장 완료',
-    );
-  }
-
   async function decidePosting(caseId: string, decision: PostingDecision) {
     if (!game) return;
     await applyMarketChange(
@@ -580,6 +573,14 @@ export default function GameClient({
     await applyMarketChange(
       () => submitDomesticRenewalOffer(game, playerId, years, annualSalaryMillionsKrw),
       '국내 선수 재계약 자동저장 완료',
+    );
+  }
+
+  async function renewAllDomestic() {
+    if (!game) return;
+    await applyMarketChange(
+      () => acceptAllDomesticRenewalDemands(game),
+      '국내 선수 요구안 일괄 재계약 자동저장 완료',
     );
   }
 
@@ -774,6 +775,9 @@ export default function GameClient({
               <p className="mt-3 max-w-lg text-sm leading-6 text-[#6f7785]">
                 2026 등록 명단을 기준으로 한 게임 생성 2025년 11월 시나리오에서 재계약·FA·외국인
                 계약을 직접 결정합니다. 가입 없이 플레이하고 이 브라우저에 자동 저장합니다.
+              </p>
+              <p className="mt-3 inline-flex rounded-full bg-[#172238] px-4 py-2 text-xs font-bold text-[#f7f3ea]">
+                라이트 모드 · 필수 결정은 한 번에 하나, 세부 개입은 선택
               </p>
             </div>
 
@@ -986,32 +990,46 @@ export default function GameClient({
                       ? '가을야구 라운드 운영 방향'
                       : '이번 주 주요 행동 1개'}
                   </h2>
-                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                    {WEEKLY_ACTIONS.map((action) => (
-                      <button
-                        key={action.id}
-                        type="button"
-                        aria-pressed={selectedAction === action.id}
-                        onClick={() => setSelectedAction(action.id)}
-                        className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
-                      >
-                        <strong>{action.title}</strong>
-                        <span>{action.description}</span>
-                      </button>
-                    ))}
-                  </div>
                   <button
                     type="button"
-                    onClick={playNextWeek}
+                    onClick={() => void playNextWeek(recommendedAction.id)}
                     disabled={Boolean(currentWeeklyEvent)}
                     className="primary-action mt-4 w-full sm:w-auto"
                   >
                     {currentWeeklyEvent
                       ? '핵심 안건 결정 후 진행 가능'
                       : game.seasonPhase === 'POSTSEASON'
-                        ? '선택 적용하고 이번 라운드 진행'
-                        : '선택 적용하고 다음 주로'}
+                        ? `추천안 · ${recommendedAction.title}로 라운드 진행`
+                        : `추천안 · ${recommendedAction.title}로 다음 주`}
                   </button>
+                  {!currentWeeklyEvent ? (
+                    <details className="mt-3 rounded-xl border border-[#172238]/10 bg-white/50 px-4 py-3">
+                      <summary className="cursor-pointer text-xs font-black text-[#667085]">
+                        다른 운영 방향 직접 고르기 · 선택 업무
+                      </summary>
+                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                        {WEEKLY_ACTIONS.map((action) => (
+                          <button
+                            key={action.id}
+                            type="button"
+                            aria-pressed={selectedAction === action.id}
+                            onClick={() => setSelectedAction(action.id)}
+                            className={`decision-card ${selectedAction === action.id ? 'decision-card-active' : ''}`}
+                          >
+                            <strong>{action.title}</strong>
+                            <span>{action.description}</span>
+                          </button>
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void playNextWeek(selectedAction)}
+                        className="secondary-action mt-3 w-full sm:w-auto"
+                      >
+                        직접 선택한 방향으로 진행
+                      </button>
+                    </details>
+                  ) : null}
                 </section>
               ) : (
                 <section className="panel">
@@ -1078,7 +1096,7 @@ export default function GameClient({
               <OfficeViewHeader
                 kicker="PLAYER ACQUISITION"
                 title="트레이드·국내 계약"
-                description="트레이드 제안, 장기계약, 포스팅과 국내 선수 시장을 한곳에서 관리합니다."
+                description="트레이드 제안, FA 계약, 포스팅과 국내 선수 시장을 한곳에서 관리합니다."
               />
               {game.seasonPhase !== 'OFFSEASON' ? (
                 <MarketHub
@@ -1087,7 +1105,6 @@ export default function GameClient({
                   onAcceptTrade={acceptTrade}
                   onRejectTrade={rejectTrade}
                   onProposeTrade={proposeTrade}
-                  onExtension={offerDomesticExtension}
                   onPostingDecision={decidePosting}
                   onAdvancePosting={runPostingMarket}
                 />
@@ -1176,6 +1193,7 @@ export default function GameClient({
                     onAdvanceStage={advanceStoveStage}
                     onDraftProspect={draftAmateur}
                     onRenewDomestic={renewDomestic}
+                    onRenewAllDomestic={renewAllDomestic}
                     onSendToFa={sendPlayerToFa}
                     onOfferFa={offerFreeAgent}
                     onChooseStaff={setStaffPlan}
@@ -1878,6 +1896,25 @@ function formatGameDate(value: string) {
   return `${year}년 ${month}월 ${day}일`;
 }
 
+function recommendedWeeklyAction(game: GameState): (typeof WEEKLY_ACTIONS)[number] {
+  const health = (game.playerHealth ?? []).filter((entry) => entry.teamId === game.selectedTeamId);
+  const averageFatigue =
+    health.reduce((total, entry) => total + entry.fatigue, 0) / Math.max(1, health.length);
+  const unavailable = health.filter((entry) => entry.availability !== 'AVAILABLE').length;
+  const team = game.teams.find((entry) => entry.id === game.selectedTeamId);
+  const recommendedId: WeeklyActionId =
+    averageFatigue >= 45 || unavailable >= 4
+      ? 'RECOVER'
+      : (team?.managerTrust ?? 50) < 48
+        ? 'ALIGN'
+        : game.week % 4 === 0
+          ? 'SCOUT'
+          : game.week % 3 === 0
+            ? 'DEVELOP'
+            : 'ALIGN';
+  return WEEKLY_ACTIONS.find((action) => action.id === recommendedId) ?? WEEKLY_ACTIONS[3];
+}
+
 function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationSeed[] {
   const overrides = contractProfileOverridesJson.profiles as Readonly<
     Record<string, PlayerContractProfileOverride>
@@ -1891,6 +1928,7 @@ function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationS
               teamId: team.teamId,
               position: person.role,
               displayName: person.displayName,
+              rookie: person.tags.includes('ROOKIE'),
               foreignCategory: person.tags.includes('FOREIGN_PLAYER')
                 ? ('STANDARD_FOREIGN' as const)
                 : person.tags.includes('ASIAN_QUOTA')
