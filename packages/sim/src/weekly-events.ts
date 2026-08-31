@@ -1,6 +1,7 @@
 import type { GameGeneratedReport, GameState, WeeklyOfficeEvent } from '@fo144/domain';
 import { scoutForeignPlayerMarket } from './foreign-market';
 import { createPostingCase } from './posting-market';
+import { replaceGeneratedStaff } from './staff-market';
 import { createIncomingTradeProposal } from './trade-market';
 
 export function resolveWeeklyOfficeEvent(
@@ -63,6 +64,13 @@ export function resolveWeeklyOfficeEvent(
     ].slice(0, 6),
     updatedAt: `${state.currentDate}T00:00:00.000Z`,
   };
+
+  if (option.followUp === 'AMATEUR_LIVE_SCOUT') {
+    next.amateurScoutingBonus = Math.min(15, (state.amateurScoutingBonus ?? 0) + 5);
+  }
+  if (option.followUp === 'COACH_REVIEW') {
+    next = replaceGeneratedStaff(next, ['DEVELOPMENT_COACH'], 'IN_SEASON_REVIEW');
+  }
 
   if (option.followUp === 'FOREIGN_REPLACEMENT_SCOUT' || option.followUp === 'TEMP_FOREIGN_SCOUT') {
     const targetContract = state.playerContracts?.find(

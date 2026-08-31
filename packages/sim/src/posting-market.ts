@@ -1,4 +1,5 @@
 import type { GameGeneratedReport, GameState, PlayerId, PostingCase } from '@fo144/domain';
+import { addPostingRevenue } from './finances';
 import { SeededPrng } from './prng';
 
 export type PostingDecision = 'APPROVE' | 'DEFER' | 'REJECT';
@@ -34,7 +35,7 @@ export function createPostingCase(state: GameState, playerId: PlayerId): GameSta
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
   };
-  return {
+  const resolved: GameState = {
     ...state,
     postingCases: [...(state.postingCases ?? []), postingCase],
     reports: [
@@ -49,6 +50,7 @@ export function createPostingCase(state: GameState, playerId: PlayerId): GameSta
       ...state.reports,
     ].slice(0, 6),
   };
+  return resolved;
 }
 
 export function decidePostingCase(
@@ -68,7 +70,7 @@ export function decidePostingCase(
       : decision === 'DEFER'
         ? '포스팅 결정 보류'
         : '포스팅 요청 거절';
-  return {
+  const resolved: GameState = {
     ...state,
     postingCases: state.postingCases?.map((entry) =>
       entry.id === caseId
@@ -105,6 +107,7 @@ export function decidePostingCase(
       ...state.reports,
     ].slice(0, 6),
   };
+  return resolved;
 }
 
 export function advancePostingMarket(state: GameState, caseId: string): GameState {
@@ -126,7 +129,7 @@ export function advancePostingMarket(state: GameState, caseId: string): GameStat
         Math.round(postingCase.expectedPostingFeeMillionsKrw * (0.8 + random.nextFloat() * 0.45)),
       )
     : undefined;
-  return {
+  const resolved: GameState = {
     ...state,
     rngState: random.state,
     postingCases: state.postingCases?.map((entry) =>
@@ -185,6 +188,9 @@ export function advancePostingMarket(state: GameState, caseId: string): GameStat
       ...state.reports,
     ].slice(0, 6),
   };
+  return transferred && realizedFee
+    ? addPostingRevenue(resolved, state.selectedTeamId, realizedFee)
+    : resolved;
 }
 
 function requirePostingCase(

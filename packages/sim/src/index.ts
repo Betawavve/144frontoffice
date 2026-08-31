@@ -36,15 +36,28 @@ import type {
 import { generateWeeklyOfficeEvent } from '@fo144/events';
 import { generatePlayerTrueRating } from '@fo144/ratings';
 import { generateScoutingReport } from '@fo144/scouting';
+import { applyWeeklyFinances, createClubFinances, resetClubFinancesForSeason } from './finances';
 import { expireTemporaryForeignReplacements } from './foreign-market';
+import { createFuturesStandings, simulateFuturesWeek } from './futures-league';
 import { simulateRatingBasedGame } from './game-engine';
 import { createOffseasonState } from './offseason';
 import { SeededPrng } from './prng';
 
 export {
+  createAmateurDraftState,
+  selectAmateurProspect,
+} from './amateur-draft';
+export {
   domesticExtensionQuote,
   submitDomesticExtensionOffer,
 } from './domestic-contracts';
+export {
+  addPostingRevenue,
+  applyWeeklyFinances,
+  createClubFinances,
+  resetClubFinancesForSeason,
+  setSponsorAnnualValue,
+} from './finances';
 export {
   expireTemporaryForeignReplacements,
   releaseForeignPlayer,
@@ -52,6 +65,7 @@ export {
   submitForeignRenewalOffer,
   submitScoutedForeignOffer,
 } from './foreign-market';
+export { createFuturesStandings, simulateFuturesWeek } from './futures-league';
 export {
   forceManagerDirective,
   requestBattingOrderOpinion,
@@ -77,6 +91,7 @@ export {
   type PostingDecision,
 } from './posting-market';
 export { SeededPrng } from './prng';
+export { replaceGeneratedStaff } from './staff-market';
 export {
   acceptTradeProposal,
   createIncomingTradeProposal,
@@ -184,6 +199,7 @@ export function createNewGame(
     weeklyEvents: [],
     tradeProposals: [],
     postingCases: [],
+    staffAppointments: [],
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -201,6 +217,9 @@ export function createNewGame(
     updatedAt: `${snapshot.snapshotDate}T00:00:00.000Z`,
   };
   const openingEvent = generateWeeklyOfficeEvent(initialState, prng);
+  initialState.futuresStandings = createFuturesStandings(initialState);
+  initialState.futuresPlayerStats = [];
+  initialState.clubFinances = createClubFinances(initialState);
   if (openingEvent) initialState.weeklyEvents = [openingEvent];
   initialState.rngState = prng.state;
   return initialState;
@@ -328,6 +347,14 @@ export function ensureRegisteredPlayers(
     weeklyEvents: state.weeklyEvents ?? [],
     tradeProposals: state.tradeProposals ?? [],
     postingCases: state.postingCases ?? [],
+    staffAppointments: state.staffAppointments ?? [],
+    futuresStandings:
+      state.futuresStandings?.[0]?.season === state.season
+        ? state.futuresStandings
+        : createFuturesStandings(state),
+    futuresPlayerStats:
+      state.futuresPlayerStats?.filter((stat) => stat.season === state.season) ?? [],
+    clubFinances: state.clubFinances ?? createClubFinances(state),
     offseason: state.offseason,
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
@@ -345,7 +372,9 @@ export function ensureRegisteredPlayers(
   };
   if (
     hydratedState.seasonPhase === 'OFFSEASON' &&
-    (!hydratedState.offseason || hydratedState.offseason.teamId !== hydratedState.selectedTeamId)
+    (!hydratedState.offseason ||
+      hydratedState.offseason.teamId !== hydratedState.selectedTeamId ||
+      !hydratedState.offseason.amateurDraft)
   ) {
     const random = SeededPrng.restore(hydratedState.rngState);
     hydratedState.offseason = createOffseasonState(hydratedState, random);
@@ -645,6 +674,9 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
     updatedAt: `${startDate}T00:00:00.000Z`,
   };
   const random = SeededPrng.restore(state.rngState);
+  nextState.futuresStandings = createFuturesStandings(nextState);
+  nextState.futuresPlayerStats = [];
+  nextState.clubFinances = resetClubFinancesForSeason(nextState);
   const openingEvent = generateWeeklyOfficeEvent(nextState, random);
   if (openingEvent) nextState.weeklyEvents = [...(nextState.weeklyEvents ?? []), openingEvent];
   nextState.rngState = random.state;
@@ -715,6 +747,13 @@ export function advanceWeek(
 
   const nextDate = addDays(state.currentDate, 7);
   nextState.lastWeekGames = games;
+  const futures = simulateFuturesWeek(nextState, prng);
+  nextState.futuresStandings = futures.state.futuresStandings;
+  nextState.futuresPlayerStats = futures.state.futuresPlayerStats;
+  nextState.truePlayerRatings = futures.state.truePlayerRatings;
+  nextState.scoutingReports = futures.state.scoutingReports;
+  const finances = applyWeeklyFinances(nextState);
+  nextState.clubFinances = finances.state.clubFinances;
   const medicalReports = updatePlayerHealth(nextState, action, prng, rules, nextDate);
   const replacementChecked = expireTemporaryForeignReplacements(nextState, nextDate);
   nextState.playerContracts = replacementChecked.playerContracts;
@@ -725,6 +764,8 @@ export function advanceWeek(
   nextState.reports = [
     ...emergencyPromotionReports(nextState, emergencyPromotions),
     ...temporaryReports,
+    ...finances.reports,
+    ...futures.reports,
     ...buildReports(nextState, action),
     ...medicalReports,
   ].slice(0, 6);
@@ -1212,6 +1253,8 @@ function advancePostseasonRound(
   if (!winnerTeamId) throw new Error('Completed postseason series is missing a winner.');
   nextPostseason.completedSeries.push(completedSeries);
   nextState.lastWeekGames = [...completedSeries.games];
+  const finances = applyWeeklyFinances(nextState);
+  nextState.clubFinances = finances.state.clubFinances;
   const currentRoundIndex = rules.postseason.rounds.findIndex(
     (round) => round.round === completedSeries.round,
   );
@@ -1246,6 +1289,7 @@ function advancePostseasonRound(
       body: `${teamShortName(nextState, winnerTeamId)}가 다음 단계로 진출${completedSeries.round === 'KOREAN_SERIES' ? '하며 우승을 확정' : ''}했습니다.`,
       gameGenerated: true,
     } satisfies GameGeneratedReport,
+    ...finances.reports,
     ...temporaryReports,
     ...emergencyPromotionReports(nextState, emergencyPromotions),
     ...medicalReports,

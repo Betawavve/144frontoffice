@@ -17,6 +17,7 @@ import {
   domesticRenewalQuote,
   freeAgentQuote,
   SeededPrng,
+  selectAmateurProspect,
   selectSponsorOffer,
   sendDomesticPlayerToFreeAgency,
   startNextSeason,
@@ -82,6 +83,21 @@ describe('stove league', () => {
 
     expect(() => startNextSeason(state, rulesFor2027())).toThrow('재계약·FA');
     state = advanceOffseasonStage(state);
+    expect(state.offseason?.stage).toBe('AMATEUR_DRAFT');
+    while (state.offseason?.amateurDraft.status === 'IN_PROGRESS') {
+      const prospect = state.offseason.amateurDraft.prospects.find(
+        (entry) => !entry.draftedByTeamId,
+      );
+      if (!prospect) throw new Error('신인 후보가 없습니다.');
+      state = selectAmateurProspect(state, prospect.playerId);
+    }
+    expect(state.offseason?.amateurDraft.selections).toHaveLength(110);
+    expect(
+      state.organizationAssignments?.filter(
+        (entry) => entry.teamId === state.selectedTeamId && entry.level === 'DEVELOPMENT',
+      ).length,
+    ).toBeGreaterThanOrEqual(11);
+    state = advanceOffseasonStage(state);
     expect(state.offseason?.stage).toBe('DOMESTIC_RENEWALS');
 
     const renewalAsk = domesticRenewalQuote(state, selectedExpiring, 2);
@@ -118,10 +134,22 @@ describe('stove league', () => {
     state = advanceOffseasonStage(state);
     expect(() => advanceOffseasonStage(state)).toThrow('운영안');
     state = chooseStaffPlan(state, 'CHANGE_MANAGER');
+    expect(
+      state.staffAppointments?.some(
+        (appointment) => appointment.role === 'MANAGER' && appointment.status === 'ACTIVE',
+      ),
+    ).toBe(true);
     state = advanceOffseasonStage(state);
     const sponsorId = state.offseason?.sponsorOffers[0]?.id;
     if (!sponsorId) throw new Error('스폰서 제안이 없습니다.');
+    const sponsorValue = state.offseason?.sponsorOffers.find(
+      (offer) => offer.id === sponsorId,
+    )?.annualValueMillionsKrw;
     state = selectSponsorOffer(state, sponsorId);
+    expect(
+      state.clubFinances?.find((finance) => finance.teamId === state.selectedTeamId)
+        ?.sponsorAnnualValueMillionsKrw,
+    ).toBe(sponsorValue);
     state = advanceOffseasonStage(state);
     state = chooseSpringCampPlan(state, 'RECOVERY');
     state = advanceOffseasonStage(state);

@@ -21,6 +21,7 @@ import {
   ensureRegisteredPlayers,
   resolveWeeklyOfficeEvent,
   SeededPrng,
+  selectAmateurProspect,
   selectSponsorOffer,
   startNextSeason,
 } from './index';
@@ -391,6 +392,8 @@ function resolveOpenEvent(state: GameState): GameState {
 
 function completeOffseason(state: GameState): GameState {
   let next = advanceOffseasonStage(state);
+  next = completeAmateurDraft(next);
+  next = advanceOffseasonStage(next);
   next = advanceOffseasonStage(next);
   next = advanceOffseasonStage(next);
   next = advanceOffseasonStage(next);
@@ -402,4 +405,14 @@ function completeOffseason(state: GameState): GameState {
   next = advanceOffseasonStage(next);
   next = chooseSpringCampPlan(next, 'BALANCED');
   return advanceOffseasonStage(next);
+}
+
+function completeAmateurDraft(state: GameState): GameState {
+  let next = state;
+  while (next.offseason?.amateurDraft.status === 'IN_PROGRESS') {
+    const prospect = next.offseason.amateurDraft.prospects.find((entry) => !entry.draftedByTeamId);
+    if (!prospect) throw new Error('테스트 신인 후보가 없습니다.');
+    next = selectAmateurProspect(next, prospect.playerId);
+  }
+  return next;
 }

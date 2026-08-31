@@ -236,7 +236,7 @@ export interface GeneratedPlayerIdentity {
   readonly displayName: string;
   readonly teamId: TeamId;
   readonly position: PlayerPosition;
-  readonly foreignCategory: ForeignPlayerCategory;
+  readonly foreignCategory?: ForeignPlayerCategory;
   readonly sourceStatus: 'GAME_GENERATED';
   readonly gameGenerated: true;
 }
@@ -724,6 +724,7 @@ export interface PostingCase {
 
 export type OffseasonStage =
   | 'ROSTER_REVIEW'
+  | 'AMATEUR_DRAFT'
   | 'DOMESTIC_RENEWALS'
   | 'FA_MARKET'
   | 'FOREIGN_PLAYERS'
@@ -746,6 +747,113 @@ export interface FreeAgentMarketEntry {
 
 export type StaffPlan = 'RETAIN' | 'CHANGE_MANAGER' | 'OVERHAUL_COACHES';
 export type SpringCampPlan = 'BALANCED' | 'DEVELOPMENT' | 'CONTENTION' | 'RECOVERY';
+export type AmateurOrigin = 'HIGH_SCHOOL' | 'COLLEGE' | 'INDEPENDENT' | 'OVERSEAS_RETURN';
+
+export interface AmateurProspect {
+  readonly playerId: PlayerId;
+  readonly displayName: string;
+  readonly age: number;
+  readonly origin: AmateurOrigin;
+  readonly originLabel: string;
+  readonly position: PlayerPosition;
+  readonly hiddenRating: PlayerTrueRating;
+  readonly hiddenPotentialOverall: number;
+  readonly scoutingReport: PlayerScoutingReport;
+  readonly potentialRange: RatingRange;
+  readonly projectedRound: number;
+  draftedByTeamId?: TeamId;
+  draftRound?: number;
+  draftOverallPick?: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface AmateurDraftSelection {
+  readonly overallPick: number;
+  readonly round: number;
+  readonly teamId: TeamId;
+  readonly playerId: PlayerId;
+  readonly automated: boolean;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface AmateurDraftState {
+  readonly season: number;
+  readonly order: readonly TeamId[];
+  prospects: AmateurProspect[];
+  selections: AmateurDraftSelection[];
+  nextOverallPick: number;
+  status: 'IN_PROGRESS' | 'COMPLETE';
+  readonly directRounds: number;
+  readonly totalRounds: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface FuturesTeamStanding {
+  readonly teamId: TeamId;
+  readonly season: number;
+  games: number;
+  wins: number;
+  losses: number;
+  draws: number;
+  runsFor: number;
+  runsAgainst: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface FuturesPlayerSeasonStat {
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly season: number;
+  games: number;
+  plateAppearances: number;
+  inningsOuts: number;
+  performancePoints: number;
+  developmentGain: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface ClubFinanceState {
+  readonly teamId: TeamId;
+  season: number;
+  cashBalanceMillionsKrw: number;
+  allowedDeficitMillionsKrw: number;
+  seasonRevenueMillionsKrw: number;
+  seasonExpensesMillionsKrw: number;
+  ticketRevenueMillionsKrw: number;
+  sponsorRevenueMillionsKrw: number;
+  postingRevenueMillionsKrw: number;
+  ownerSupportMillionsKrw: number;
+  payrollExpenseMillionsKrw: number;
+  operatingExpenseMillionsKrw: number;
+  sponsorAnnualValueMillionsKrw: number;
+  projectedSeasonProfitMillionsKrw: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export type GeneratedStaffRole =
+  | 'MANAGER'
+  | 'PITCHING_COACH'
+  | 'HITTING_COACH'
+  | 'DEVELOPMENT_COACH';
+
+export interface GeneratedStaffAppointment {
+  readonly id: string;
+  readonly teamId: TeamId;
+  readonly displayName: string;
+  readonly role: GeneratedStaffRole;
+  readonly startSeason: number;
+  endSeason?: number;
+  status: 'ACTIVE' | 'REPLACED';
+  readonly reason: 'OFFSEASON_CHANGE' | 'IN_SEASON_REVIEW';
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
 
 export interface SponsorOffer {
   readonly id: string;
@@ -764,6 +872,7 @@ export interface OffseasonState {
   completedStages: OffseasonStage[];
   freeAgents: FreeAgentMarketEntry[];
   externalFaSignings: number;
+  amateurDraft: AmateurDraftState;
   readonly sponsorOffers: readonly SponsorOffer[];
   selectedSponsorId?: string;
   staffPlan?: StaffPlan;
@@ -811,6 +920,11 @@ export interface GameState {
   tradeProposals?: TradeProposal[];
   postingCases?: PostingCase[];
   offseason?: OffseasonState;
+  amateurScoutingBonus?: number;
+  futuresStandings?: FuturesTeamStanding[];
+  futuresPlayerStats?: FuturesPlayerSeasonStat[];
+  clubFinances?: ClubFinanceState[];
+  staffAppointments?: GeneratedStaffAppointment[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;

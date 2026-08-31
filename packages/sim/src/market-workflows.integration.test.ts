@@ -115,6 +115,10 @@ describe('trade, long-term contract, and posting workflows', () => {
         (entry) => entry.playerId === ownPlayerId && entry.status === 'RELEASED',
       ),
     ).toBeDefined();
+    expect(
+      completed.clubFinances?.find((finance) => finance.teamId === selectedTeamId)
+        ?.postingRevenueMillionsKrw,
+    ).toBeGreaterThan(0);
   });
 });
 

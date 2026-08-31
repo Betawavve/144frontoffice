@@ -58,6 +58,7 @@ import {
   requestPlayerUsageOpinion,
   resolveWeeklyOfficeEvent,
   scoutForeignPlayerMarket,
+  selectAmateurProspect,
   selectSponsorOffer,
   sendDomesticPlayerToFreeAgency,
   startNextSeason,
@@ -70,14 +71,17 @@ import {
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
+import FinancePanel from './finance-panel';
 import ForeignContractHub from './foreign-contract-hub';
+import FuturesLeaguePanel from './futures-league-panel';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
 import MarketHub from './market-hub';
 import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
+import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.11.0');
+const build = createBuildIdentity('0.12.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -517,6 +521,14 @@ export default function GameClient({
     await applyMarketChange(() => advanceOffseasonStage(game), '스토브리그 단계 자동저장 완료');
   }
 
+  async function draftAmateur(playerId: PlayerId) {
+    if (!game) return;
+    await applyMarketChange(
+      () => selectAmateurProspect(game, playerId),
+      '신인드래프트 지명 자동저장 완료',
+    );
+  }
+
   async function renewDomestic(playerId: PlayerId, years: number, annualSalaryMillionsKrw: number) {
     if (!game) return;
     await applyMarketChange(
@@ -824,6 +836,10 @@ export default function GameClient({
 
             <CareerCard game={game} />
 
+            <FinancePanel game={game} />
+
+            <StaffOfficePanel game={game} />
+
             <section className="panel">
               <p className="panel-kicker">지난주 결과</p>
               <div className="mt-3 space-y-2">
@@ -878,6 +894,7 @@ export default function GameClient({
                 game={game}
                 peopleSnapshot={peopleSnapshot}
                 onAdvanceStage={advanceStoveStage}
+                onDraftProspect={draftAmateur}
                 onRenewDomestic={renewDomestic}
                 onSendToFa={sendPlayerToFa}
                 onOfferFa={offerFreeAgent}
@@ -1044,6 +1061,10 @@ export default function GameClient({
               </table>
             </div>
           </aside>
+        </div>
+
+        <div className="mt-4">
+          <FuturesLeaguePanel game={game} peopleSnapshot={peopleSnapshot} />
         </div>
 
         <RosterManagementPanel

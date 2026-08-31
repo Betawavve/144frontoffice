@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  AmateurProspect,
   GameState,
   PeopleSnapshot,
   PlayerId,
@@ -12,6 +13,7 @@ import { domesticRenewalQuote, freeAgentQuote } from '@fo144/sim';
 
 const STAGES = [
   'ROSTER_REVIEW',
+  'AMATEUR_DRAFT',
   'DOMESTIC_RENEWALS',
   'FA_MARKET',
   'FOREIGN_PLAYERS',
@@ -25,6 +27,7 @@ export default function StoveLeagueHub({
   game,
   peopleSnapshot,
   onAdvanceStage,
+  onDraftProspect,
   onRenewDomestic,
   onSendToFa,
   onOfferFa,
@@ -35,6 +38,7 @@ export default function StoveLeagueHub({
   readonly game: GameState;
   readonly peopleSnapshot: PeopleSnapshot;
   readonly onAdvanceStage: () => Promise<void>;
+  readonly onDraftProspect: (playerId: PlayerId) => Promise<void>;
   readonly onRenewDomestic: (
     playerId: PlayerId,
     years: number,
@@ -89,6 +93,17 @@ export default function StoveLeagueHub({
         <StageIntro
           title="보류선수·계약 만료 검토"
           body={`다음 시즌 계약이 필요한 국내 선수 ${expiring.length}명을 확인했습니다. 다음 단계에서 선수별 재계약 또는 FA 시장 이행을 결정합니다.`}
+        />
+      ) : null}
+
+      {offseason.stage === 'AMATEUR_DRAFT' ? (
+        <AmateurDraftBoard
+          prospects={offseason.amateurDraft.prospects}
+          selectedTeamId={game.selectedTeamId}
+          nextOverallPick={offseason.amateurDraft.nextOverallPick}
+          teamCount={offseason.amateurDraft.order.length}
+          complete={offseason.amateurDraft.status === 'COMPLETE'}
+          onDraft={onDraftProspect}
         />
       ) : null}
 
@@ -288,6 +303,83 @@ function StageIntro({ title, body }: { readonly title: string; readonly body: st
   );
 }
 
+function AmateurDraftBoard({
+  prospects,
+  selectedTeamId,
+  nextOverallPick,
+  teamCount,
+  complete,
+  onDraft,
+}: {
+  readonly prospects: readonly AmateurProspect[];
+  readonly selectedTeamId: GameState['selectedTeamId'];
+  readonly nextOverallPick: number;
+  readonly teamCount: number;
+  readonly complete: boolean;
+  readonly onDraft: (playerId: PlayerId) => Promise<void>;
+}) {
+  const selected = prospects.filter((prospect) => prospect.draftedByTeamId === selectedTeamId);
+  const available = prospects
+    .filter((prospect) => !prospect.draftedByTeamId)
+    .sort(
+      (left, right) =>
+        right.potentialRange.high - left.potentialRange.high ||
+        right.scoutingReport.overallRange.high - left.scoutingReport.overallRange.high,
+    )
+    .slice(0, 24);
+  const round = Math.floor((nextOverallPick - 1) / Math.max(1, teamCount)) + 1;
+  if (complete) {
+    return (
+      <div className="mt-5">
+        <StageIntro
+          title="11라운드 신인드래프트 완료"
+          body="1·2라운드는 직접 지명했고 3~11라운드는 스카우트팀이 자동 지명했습니다. 지명 선수는 육성군에 입단했습니다."
+        />
+        <p className="mt-3 text-xs font-bold text-[#667085]">
+          우리 구단 지명 {selected.length}명 · 모두 게임 생성 선수
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-5">
+      <StageIntro
+        title={`${round}라운드 우리 구단 지명`}
+        body="현재능력과 잠재력은 스카우트 추정 범위입니다. 내부 정답 능력치는 공개되지 않습니다. 2라운드 이후는 스카우트팀이 자동 진행합니다."
+      />
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {available.map((prospect) => (
+          <article key={prospect.playerId} className="person-card min-h-0">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="text-[9px] font-black tracking-[0.12em] text-[#a13d2d]">
+                  {amateurOriginName(prospect)} · {personPositionName(prospect.position)}
+                </p>
+                <h3 className="mt-1 font-black">{prospect.displayName}</h3>
+              </div>
+              <span className="source-badge">예상 {prospect.projectedRound}R</span>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-[#667085]">
+              {prospect.originLabel} · {prospect.age}세
+              <br />
+              현재 {prospect.scoutingReport.overallRange.low}–
+              {prospect.scoutingReport.overallRange.high} · 잠재 {prospect.potentialRange.low}–
+              {prospect.potentialRange.high}
+            </p>
+            <button
+              type="button"
+              className="primary-action mt-3 w-full"
+              onClick={() => void onDraft(prospect.playerId)}
+            >
+              {round}라운드 지명
+            </button>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ChoiceGrid({
   title,
   choices,
@@ -374,6 +466,7 @@ function safeFaQuote(game: GameState, playerId: PlayerId, years: number) {
 function stageName(stage: (typeof STAGES)[number]): string {
   return {
     ROSTER_REVIEW: '선수단 정리',
+    AMATEUR_DRAFT: '신인 지명',
     DOMESTIC_RENEWALS: '재계약',
     FA_MARKET: 'FA',
     FOREIGN_PLAYERS: '외국인',
@@ -382,6 +475,24 @@ function stageName(stage: (typeof STAGES)[number]): string {
     SPRING_CAMP: '캠프',
     READY: '준비 완료',
   }[stage];
+}
+
+function amateurOriginName(prospect: AmateurProspect): string {
+  return {
+    HIGH_SCHOOL: '고교',
+    COLLEGE: '대학',
+    INDEPENDENT: '독립리그',
+    OVERSEAS_RETURN: '해외 복귀',
+  }[prospect.origin];
+}
+
+function personPositionName(position: AmateurProspect['position']): string {
+  return {
+    PITCHER: '투수',
+    CATCHER: '포수',
+    INFIELDER: '내야수',
+    OUTFIELDER: '외야수',
+  }[position];
 }
 
 function sponsorFocusName(focus: SponsorOffer['focus']): string {

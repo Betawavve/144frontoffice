@@ -1,6 +1,6 @@
-# FRONT OFFICE 144 — Codex 설계 패키지 V2
+# FRONT OFFICE 144
 
-실제 2026 KBO에서 시작하는 공개 웹 GM 시뮬레이션 설계 패키지다.
+실제 2026 KBO 등록 스냅샷에서 시작해 매년 정규시즌·가을야구·스토브리그를 반복하는 웹 GM 시뮬레이션이다.
 
 ## 제품 요약
 
@@ -38,10 +38,8 @@
 - `examples/rules_2026.example.json`: 규정 fixture 예시
 - `examples/save_envelope.example.json`: save header 예시
 
-## Codex 실행
+## 실행
 
-새 저장소 루트에 이 패키지 내용을 복사한 다음 `CODEX_START_PROMPT.md`를 첫 프롬프트로 준다. 한 번에 하나의 backlog ticket만 구현한다.
+`pnpm dev`로 로컬 개발 서버를, `pnpm build`와 `pnpm start`로 프로덕션 빌드를 실행한다. 브라우저 세이브는 로컬 우선이며 선택적으로 클라우드 보호를 켤 수 있다.
 
-## 중요
-
-이 패키지는 구현 완료 게임이 아니라 **Codex가 일관되게 구현하도록 만든 설계·규칙·티켓 패키지**다. 실제 KBO 데이터 수집과 공개 배포 전에는 source·권리·규정 검증을 다시 수행해야 한다.
+실존 선수의 내부 능력치·부상·성향과 미래 신인·퓨처스 성적·구단 재정·스태프 인사는 모두 게임 생성값이며 현실의 사실이나 평가가 아니다.

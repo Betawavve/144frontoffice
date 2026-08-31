@@ -18,10 +18,14 @@ import type {
   StaffPlan,
 } from '@fo144/domain';
 import { generateScoutingReport } from '@fo144/scouting';
+import { createAmateurDraftState } from './amateur-draft';
+import { setSponsorAnnualValue } from './finances';
 import { SeededPrng } from './prng';
+import { replaceGeneratedStaff } from './staff-market';
 
 const STAGE_ORDER: readonly OffseasonStage[] = [
   'ROSTER_REVIEW',
+  'AMATEUR_DRAFT',
   'DOMESTIC_RENEWALS',
   'FA_MARKET',
   'FOREIGN_PLAYERS',
@@ -40,6 +44,7 @@ export function createOffseasonState(state: GameState, random: RandomSource): Of
     completedStages: [],
     freeAgents: [],
     externalFaSignings: 0,
+    amateurDraft: createAmateurDraftState(state, random),
     sponsorOffers: createSponsorOffers(state, random),
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
@@ -386,7 +391,7 @@ export function chooseStaffPlan(state: GameState, plan: StaffPlan): GameState {
         : clamp(team.managerTrust - 2);
   const developmentFocus =
     plan === 'OVERHAUL_COACHES' ? clamp(team.developmentFocus + 4) : team.developmentFocus;
-  return {
+  const planned: GameState = {
     ...state,
     offseason: { ...offseason, staffPlan: plan },
     teams: state.teams.map((entry) =>
@@ -418,13 +423,24 @@ export function chooseStaffPlan(state: GameState, plan: StaffPlan): GameState {
       ...state.reports,
     ].slice(0, 6),
   };
+  if (plan === 'CHANGE_MANAGER') {
+    return replaceGeneratedStaff(planned, ['MANAGER'], 'OFFSEASON_CHANGE');
+  }
+  if (plan === 'OVERHAUL_COACHES') {
+    return replaceGeneratedStaff(
+      planned,
+      ['PITCHING_COACH', 'HITTING_COACH', 'DEVELOPMENT_COACH'],
+      'OFFSEASON_CHANGE',
+    );
+  }
+  return planned;
 }
 
 export function selectSponsorOffer(state: GameState, sponsorId: string): GameState {
   const offseason = requireStage(state, 'SPONSORSHIPS');
   const sponsor = offseason.sponsorOffers.find((offer) => offer.id === sponsorId);
   if (!sponsor) throw new Error('선택할 수 있는 광고·스폰서 제안이 아닙니다.');
-  return {
+  const selected: GameState = {
     ...state,
     offseason: { ...offseason, selectedSponsorId: sponsor.id },
     teams: state.teams.map((team) =>
@@ -455,6 +471,7 @@ export function selectSponsorOffer(state: GameState, sponsorId: string): GameSta
       ...state.reports,
     ].slice(0, 6),
   };
+  return setSponsorAnnualValue(selected, state.selectedTeamId, sponsor.annualValueMillionsKrw);
 }
 
 export function chooseSpringCampPlan(state: GameState, plan: SpringCampPlan): GameState {
@@ -737,6 +754,9 @@ function assertStageDecisionComplete(offseason: OffseasonState): void {
   if (offseason.stage === 'STAFF' && !offseason.staffPlan) {
     throw new Error('감독·코칭스태프 운영안을 먼저 선택하세요.');
   }
+  if (offseason.stage === 'AMATEUR_DRAFT' && offseason.amateurDraft.status !== 'COMPLETE') {
+    throw new Error('우리 구단의 1·2라운드 신인 지명을 먼저 완료하세요.');
+  }
   if (offseason.stage === 'SPONSORSHIPS' && !offseason.selectedSponsorId) {
     throw new Error('광고·스폰서 계약을 하나 선택하세요.');
   }
@@ -748,6 +768,7 @@ function assertStageDecisionComplete(offseason: OffseasonState): void {
 function stageName(stage: OffseasonStage): string {
   return {
     ROSTER_REVIEW: '선수단 정리',
+    AMATEUR_DRAFT: '신인드래프트',
     DOMESTIC_RENEWALS: '국내 선수 재계약',
     FA_MARKET: 'FA 시장',
     FOREIGN_PLAYERS: '외국인 계약',
