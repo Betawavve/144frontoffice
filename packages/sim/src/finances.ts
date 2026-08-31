@@ -44,6 +44,10 @@ export function resetClubFinancesForSeason(state: GameState): ClubFinanceState[]
       operatingExpenseMillionsKrw: 0,
       sponsorAnnualValueMillionsKrw: previous?.sponsorAnnualValueMillionsKrw ?? 1_200,
       projectedSeasonProfitMillionsKrw: 0,
+      ownerGoal: previous?.ownerGoal,
+      payrollBudgetMillionsKrw: previous?.payrollBudgetMillionsKrw,
+      developmentBudgetMillionsKrw: previous?.developmentBudgetMillionsKrw,
+      operationsBudgetMillionsKrw: previous?.operationsBudgetMillionsKrw,
       sourceStatus: 'GAME_GENERATED',
       gameGenerated: true,
     };

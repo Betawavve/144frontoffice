@@ -19,6 +19,8 @@ import {
   chooseStaffPlan,
   createNewGame,
   ensureRegisteredPlayers,
+  nextSeasonNarrativeCheckpoint,
+  resolveSeasonNarrative,
   resolveWeeklyOfficeEvent,
   SeededPrng,
   selectAmateurProspect,
@@ -404,7 +406,25 @@ function completeOffseason(state: GameState): GameState {
   next = selectSponsorOffer(next, sponsorId);
   next = advanceOffseasonStage(next);
   next = chooseSpringCampPlan(next, 'BALANCED');
-  return advanceOffseasonStage(next);
+  return completeSeasonNarratives(advanceOffseasonStage(next));
+}
+
+function completeSeasonNarratives(state: GameState): GameState {
+  let next = state;
+  let checkpoint = nextSeasonNarrativeCheckpoint(next);
+  while (checkpoint) {
+    next = resolveSeasonNarrative(
+      next,
+      checkpoint.type,
+      checkpoint.type === 'OWNER_PRESEASON'
+        ? 'CONTEND'
+        : checkpoint.type === 'PRESS_POSTSEASON'
+          ? 'TAKE_RESPONSIBILITY'
+          : 'STAY_BALANCED',
+    );
+    checkpoint = nextSeasonNarrativeCheckpoint(next);
+  }
+  return next;
 }
 
 function completeAmateurDraft(state: GameState): GameState {

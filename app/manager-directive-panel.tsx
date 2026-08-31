@@ -56,6 +56,7 @@ export default function ManagerDirectivePanel({
   const relationship = game.managerRelationships?.find(
     (entry) => entry.teamId === game.selectedTeamId,
   );
+  const rookieGm = (game.career?.history.length ?? 0) === 0;
   const playerNames = new Map(players.map((player) => [player.playerId, player.name]));
 
   return (
@@ -68,6 +69,11 @@ export default function ManagerDirectivePanel({
             감독은 의견을 받아들이거나 거절합니다. 거절안을 강행하면 그 주에는 적용되지만 감독
             신뢰와 관계가 악화됩니다.
           </p>
+          {rookieGm ? (
+            <p className="mt-2 text-[10px] font-black text-[#a13d2d]">
+              초임 단장 · 아직 감독 장악력이 낮습니다. 신뢰와 명성이 쌓이면 개선됩니다.
+            </p>
+          ) : null}
         </div>
         <div className="flex gap-2 text-center text-[10px]">
           <RelationshipMetric

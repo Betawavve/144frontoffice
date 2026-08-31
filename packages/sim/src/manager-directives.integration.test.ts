@@ -54,6 +54,38 @@ const players: PlayerSimulationSeed[] = snapshot.teams.flatMap((team) =>
 );
 
 describe('weekly GM-manager directives', () => {
+  it('gives an established high-reputation GM more influence than a rookie GM', () => {
+    const target = 'a-directive-player-11' as PlayerId;
+    const rookie = create();
+    const veteran: GameState = {
+      ...rookie,
+      career: rookie.career
+        ? {
+            ...rookie.career,
+            reputation: 80,
+            history: [
+              {
+                season: 2025,
+                teamId: selectedTeamId,
+                regularSeasonRank: 3,
+                wins: 82,
+                losses: 62,
+                draws: 0,
+                postseasonFinish: 'PLAYOFF',
+                ownerEvaluation: 75,
+              },
+            ],
+          }
+        : undefined,
+    };
+
+    const rookieResult = requestPlayerUsageOpinion(rookie, target, 'START');
+    const veteranResult = requestPlayerUsageOpinion(veteran, target, 'START');
+    expect(veteranResult.managerDirectives?.at(-1)?.decisionScore).toBeGreaterThan(
+      rookieResult.managerDirectives?.at(-1)?.decisionScore ?? 0,
+    );
+  });
+
   it('lets the manager reject a Futures call-up and lets the GM force it with conflict', () => {
     const target = 'a-directive-player-15' as PlayerId;
     const prepared = weakenTargetAndManager(

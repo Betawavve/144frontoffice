@@ -30,6 +30,21 @@ export default function FinancePanel({ game }: { readonly game: GameState }) {
           value={formatMillions(finance.allowedDeficitMillionsKrw)}
         />
       </div>
+      {finance.ownerGoal ? (
+        <div className="mt-4 rounded-xl border border-[#a13d2d]/15 bg-[#f7f3ea] p-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[9px] font-black tracking-[0.1em] text-[#8a92a0]">
+              구단주 시즌 목표
+            </span>
+            <strong className="text-xs text-[#a13d2d]">{ownerGoalName(finance.ownerGoal)}</strong>
+          </div>
+          <div className="mt-3 grid grid-cols-3 gap-2 text-center text-[10px] text-[#667085]">
+            <BudgetMetric label="선수 보수" value={finance.payrollBudgetMillionsKrw} />
+            <BudgetMetric label="육성" value={finance.developmentBudgetMillionsKrw} />
+            <BudgetMetric label="운영" value={finance.operationsBudgetMillionsKrw} />
+          </div>
+        </div>
+      ) : null}
       <div className="mt-4 space-y-2 border-t border-[#172238]/10 pt-3 text-xs text-[#667085]">
         <FinanceLine label="관중 수입" value={finance.ticketRevenueMillionsKrw} />
         <FinanceLine label="광고·스폰서 수입" value={finance.sponsorRevenueMillionsKrw} />
@@ -43,6 +58,23 @@ export default function FinancePanel({ game }: { readonly game: GameState }) {
       </p>
     </section>
   );
+}
+
+function BudgetMetric({ label, value }: { readonly label: string; readonly value?: number }) {
+  return (
+    <div>
+      <span className="block">{label}</span>
+      <strong className="mt-1 block text-[#172238]">{formatMillions(value ?? 0)}</strong>
+    </div>
+  );
+}
+
+function ownerGoalName(goal: 'REBUILD' | 'CONTEND' | 'CHAMPIONSHIP'): string {
+  return {
+    REBUILD: '육성 우선',
+    CONTEND: '가을야구',
+    CHAMPIONSHIP: '우승 도전',
+  }[goal];
 }
 
 function FinanceMetric({ label, value }: { readonly label: string; readonly value: string }) {

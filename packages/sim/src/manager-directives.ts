@@ -159,6 +159,7 @@ function requestDirective(
     playerLevel: assignment.level,
     health,
     managerTrust: team.managerTrust,
+    gmAuthorityModifier: calculateGmAuthorityModifier(state),
     random,
   });
   const directive: ManagerDirective = {
@@ -206,6 +207,23 @@ function requestDirective(
     directive,
   );
   return next;
+}
+
+function calculateGmAuthorityModifier(state: GameState): number {
+  const relationship = state.managerRelationships?.find(
+    (entry) => entry.teamId === state.selectedTeamId,
+  );
+  const completedSeasons = state.career?.history.length ?? 0;
+  const rookiePenalty = completedSeasons === 0 ? -8 : 0;
+  const reputationBonus = ((state.career?.reputation ?? 50) - 50) * 0.12;
+  const trackRecordBonus = Math.min(
+    6,
+    completedSeasons * 2 + (relationship?.acceptedDirectiveCount ?? 0) * 0.35,
+  );
+  const conflictPenalty = (relationship?.conflictLevel ?? 0) * 0.08;
+  return Math.round(
+    clamp(rookiePenalty + reputationBonus + trackRecordBonus - conflictPenalty, -12, 10),
+  );
 }
 
 function applyAcceptedCallUp(state: GameState, directive: ManagerDirective): GameState {

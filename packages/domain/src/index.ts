@@ -832,6 +832,39 @@ export interface ClubFinanceState {
   operatingExpenseMillionsKrw: number;
   sponsorAnnualValueMillionsKrw: number;
   projectedSeasonProfitMillionsKrw: number;
+  ownerGoal?: 'REBUILD' | 'CONTEND' | 'CHAMPIONSHIP';
+  payrollBudgetMillionsKrw?: number;
+  developmentBudgetMillionsKrw?: number;
+  operationsBudgetMillionsKrw?: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export type SeasonNarrativeType =
+  | 'OWNER_PRESEASON'
+  | 'PRESS_PRESEASON'
+  | 'PRESS_MIDSEASON'
+  | 'PRESS_POSTSEASON';
+
+export type SeasonNarrativeChoice =
+  | 'REBUILD'
+  | 'CONTEND'
+  | 'CHAMPIONSHIP'
+  | 'PROMISE_RESULTS'
+  | 'STAY_BALANCED'
+  | 'PROTECT_TEAM'
+  | 'TAKE_RESPONSIBILITY';
+
+export interface SeasonNarrativeCheckpoint {
+  readonly type: SeasonNarrativeType;
+  readonly season: number;
+}
+
+export interface SeasonNarrativeDecision extends SeasonNarrativeCheckpoint {
+  readonly id: string;
+  readonly choice: SeasonNarrativeChoice;
+  readonly resolvedDate: string;
+  readonly effectSummary: string;
   readonly sourceStatus: 'GAME_GENERATED';
   readonly gameGenerated: true;
 }
@@ -924,6 +957,7 @@ export interface GameState {
   futuresStandings?: FuturesTeamStanding[];
   futuresPlayerStats?: FuturesPlayerSeasonStat[];
   clubFinances?: ClubFinanceState[];
+  seasonNarratives?: SeasonNarrativeDecision[];
   staffAppointments?: GeneratedStaffAppointment[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;

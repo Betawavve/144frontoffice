@@ -17,6 +17,8 @@ import {
   createOffseasonState,
   domesticRenewalQuote,
   freeAgentQuote,
+  nextSeasonNarrativeCheckpoint,
+  resolveSeasonNarrative,
   SeededPrng,
   selectAmateurProspect,
   selectSponsorOffer,
@@ -206,6 +208,15 @@ describe('stove league', () => {
     state = advanceOffseasonStage(state);
 
     expect(state.offseason?.stage).toBe('READY');
+    let checkpoint = nextSeasonNarrativeCheckpoint(state);
+    while (checkpoint) {
+      state = resolveSeasonNarrative(
+        state,
+        checkpoint.type,
+        checkpoint.type === 'OWNER_PRESEASON' ? 'CONTEND' : 'STAY_BALANCED',
+      );
+      checkpoint = nextSeasonNarrativeCheckpoint(state);
+    }
     expect(startNextSeason(state, rulesFor2027())).toMatchObject({
       season: 2027,
       seasonPhase: 'REGULAR_SEASON',

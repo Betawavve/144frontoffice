@@ -42,6 +42,10 @@ import { createFuturesStandings, simulateFuturesWeek } from './futures-league';
 import { simulateRatingBasedGame } from './game-engine';
 import { createOffseasonState } from './offseason';
 import { SeededPrng } from './prng';
+import {
+  assertMidseasonPressConferenceComplete,
+  assertPreseasonNarrativesComplete,
+} from './season-narrative';
 
 export {
   createAmateurDraftState,
@@ -91,6 +95,10 @@ export {
   type PostingDecision,
 } from './posting-market';
 export { SeededPrng } from './prng';
+export {
+  nextSeasonNarrativeCheckpoint,
+  resolveSeasonNarrative,
+} from './season-narrative';
 export { replaceGeneratedStaff } from './staff-market';
 export {
   acceptTradeProposal,
@@ -200,6 +208,7 @@ export function createNewGame(
     tradeProposals: [],
     postingCases: [],
     staffAppointments: [],
+    seasonNarratives: [],
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -230,7 +239,7 @@ export function createNewGameFromStoveLeague(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.14.0',
+  gameVersion = '0.15.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
 ): GameState {
@@ -662,6 +671,7 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
   if (!state.offseason || state.offseason.stage !== 'READY') {
     throw new Error('재계약·FA·외국인·스태프·광고·스프링캠프 업무를 먼저 마쳐야 합니다.');
   }
+  assertPreseasonNarrativesComplete(state, nextRules.season);
   const startDate = nextRules.calendar.seasonStartDate;
   const activeForeignPlayerIds = new Set(
     (state.playerContracts ?? [])
@@ -762,6 +772,7 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
   nextState.managerDirectives = nextState.managerDirectives?.slice(-500);
   nextState.tradeProposals = nextState.tradeProposals?.slice(-300);
   nextState.postingCases = nextState.postingCases?.slice(-200);
+  nextState.seasonNarratives = nextState.seasonNarratives?.slice(-80);
   nextState.futuresStandings = createFuturesStandings(nextState);
   nextState.futuresPlayerStats = [];
   nextState.clubFinances = resetClubFinancesForSeason(nextState);
@@ -779,6 +790,7 @@ export function advanceWeek(
   if (!rules) throw new Error('A versioned season ruleset is required to advance the game.');
   if (state.seasonPhase === 'OFFSEASON') return state;
   if (state.seasonPhase === 'POSTSEASON') return advancePostseasonRound(state, action, rules);
+  assertMidseasonPressConferenceComplete(state);
   if (
     state.weeklyEvents?.some(
       (event) =>
@@ -1540,6 +1552,19 @@ function finalizeGmSeason(state: GameState, rules: KboSeasonRules, prng: SeededP
       ownerEvaluation,
     },
   ];
+  const goalMet = rank <= expectedRank;
+  const confidenceDelta = ownerConfidence - career.ownerConfidence;
+  state.reports = [
+    {
+      id: `season-${state.season}-owner-goal-result`,
+      category: 'RESULT',
+      severity: goalMet ? 'INFO' : 'ACTION',
+      title: goalMet ? '구단주 시즌 목표 달성' : '구단주 시즌 목표 미달성',
+      body: `${ownerGoalName(career.currentContract.expectation)} 기준 ${expectedRank}위 이내 목표에 ${rank}위로 ${goalMet ? '도달' : '미달'}했습니다. 구단주 신뢰 ${confidenceDelta >= 0 ? '+' : ''}${confidenceDelta}.`,
+      gameGenerated: true,
+    } satisfies GameGeneratedReport,
+    ...state.reports,
+  ].slice(0, 6);
   const contractExpired = state.season >= career.currentContract.endSeason;
   const dismissed = ownerConfidence < rules.career.dismissalConfidenceThreshold;
   if (contractExpired || dismissed) {
@@ -1574,6 +1599,14 @@ function finalizeGmSeason(state: GameState, rules: KboSeasonRules, prng: SeededP
       jobOffers: [],
     };
   }
+}
+
+function ownerGoalName(goal: GmContract['expectation']): string {
+  return {
+    REBUILD: '육성 우선',
+    CONTEND: '가을야구',
+    CHAMPIONSHIP: '우승 도전',
+  }[goal];
 }
 
 function buildGmJobOffers(

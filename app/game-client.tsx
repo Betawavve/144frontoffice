@@ -22,6 +22,7 @@ import {
   type PlayerSimulationSeed,
   type PlayerUsageIntent,
   type RegisteredPerson,
+  type SeasonNarrativeChoice,
   type SpringCampPlan,
   type StaffPlan,
   type TeamId,
@@ -50,12 +51,14 @@ import {
   decidePostingCase,
   ensureRegisteredPlayers,
   forceManagerDirective,
+  nextSeasonNarrativeCheckpoint,
   type PostingDecision,
   rejectTradeProposal,
   releaseForeignPlayer,
   requestBattingOrderOpinion,
   requestCallUp,
   requestPlayerUsageOpinion,
+  resolveSeasonNarrative,
   resolveWeeklyOfficeEvent,
   scoutForeignPlayerMarket,
   selectAmateurProspect,
@@ -77,11 +80,12 @@ import FuturesLeaguePanel from './futures-league-panel';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
 import MarketHub from './market-hub';
 import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
+import SeasonNarrativePanel from './season-narrative-panel';
 import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.14.0');
+const build = createBuildIdentity('0.15.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -262,6 +266,7 @@ export default function GameClient({
       event.week === game.week &&
       event.status === 'OPEN',
   );
+  const narrativeCheckpoint = game ? nextSeasonNarrativeCheckpoint(game) : undefined;
   const rosterPeople = useMemo(() => {
     if (!selectedOrganization) return [];
     const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
@@ -619,6 +624,14 @@ export default function GameClient({
     );
   }
 
+  async function resolveNarrative(choice: SeasonNarrativeChoice) {
+    if (!game || !narrativeCheckpoint) return;
+    await applyMarketChange(
+      () => resolveSeasonNarrative(game, narrativeCheckpoint.type, choice),
+      '면담·기자회견 자동저장 완료',
+    );
+  }
+
   async function applyMarketChange(createNext: () => GameState, successMessage: string) {
     setError(undefined);
     try {
@@ -933,6 +946,14 @@ export default function GameClient({
             <div className="space-y-4">
               {game.postseason ? <PostseasonCard game={game} /> : null}
 
+              {narrativeCheckpoint?.type === 'PRESS_MIDSEASON' ? (
+                <SeasonNarrativePanel
+                  game={game}
+                  checkpoint={narrativeCheckpoint}
+                  onResolve={resolveNarrative}
+                />
+              ) : null}
+
               <section className="panel">
                 <div className="flex items-center justify-between">
                   <div>
@@ -1139,6 +1160,13 @@ export default function GameClient({
               title="스토브리그"
               description="국내 재계약부터 FA, 외국인, 스태프, 광고, 스프링캠프까지 순서대로 시즌을 준비합니다."
             />
+            {narrativeCheckpoint && narrativeCheckpoint.type !== 'PRESS_MIDSEASON' ? (
+              <SeasonNarrativePanel
+                game={game}
+                checkpoint={narrativeCheckpoint}
+                onResolve={resolveNarrative}
+              />
+            ) : null}
             {game.seasonPhase === 'OFFSEASON' ? (
               <>
                 {game.career?.employmentStatus === 'EMPLOYED' ? (
@@ -1195,7 +1223,7 @@ export default function GameClient({
                       <button
                         type="button"
                         onClick={beginNextSeason}
-                        disabled={game.offseason?.stage !== 'READY'}
+                        disabled={game.offseason?.stage !== 'READY' || Boolean(narrativeCheckpoint)}
                         className="primary-action mt-4 w-full sm:w-auto"
                       >
                         {game.season + 1}시즌 시작

@@ -11,6 +11,8 @@ import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
   createNewGame,
   createOffseasonState,
+  nextSeasonNarrativeCheckpoint,
+  resolveSeasonNarrative,
   SeededPrng,
   scoutForeignPlayerMarket,
   startNextSeason,
@@ -182,9 +184,19 @@ function rules2027(): KboSeasonRules {
 
 function readyOffseason(state: GameState): GameState {
   const random = SeededPrng.restore(state.rngState);
-  return {
+  let ready: GameState = {
     ...state,
     offseason: { ...createOffseasonState(state, random), stage: 'READY' },
     rngState: random.state,
   };
+  let checkpoint = nextSeasonNarrativeCheckpoint(ready);
+  while (checkpoint) {
+    ready = resolveSeasonNarrative(
+      ready,
+      checkpoint.type,
+      checkpoint.type === 'OWNER_PRESEASON' ? 'CONTEND' : 'STAY_BALANCED',
+    );
+    checkpoint = nextSeasonNarrativeCheckpoint(ready);
+  }
+  return ready;
 }

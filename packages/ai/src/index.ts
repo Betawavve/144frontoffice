@@ -84,6 +84,7 @@ export interface ManagerDirectiveEvaluationInput {
   readonly playerLevel: OrganizationLevel;
   readonly health?: PlayerHealthState;
   readonly managerTrust: number;
+  readonly gmAuthorityModifier?: number;
   readonly random: RandomSource;
 }
 
@@ -118,6 +119,7 @@ export function evaluateManagerDirective(
   const score = clampInteger(
     31 +
       input.managerTrust * 0.32 +
+      (input.gmAuthorityModifier ?? 0) +
       abilitySignal +
       situationSignal +
       input.random.nextInt(-14, 15),
