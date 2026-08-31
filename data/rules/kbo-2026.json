@@ -11,6 +11,12 @@
   "league": {
     "gamesPerTeam": 144
   },
+  "roster": {
+    "sourceUrl": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11353",
+    "sourceStatus": "OFFICIAL",
+    "standardForeignPlayersPerTeam": 3,
+    "asianQuotaPlayersPerTeam": 1
+  },
   "game": {
     "sourceStatus": "DERIVED",
     "regulationInnings": 9,

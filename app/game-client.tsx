@@ -3,6 +3,7 @@
 import { enableCloudProtection, syncCloudSave } from '@fo144/cloud';
 import {
   createBuildIdentity,
+  type ForeignScoutCandidate,
   type GameState,
   type GmJobOffer,
   type KboSeasonRules,
@@ -10,6 +11,9 @@ import {
   type OrganizationLevel,
   type PeopleBlurbsSnapshot,
   type PeopleSnapshot,
+  type PlayerContract,
+  type PlayerContractProfile,
+  type PlayerContractProfileOverride,
   type PlayerHealthState,
   type PlayerId,
   type PlayerPosition,
@@ -34,11 +38,17 @@ import {
   assignPlayerToLevel,
   createNewGame,
   ensureRegisteredPlayers,
+  releaseForeignPlayer,
+  scoutForeignPlayerMarket,
   startNextSeason,
+  submitForeignRenewalOffer,
+  submitScoutedForeignOffer,
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
+import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
+import ForeignContractHub from './foreign-contract-hub';
 
-const build = createBuildIdentity('0.4.0');
+const build = createBuildIdentity('0.5.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -137,6 +147,17 @@ export default function GameClient({
     () => new Map(game?.scoutingReports?.map((report) => [report.playerId, report])),
     [game],
   );
+  const contractProfileByPlayerId = useMemo(
+    () => new Map(game?.playerContractProfiles?.map((profile) => [profile.playerId, profile])),
+    [game],
+  );
+  const activeContractByPlayerId = useMemo(() => {
+    const map = new Map<PlayerId, PlayerContract>();
+    for (const contract of game?.playerContracts ?? []) {
+      if (contract.status === 'ACTIVE') map.set(contract.playerId, contract);
+    }
+    return map;
+  }, [game]);
   const selectedPlayerHealth = useMemo(
     () => game?.playerHealth?.filter((health) => health.teamId === game.selectedTeamId) ?? [],
     [game],
@@ -147,7 +168,20 @@ export default function GameClient({
   const rosterPeople = useMemo(() => {
     if (!selectedOrganization) return [];
     const normalizedQuery = rosterQuery.trim().toLocaleLowerCase('ko-KR');
-    return selectedOrganization.people.filter((person) => {
+    const generatedPeople: RegisteredPerson[] = (game?.generatedPlayers ?? [])
+      .filter((player) => player.teamId === selectedOrganization.teamId)
+      .map((player, index) => ({
+        id: player.playerId as unknown as RegisteredPerson['id'],
+        teamId: player.teamId,
+        kind: 'PLAYER',
+        displayName: player.displayName,
+        role: player.position,
+        tags: [player.foreignCategory === 'STANDARD_FOREIGN' ? 'FOREIGN_PLAYER' : 'ASIAN_QUOTA'],
+        sourceStatus: 'GAME_GENERATED',
+        identityResolution: 'SOURCE_POSITIONAL_PROVISIONAL',
+        sourceLocator: { sheet: 'GAME_GENERATED', row: index + 1, column: 1 },
+      }));
+    return [...selectedOrganization.people, ...generatedPeople].filter((person) => {
       if (rosterTab === 'PLAYERS' && person.kind !== 'PLAYER') return false;
       if (rosterTab === 'STAFF' && person.kind !== 'STAFF') return false;
       if (positionFilter !== 'ALL' && person.role !== positionFilter) return false;
@@ -156,7 +190,7 @@ export default function GameClient({
         person.displayName.toLocaleLowerCase('ko-KR').includes(normalizedQuery)
       );
     });
-  }, [positionFilter, rosterQuery, rosterTab, selectedOrganization]);
+  }, [game?.generatedPlayers, positionFilter, rosterQuery, rosterTab, selectedOrganization]);
 
   async function persist(
     nextGame: GameState,
@@ -243,6 +277,62 @@ export default function GameClient({
     const nextGame = approvePlayerReturn(game, playerId);
     const persisted = await persist(nextGame, '복귀 승인 자동저장 완료');
     if (persisted) setGame(persisted);
+  }
+
+  async function renewForeignPlayer(playerId: PlayerId, annualSalaryMillionsKrw: number) {
+    if (!game) return;
+    setError(undefined);
+    try {
+      const nextGame = submitForeignRenewalOffer(game, playerId, annualSalaryMillionsKrw);
+      const persisted = await persist(nextGame, '외국인 재계약 협상 자동저장 완료');
+      if (persisted) setGame(persisted);
+    } catch (contractError) {
+      setError(
+        contractError instanceof Error ? contractError.message : '재계약 협상에 실패했습니다.',
+      );
+    }
+  }
+
+  async function releaseForeign(playerId: PlayerId) {
+    if (!game) return;
+    setError(undefined);
+    try {
+      const nextGame = releaseForeignPlayer(game, playerId);
+      const persisted = await persist(nextGame, '외국인 선수 보류 해제 자동저장 완료');
+      if (persisted) setGame(persisted);
+    } catch (contractError) {
+      setError(
+        contractError instanceof Error ? contractError.message : '선수와 결별하지 못했습니다.',
+      );
+    }
+  }
+
+  async function scoutForeign(category: ForeignScoutCandidate['category']) {
+    if (!game) return;
+    setError(undefined);
+    try {
+      const nextGame = scoutForeignPlayerMarket(game, category);
+      const persisted = await persist(nextGame, '외국인 시장 스카우팅 자동저장 완료');
+      if (persisted) setGame(persisted);
+    } catch (scoutError) {
+      setError(
+        scoutError instanceof Error ? scoutError.message : '외국인 시장을 조사하지 못했습니다.',
+      );
+    }
+  }
+
+  async function offerScoutedForeign(candidateId: string, annualSalaryMillionsKrw: number) {
+    if (!game) return;
+    setError(undefined);
+    try {
+      const nextGame = submitScoutedForeignOffer(game, candidateId, annualSalaryMillionsKrw);
+      const persisted = await persist(nextGame, '신규 외국인 협상 자동저장 완료');
+      if (persisted) setGame(persisted);
+    } catch (contractError) {
+      setError(
+        contractError instanceof Error ? contractError.message : '신규 외국인 협상에 실패했습니다.',
+      );
+    }
   }
 
   async function acceptJob(offerId: string) {
@@ -515,6 +605,17 @@ export default function GameClient({
             </section>
 
             {game.seasonPhase === 'OFFSEASON' ? (
+              <ForeignContractHub
+                game={game}
+                peopleSnapshot={peopleSnapshot}
+                onRenew={renewForeignPlayer}
+                onRelease={releaseForeign}
+                onScout={scoutForeign}
+                onOfferCandidate={offerScoutedForeign}
+              />
+            ) : null}
+
+            {game.seasonPhase === 'OFFSEASON' ? (
               <section className="panel">
                 <p className="panel-kicker">GM CAREER MARKET</p>
                 <h2 className="mt-1 text-xl font-black">
@@ -731,6 +832,16 @@ export default function GameClient({
                     ? scoutingByPlayerId.get(person.id as unknown as PlayerId)
                     : undefined
                 }
+                contractProfile={
+                  person.kind === 'PLAYER'
+                    ? contractProfileByPlayerId.get(person.id as unknown as PlayerId)
+                    : undefined
+                }
+                playerContract={
+                  person.kind === 'PLAYER'
+                    ? activeContractByPlayerId.get(person.id as unknown as PlayerId)
+                    : undefined
+                }
                 onAssign={changePlayerLevel}
                 onApproveReturn={approveReturn}
               />
@@ -934,6 +1045,8 @@ function PersonCard({
   assignment,
   health,
   scoutingReport,
+  contractProfile,
+  playerContract,
   onAssign,
   onApproveReturn,
 }: {
@@ -942,6 +1055,8 @@ function PersonCard({
   readonly assignment?: OrganizationLevel;
   readonly health?: PlayerHealthState;
   readonly scoutingReport?: PlayerScoutingReport;
+  readonly contractProfile?: PlayerContractProfile;
+  readonly playerContract?: PlayerContract;
   readonly onAssign: (playerId: PlayerId, level: OrganizationLevel) => Promise<void>;
   readonly onApproveReturn: (playerId: PlayerId) => Promise<void>;
 }) {
@@ -962,6 +1077,13 @@ function PersonCard({
         <p className="mt-3 text-[10px] font-bold text-[#a13d2d]">{person.rawNote}</p>
       ) : null}
       {scoutingReport ? <PlayerRatingCard report={scoutingReport} /> : null}
+      {contractProfile ? (
+        <PlayerContractProfileCard
+          profile={contractProfile}
+          teamId={person.teamId}
+          contract={playerContract}
+        />
+      ) : null}
       {health ? (
         <div className="mt-3 rounded-lg bg-white/70 px-3 py-2.5 text-[10px]">
           <div className="flex items-center justify-between gap-2 font-bold">
@@ -1053,6 +1175,47 @@ function PlayerRatingCard({ report }: { readonly report: PlayerScoutingReport })
   );
 }
 
+function PlayerContractProfileCard({
+  profile,
+  teamId,
+  contract,
+}: {
+  readonly profile: PlayerContractProfile;
+  readonly teamId: TeamId;
+  readonly contract?: PlayerContract;
+}) {
+  const affinity = profile.teamAffinities.find((entry) => entry.teamId === teamId)?.score ?? 25;
+  return (
+    <div className="mt-3 rounded-lg border border-[#172238]/8 bg-white/75 px-3 py-2.5 text-[10px]">
+      <div className="flex items-center justify-between gap-2">
+        <strong>계약 성향</strong>
+        <span className="text-[#a13d2d]">게임 생성</span>
+      </div>
+      <div className="mt-2 grid grid-cols-2 gap-2 text-[#667085]">
+        <span>
+          구단 친밀도 <strong className="text-[#172238]">{affinity}/100</strong>
+        </span>
+        <span>
+          연봉 영향 <strong className="text-[#172238]">{profile.salarySensitivity}/100</strong>
+        </span>
+        <span>
+          역할 중시 <strong className="text-[#172238]">{profile.roleImportance}/100</strong>
+        </span>
+        <span>
+          장기 안정 <strong className="text-[#172238]">{profile.securityPreference}/100</strong>
+        </span>
+      </div>
+      {contract ? (
+        <p className="mt-2 border-t border-[#172238]/8 pt-2 text-[#667085]">
+          현 계약 {formatPlayerSalary(contract.annualSalaryMillionsKrw)} · {contract.endSeason}
+          년까지
+        </p>
+      ) : null}
+      <p className="mt-1 text-[9px] leading-4 text-[#8a92a0]">{profile.basisLabel}</p>
+    </div>
+  );
+}
+
 function Metric({ label, value }: { readonly label: string; readonly value: number }) {
   return (
     <div className="rounded-xl bg-white/8 px-2 py-3">
@@ -1135,6 +1298,9 @@ function formatGameDate(value: string) {
 }
 
 function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationSeed[] {
+  const overrides = contractProfileOverridesJson.profiles as Readonly<
+    Record<string, PlayerContractProfileOverride>
+  >;
   return peopleSnapshot.teams.flatMap((team) =>
     team.people.flatMap((person) =>
       person.kind === 'PLAYER' && isPlayerPosition(person.role)
@@ -1143,6 +1309,13 @@ function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationS
               playerId: person.id as unknown as PlayerId,
               teamId: team.teamId,
               position: person.role,
+              displayName: person.displayName,
+              foreignCategory: person.tags.includes('FOREIGN_PLAYER')
+                ? ('STANDARD_FOREIGN' as const)
+                : person.tags.includes('ASIAN_QUOTA')
+                  ? ('ASIAN_QUOTA' as const)
+                  : undefined,
+              contractProfileOverride: overrides[person.id],
             },
           ]
         : [],
@@ -1225,6 +1398,10 @@ function gmExpectationName(expectation: GmJobOffer['expectation']): string {
 }
 
 function formatGmSalary(millionsKrw: number): string {
+  return `${(millionsKrw / 100).toFixed(1)}억원`;
+}
+
+function formatPlayerSalary(millionsKrw: number): string {
   return `${(millionsKrw / 100).toFixed(1)}억원`;
 }
 

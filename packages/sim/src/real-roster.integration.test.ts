@@ -2,11 +2,14 @@ import type {
   KboSeasonRules,
   LeagueSnapshot,
   PeopleSnapshot,
+  PlayerContractProfileOverride,
+  PlayerId,
   PlayerPosition,
   PlayerSimulationSeed,
   TeamId,
 } from '@fo144/domain';
 import { describe, expect, it } from 'vitest';
+import contractProfileOverridesJson from '../../../data/game/player-contract-profile-overrides.json';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import leagueJson from '../../../data/snapshots/kbo-2026-season-start/league.json';
 import peopleJson from '../../../data/snapshots/kbo-2026-season-start/people.json';
@@ -35,6 +38,21 @@ describe('official 2026 registration pool game integration', () => {
     expect(initial.scoutingReports).toHaveLength(
       players.filter((player) => player.teamId === ('lg' as TeamId)).length,
     );
+    expect(initial.playerContractProfiles).toHaveLength(621);
+    expect(initial.playerContracts).toHaveLength(621);
+    expect(initial.foreignNegotiations).toHaveLength(
+      players.filter((player) => player.foreignCategory).length,
+    );
+    expect(
+      initial.playerContractProfiles
+        ?.find((profile) => profile.playerId === ('kbo-2026-reg-kia-p-041' as PlayerId))
+        ?.teamAffinities.find((affinity) => affinity.teamId === ('kia' as TeamId))?.score,
+    ).toBe(100);
+    expect(
+      initial.playerContractProfiles?.find(
+        (profile) => profile.playerId === ('kbo-2026-reg-samsung-p-059' as PlayerId),
+      )?.salarySensitivity,
+    ).toBe(95);
     expect(next.lastWeekGames).toHaveLength(30);
     expect(
       next.lastWeekGames.every(
@@ -48,6 +66,9 @@ describe('official 2026 registration pool game integration', () => {
 });
 
 function playerSeeds(snapshot: PeopleSnapshot): PlayerSimulationSeed[] {
+  const overrides = contractProfileOverridesJson.profiles as Readonly<
+    Record<string, PlayerContractProfileOverride>
+  >;
   return snapshot.teams.flatMap((team) =>
     team.people.flatMap((person) =>
       person.kind === 'PLAYER' && isPlayerPosition(person.role)
@@ -56,6 +77,13 @@ function playerSeeds(snapshot: PeopleSnapshot): PlayerSimulationSeed[] {
               playerId: person.id as unknown as PlayerSimulationSeed['playerId'],
               teamId: team.teamId,
               position: person.role,
+              displayName: person.displayName,
+              foreignCategory: person.tags.includes('FOREIGN_PLAYER')
+                ? ('STANDARD_FOREIGN' as const)
+                : person.tags.includes('ASIAN_QUOTA')
+                  ? ('ASIAN_QUOTA' as const)
+                  : undefined,
+              contractProfileOverride: overrides[person.id],
             },
           ]
         : [],

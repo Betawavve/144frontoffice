@@ -1,0 +1,26 @@
+{
+  "sourceStatus": "GAME_GENERATED",
+  "gameGenerated": true,
+  "disclaimer": "사용자 요청을 반영한 세이브 전용 가상 성향이며 실제 인물에 대한 사실 평가가 아닙니다.",
+  "profiles": {
+    "kbo-2026-reg-kia-p-041": {
+      "salarySensitivity": 20,
+      "roleImportance": 72,
+      "securityPreference": 62,
+      "teamAffinityOverrides": {
+        "kia": 100
+      },
+      "basisLabel": "사용자 요청 게임 시나리오 · 실제 인물 평가 아님"
+    },
+    "kbo-2026-reg-samsung-p-059": {
+      "salarySensitivity": 95,
+      "roleImportance": 45,
+      "securityPreference": 38,
+      "teamAffinityOverrides": {
+        "samsung": 25,
+        "kia": 25
+      },
+      "basisLabel": "사용자 요청 게임 시나리오 · 실제 인물 평가 아님"
+    }
+  }
+}

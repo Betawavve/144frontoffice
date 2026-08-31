@@ -1,5 +1,11 @@
 import { buildManagerGamePlan } from '@fo144/ai';
+import {
+  askingAnnualSalaryMillionsKrw,
+  createInitialPlayerContract,
+  createPlayerContractProfile,
+} from '@fo144/contracts';
 import type {
+  ForeignPlayerNegotiation,
   GameGeneratedReport,
   GameState,
   GmCareerState,
@@ -9,6 +15,8 @@ import type {
   KboSeasonRules,
   LeagueSnapshot,
   OrganizationLevel,
+  PlayerContract,
+  PlayerContractProfile,
   PlayerHealthState,
   PlayerId,
   PlayerScoutingReport,
@@ -27,74 +35,22 @@ import type {
 import { generatePlayerTrueRating } from '@fo144/ratings';
 import { generateScoutingReport } from '@fo144/scouting';
 import { simulateRatingBasedGame } from './game-engine';
+import { SeededPrng } from './prng';
 
-const DEFAULT_NON_ZERO_SEED = 0x6d2b79f5;
-
-export class SeededPrng {
-  private stateValue: number;
-
-  constructor(state: number) {
-    this.stateValue = state >>> 0 || DEFAULT_NON_ZERO_SEED;
-  }
-
-  static fromSeed(seed: string): SeededPrng {
-    return new SeededPrng(hashSeed(seed));
-  }
-
-  static restore(state: number): SeededPrng {
-    return new SeededPrng(state);
-  }
-
-  get state(): number {
-    return this.stateValue;
-  }
-
-  nextUint32(): number {
-    let value = this.stateValue;
-    value ^= value << 13;
-    value ^= value >>> 17;
-    value ^= value << 5;
-    this.stateValue = value >>> 0;
-    return this.stateValue;
-  }
-
-  nextFloat(): number {
-    return this.nextUint32() / 0x1_0000_0000;
-  }
-
-  nextInt(minInclusive: number, maxExclusive: number): number {
-    if (!Number.isInteger(minInclusive) || !Number.isInteger(maxExclusive)) {
-      throw new Error('PRNG integer bounds must be integers.');
-    }
-    if (maxExclusive <= minInclusive) {
-      throw new Error('PRNG maximum must be greater than minimum.');
-    }
-    return minInclusive + Math.floor(this.nextFloat() * (maxExclusive - minInclusive));
-  }
-
-  fork(namespace: string): SeededPrng {
-    if (namespace.trim().length === 0) {
-      throw new Error('PRNG namespace must not be empty.');
-    }
-    return SeededPrng.fromSeed(`${this.stateValue}:${namespace}`);
-  }
-}
-
-function hashSeed(seed: string): number {
-  let hash = 0x811c9dc5;
-  for (let index = 0; index < seed.length; index += 1) {
-    hash ^= seed.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return hash >>> 0;
-}
+export {
+  releaseForeignPlayer,
+  scoutForeignPlayerMarket,
+  submitForeignRenewalOffer,
+  submitScoutedForeignOffer,
+} from './foreign-market';
+export { SeededPrng } from './prng';
 
 export function createNewGame(
   snapshot: LeagueSnapshot,
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.4.0',
+  gameVersion = '0.5.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
 ): GameState {
@@ -120,6 +76,27 @@ export function createNewGame(
     selectedTeamId,
     snapshot.snapshotDate,
     truePlayerRatings,
+  );
+  const teamIds = snapshot.teams.map((team) => team.id);
+  const playerContractProfiles = createMissingPlayerContractProfiles(
+    seed,
+    registeredPlayers,
+    teamIds,
+    [],
+  );
+  const playerContracts = createMissingPlayerContracts(
+    seed,
+    snapshot.season,
+    registeredPlayers,
+    truePlayerRatings,
+    [],
+  );
+  const foreignNegotiations = createMissingForeignNegotiations(
+    snapshot.season,
+    registeredPlayers,
+    truePlayerRatings,
+    playerContractProfiles,
+    [],
   );
 
   return {
@@ -147,6 +124,13 @@ export function createNewGame(
     ),
     truePlayerRatings,
     scoutingReports,
+    playerContractProfiles,
+    playerContracts,
+    contractOffers: [],
+    contractDecisions: [],
+    foreignNegotiations,
+    foreignScoutCandidates: [],
+    generatedPlayers: [],
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -192,10 +176,14 @@ export function ensureRegisteredPlayers(
   const healthAdditions = registeredPlayers
     .filter((player) => !knownHealthIds.has(player.playerId))
     .map((player) => createHealthyPlayer(player, state.currentDate));
-  const hasCurrentGameRules = Boolean(
-    (state.seasonRules as unknown as { readonly game?: unknown } | undefined)?.game,
+  const hasCurrentRulesShape = Boolean(
+    (
+      state.seasonRules as unknown as
+        | { readonly game?: unknown; readonly roster?: unknown }
+        | undefined
+    )?.game && (state.seasonRules as unknown as { readonly roster?: unknown } | undefined)?.roster,
   );
-  const activeRules = hasCurrentGameRules ? state.seasonRules : rules;
+  const activeRules = hasCurrentRulesShape ? state.seasonRules : rules;
   const truePlayerRatings = createMissingPlayerRatings(
     state.seed,
     registeredPlayers,
@@ -208,12 +196,40 @@ export function ensureRegisteredPlayers(
     truePlayerRatings,
     state.scoutingReports ?? [],
   );
+  const teamIds = state.teams.map((team) => team.id);
+  const playerContractProfiles = createMissingPlayerContractProfiles(
+    state.seed,
+    registeredPlayers,
+    teamIds,
+    state.playerContractProfiles ?? [],
+  );
+  const playerContracts = createMissingPlayerContracts(
+    state.seed,
+    state.season,
+    registeredPlayers,
+    truePlayerRatings,
+    state.playerContracts ?? [],
+  );
+  const foreignNegotiations = createMissingForeignNegotiations(
+    state.season,
+    registeredPlayers,
+    truePlayerRatings,
+    playerContractProfiles,
+    state.foreignNegotiations ?? [],
+  );
   return {
     ...state,
     organizationAssignments: [...hydratedAssignments, ...additions],
     playerHealth: [...health, ...healthAdditions],
     truePlayerRatings,
     scoutingReports,
+    playerContractProfiles,
+    playerContracts,
+    contractOffers: state.contractOffers ?? [],
+    contractDecisions: state.contractDecisions ?? [],
+    foreignNegotiations,
+    foreignScoutCandidates: state.foreignScoutCandidates ?? [],
+    generatedPlayers: state.generatedPlayers ?? [],
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,
@@ -346,6 +362,22 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
     throw new Error('다음 시즌을 시작하려면 먼저 단장 계약을 체결해야 합니다.');
   }
   const startDate = nextRules.calendar.seasonStartDate;
+  const activeForeignPlayerIds = new Set(
+    (state.playerContracts ?? [])
+      .filter(
+        (contract) =>
+          contract.kind !== 'DOMESTIC' &&
+          contract.status === 'ACTIVE' &&
+          contract.startSeason <= nextRules.season &&
+          contract.endSeason >= nextRules.season,
+      )
+      .map((contract) => contract.playerId),
+  );
+  const knownForeignPlayerIds = new Set(
+    (state.playerContracts ?? [])
+      .filter((contract) => contract.kind !== 'DOMESTIC')
+      .map((contract) => contract.playerId),
+  );
   return {
     ...state,
     season: nextRules.season,
@@ -381,6 +413,25 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
       rehabWeeks: 0,
       updatedDate: startDate,
     })),
+    organizationAssignments: state.organizationAssignments?.map((assignment) =>
+      knownForeignPlayerIds.has(assignment.playerId) &&
+      !activeForeignPlayerIds.has(assignment.playerId)
+        ? {
+            ...assignment,
+            level: 'OVERSEAS' as const,
+            effectiveDate: startDate,
+            sourceStatus: 'GAME_GENERATED' as const,
+            gameGenerated: true,
+          }
+        : assignment,
+    ),
+    playerContracts: state.playerContracts?.map((contract) =>
+      contract.status === 'ACTIVE' && contract.endSeason < nextRules.season
+        ? { ...contract, status: 'EXPIRED' as const }
+        : contract,
+    ),
+    foreignNegotiations: [],
+    foreignScoutCandidates: [],
     scoutingReports: createScoutingReportsForTeam(
       state.seed,
       state.career.currentContract.teamId,
@@ -486,6 +537,126 @@ function createMissingPlayerRatings(
       ),
     );
   return [...existing, ...additions];
+}
+
+function createMissingPlayerContractProfiles(
+  gameSeed: string,
+  players: readonly PlayerSimulationSeed[],
+  teamIds: readonly TeamId[],
+  existing: readonly PlayerContractProfile[],
+): PlayerContractProfile[] {
+  const known = new Set(existing.map((profile) => profile.playerId));
+  const additions = players
+    .filter((player) => !known.has(player.playerId))
+    .map((player) =>
+      createPlayerContractProfile(
+        player,
+        teamIds,
+        SeededPrng.fromSeed(`${gameSeed}:contract-profile:${player.playerId}`),
+      ),
+    );
+  return [...existing, ...additions];
+}
+
+function createMissingPlayerContracts(
+  gameSeed: string,
+  season: number,
+  players: readonly PlayerSimulationSeed[],
+  ratings: readonly PlayerTrueRating[],
+  existing: readonly PlayerContract[],
+): PlayerContract[] {
+  const known = new Set(existing.map((contract) => contract.playerId));
+  const ratingsById = new Map(ratings.map((rating) => [rating.playerId, rating]));
+  const additions = players
+    .filter((player) => !known.has(player.playerId))
+    .map((player) => {
+      const rating = ratingsById.get(player.playerId);
+      if (!rating) throw new Error(`Missing rating for player contract: ${player.playerId}`);
+      return createInitialPlayerContract(
+        player,
+        rating,
+        season,
+        SeededPrng.fromSeed(`${gameSeed}:initial-contract:${player.playerId}`),
+      );
+    });
+  return [...existing, ...additions];
+}
+
+function createMissingForeignNegotiations(
+  _season: number,
+  players: readonly PlayerSimulationSeed[],
+  ratings: readonly PlayerTrueRating[],
+  profiles: readonly PlayerContractProfile[],
+  existing: readonly ForeignPlayerNegotiation[],
+): ForeignPlayerNegotiation[] {
+  const known = new Set(existing.map((negotiation) => negotiation.playerId));
+  const ratingsById = new Map(ratings.map((rating) => [rating.playerId, rating]));
+  const profilesById = new Map(profiles.map((profile) => [profile.playerId, profile]));
+  const additions = players
+    .filter((player) => player.foreignCategory && !known.has(player.playerId))
+    .map((player) => {
+      const rating = ratingsById.get(player.playerId);
+      const profile = profilesById.get(player.playerId);
+      if (!rating || !profile || !player.foreignCategory) {
+        throw new Error(`Missing foreign-player negotiation data: ${player.playerId}`);
+      }
+      return {
+        playerId: player.playerId,
+        teamId: player.teamId,
+        category: player.foreignCategory,
+        status: 'ELIGIBLE' as const,
+        attempts: 0,
+        askingAnnualSalaryMillionsKrw: askingAnnualSalaryMillionsKrw({
+          rating,
+          profile,
+          teamId: player.teamId,
+          years: 1,
+          category: player.foreignCategory,
+        }),
+        sourceStatus: 'GAME_GENERATED' as const,
+        gameGenerated: true as const,
+      };
+    });
+  return [...existing, ...additions];
+}
+
+function buildOffseasonForeignNegotiations(state: GameState): ForeignPlayerNegotiation[] {
+  const ratingsById = new Map(
+    (state.truePlayerRatings ?? []).map((rating) => [rating.playerId, rating]),
+  );
+  const profilesById = new Map(
+    (state.playerContractProfiles ?? []).map((profile) => [profile.playerId, profile]),
+  );
+  return (state.playerContracts ?? []).flatMap((contract) => {
+    if (
+      contract.kind === 'DOMESTIC' ||
+      contract.status !== 'ACTIVE' ||
+      contract.endSeason !== state.season
+    ) {
+      return [];
+    }
+    const rating = ratingsById.get(contract.playerId);
+    const profile = profilesById.get(contract.playerId);
+    if (!rating || !profile) return [];
+    return [
+      {
+        playerId: contract.playerId,
+        teamId: contract.teamId,
+        category: contract.kind,
+        status: 'ELIGIBLE' as const,
+        attempts: 0,
+        askingAnnualSalaryMillionsKrw: askingAnnualSalaryMillionsKrw({
+          rating,
+          profile,
+          teamId: contract.teamId,
+          years: 1,
+          category: contract.kind,
+        }),
+        sourceStatus: 'GAME_GENERATED' as const,
+        gameGenerated: true as const,
+      },
+    ];
+  });
 }
 
 function ensureScoutingReports(
@@ -811,6 +982,9 @@ function advancePostseasonRound(
     ...medicalReports,
   ].slice(0, 6);
   if (nextState.seasonPhase === 'OFFSEASON') finalizeGmSeason(nextState, rules, prng);
+  if (nextState.seasonPhase === 'OFFSEASON') {
+    nextState.foreignNegotiations = buildOffseasonForeignNegotiations(nextState);
+  }
   nextState.currentDate = nextDate;
   nextState.week = state.week + 1;
   nextState.rngState = prng.state;

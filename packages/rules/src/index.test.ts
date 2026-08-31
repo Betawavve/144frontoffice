@@ -20,6 +20,11 @@ describe('versioned KBO season rules', () => {
       postseasonMaximumInnings: 15,
       simulationModelStatus: 'GAME_GENERATED',
     });
+    expect(rules.roster).toMatchObject({
+      standardForeignPlayersPerTeam: 3,
+      asianQuotaPlayersPerTeam: 1,
+      sourceStatus: 'OFFICIAL',
+    });
   });
 
   it('derives a clearly labeled future ruleset instead of ending after 2026', () => {

@@ -83,6 +83,13 @@ Source: KBO Futures pages.
 
 공식 KBO 변경 페이지는 선수 자격과 엔트리 수를 확인하는 source이며 계약금액은 규정 원문 추가 검증이 필요하다.
 
+### 2026 외국인 보유 슬롯
+
+- KBO 공식 발표에 따라 기존 일반 외국인 3명과 아시아쿼터 1명, 합계 4명 보유 구조를 2026 ruleset에 기록한다.
+- Source: KBO `2026년부터 아시아쿼터 제도 시행`, `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11353`.
+- 개별 선수의 구단 친밀도, 연봉 민감도, 역할 선호, 요구액과 제안 수락 여부는 공개 사실이 아닌 세이브별 `GAME_GENERATED` 값이다.
+- `data/game/player-contract-profile-overrides.json`의 실존 선수 예시는 사용자 요청 게임 시나리오이며 실제 인물의 성격·금전관·구단 충성도에 대한 사실 평가가 아니다.
+
 ## 3. 포스팅
 
 ### MLB 공식 Korean Posting System glossary

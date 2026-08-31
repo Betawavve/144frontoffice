@@ -121,7 +121,11 @@ importers:
         specifier: workspace:*
         version: link:../save
 
-  packages/contracts: {}
+  packages/contracts:
+    dependencies:
+      '@fo144/domain':
+        specifier: workspace:*
+        version: link:../domain
 
   packages/data-schema:
     dependencies:
@@ -162,6 +166,9 @@ importers:
       '@fo144/ai':
         specifier: workspace:*
         version: link:../ai
+      '@fo144/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@fo144/domain':
         specifier: workspace:*
         version: link:../domain

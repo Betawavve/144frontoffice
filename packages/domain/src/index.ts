@@ -126,6 +126,133 @@ export interface PlayerSimulationSeed {
   readonly playerId: PlayerId;
   readonly teamId: TeamId;
   readonly position: PlayerPosition;
+  readonly displayName?: string;
+  readonly foreignCategory?: ForeignPlayerCategory;
+  readonly contractProfileOverride?: PlayerContractProfileOverride;
+}
+
+export type ForeignPlayerCategory = 'STANDARD_FOREIGN' | 'ASIAN_QUOTA';
+export type ContractRole = 'ACE' | 'STAR' | 'REGULAR' | 'ROTATION' | 'DEPTH';
+export type ContractOfferType =
+  | 'RENEWAL'
+  | 'LONG_TERM'
+  | 'FA'
+  | 'FOREIGN_RENEWAL'
+  | 'FOREIGN_NEW'
+  | 'TEMP_FOREIGN';
+
+export interface PlayerContractProfileOverride {
+  readonly salarySensitivity?: number;
+  readonly roleImportance?: number;
+  readonly securityPreference?: number;
+  readonly teamAffinityOverrides?: Readonly<Record<string, number>>;
+  readonly basisLabel?: string;
+}
+
+export interface PlayerClubAffinity {
+  readonly teamId: TeamId;
+  readonly score: number;
+}
+
+export interface PlayerContractProfile {
+  readonly playerId: PlayerId;
+  readonly salarySensitivity: number;
+  readonly roleImportance: number;
+  readonly securityPreference: number;
+  readonly teamAffinities: readonly PlayerClubAffinity[];
+  readonly scenarioOverrideApplied: boolean;
+  readonly basisLabel: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface PlayerContract {
+  readonly id: string;
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly kind: 'DOMESTIC' | ForeignPlayerCategory;
+  readonly startSeason: number;
+  readonly endSeason: number;
+  readonly annualSalaryMillionsKrw: number;
+  readonly promisedRole: ContractRole;
+  readonly status: 'ACTIVE' | 'EXPIRED' | 'RELEASED';
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface PlayerContractOffer {
+  readonly id: string;
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly type: ContractOfferType;
+  readonly offeredSeason: number;
+  readonly years: number;
+  readonly annualSalaryMillionsKrw: number;
+  readonly promisedRole: ContractRole;
+  readonly createdDate: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface PlayerContractDecision {
+  readonly offerId: string;
+  readonly playerId: PlayerId;
+  readonly accepted: boolean;
+  readonly decisionScore: number;
+  readonly requiredScore: number;
+  readonly marketAnnualSalaryMillionsKrw: number;
+  readonly askingAnnualSalaryMillionsKrw: number;
+  readonly reasons: readonly string[];
+  readonly decidedDate: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export type ForeignNegotiationStatus =
+  | 'ELIGIBLE'
+  | 'NEGOTIATING'
+  | 'REJECTED'
+  | 'RE_SIGNED'
+  | 'WALKED_AWAY'
+  | 'RELEASED';
+
+export interface ForeignPlayerNegotiation {
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly category: ForeignPlayerCategory;
+  status: ForeignNegotiationStatus;
+  attempts: number;
+  askingAnnualSalaryMillionsKrw: number;
+  lastOfferId?: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface GeneratedPlayerIdentity {
+  readonly playerId: PlayerId;
+  readonly displayName: string;
+  readonly teamId: TeamId;
+  readonly position: PlayerPosition;
+  readonly foreignCategory: ForeignPlayerCategory;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface ForeignScoutCandidate {
+  readonly id: string;
+  readonly playerId: PlayerId;
+  readonly displayName: string;
+  readonly targetTeamId: TeamId;
+  readonly position: PlayerPosition;
+  readonly category: ForeignPlayerCategory;
+  readonly hiddenRating: PlayerTrueRating;
+  readonly scoutingReport: PlayerScoutingReport;
+  readonly contractProfile: PlayerContractProfile;
+  readonly askingAnnualSalaryMillionsKrw: number;
+  status: 'SCOUTED' | 'NEGOTIATING' | 'REJECTED' | 'SIGNED' | 'UNAVAILABLE';
+  attempts: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
 }
 
 export interface RandomSource {
@@ -239,6 +366,12 @@ export interface KboSeasonRules {
   };
   readonly league: {
     readonly gamesPerTeam: number;
+  };
+  readonly roster: {
+    readonly sourceUrl: string;
+    readonly sourceStatus: SourceStatus;
+    readonly standardForeignPlayersPerTeam: number;
+    readonly asianQuotaPlayersPerTeam: number;
   };
   readonly game: {
     readonly sourceStatus: SourceStatus;
@@ -457,6 +590,13 @@ export interface GameState {
   playerHealth?: PlayerHealthState[];
   truePlayerRatings?: PlayerTrueRating[];
   scoutingReports?: PlayerScoutingReport[];
+  playerContractProfiles?: PlayerContractProfile[];
+  playerContracts?: PlayerContract[];
+  contractOffers?: PlayerContractOffer[];
+  contractDecisions?: PlayerContractDecision[];
+  foreignNegotiations?: ForeignPlayerNegotiation[];
+  foreignScoutCandidates?: ForeignScoutCandidate[];
+  generatedPlayers?: GeneratedPlayerIdentity[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;
