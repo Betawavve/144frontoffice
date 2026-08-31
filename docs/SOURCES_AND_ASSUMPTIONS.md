@@ -63,6 +63,12 @@ Source: KBO Futures pages.
 - 현재 게임에서 생성되는 개별 선수 부상명·발생일·치료기간은 공식 사실이 아니라 결정론적 `GAME_GENERATED` 시뮬레이션 값이다.
 - Source: KBO `2026 KBO 리그 규정·규칙 변화`, `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11795`.
 
+### 2026 FA 승인 선수와 외부 영입 한도
+
+- KBO 공식 `2026년 FA 승인 선수 공시`에서 2026 FA 승인 선수 21명과 타 구단 FA 영입 가능 인원 3명을 확인한다.
+- Source: `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11762`.
+- 현재 게임은 외부 FA 영입 3명 한도를 적용한다. 선수별 FA 등급·보상선수·보상금 계산은 별도 규칙 원문 검증 전까지 미구현이며, 선수의 요구액·수락 여부와 AI 재계약은 `GAME_GENERATED`다.
+
 ## 2. 외국인 계약 규정
 
 ### 일반 외국인

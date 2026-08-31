@@ -1,0 +1,147 @@
+import type {
+  GameState,
+  KboSeasonRules,
+  LeagueSnapshot,
+  PlayerId,
+  PlayerSimulationSeed,
+  TeamId,
+} from '@fo144/domain';
+import { describe, expect, it } from 'vitest';
+import rulesJson from '../../../data/rules/kbo-2026.json';
+import {
+  advanceOffseasonStage,
+  chooseSpringCampPlan,
+  chooseStaffPlan,
+  createNewGame,
+  createOffseasonState,
+  domesticRenewalQuote,
+  freeAgentQuote,
+  SeededPrng,
+  selectSponsorOffer,
+  sendDomesticPlayerToFreeAgency,
+  startNextSeason,
+  submitDomesticRenewalOffer,
+  submitFreeAgentOffer,
+} from './index';
+
+const rules = rulesJson as KboSeasonRules;
+const teams = Array.from({ length: 10 }, (_, index) => String.fromCharCode(97 + index) as TeamId);
+const snapshot: LeagueSnapshot = {
+  snapshotDate: '2026-03-28',
+  season: 2026,
+  gamesPerTeam: 144,
+  sourceUrl: 'https://example.test/official',
+  sourceStatus: 'OFFICIAL',
+  teams: teams.map((id) => ({
+    id,
+    name: `Team ${id}`,
+    shortName: id.toUpperCase(),
+    games: 0,
+    wins: 0,
+    losses: 0,
+    draws: 0,
+    sourceStatus: 'OFFICIAL',
+  })),
+};
+const seeds: PlayerSimulationSeed[] = teams.flatMap((teamId) =>
+  Array.from({ length: 35 }, (_, index) => ({
+    playerId: `${teamId}-player-${index}` as PlayerId,
+    teamId,
+    position:
+      index < 15 ? 'PITCHER' : index < 18 ? 'CATCHER' : index < 27 ? 'INFIELDER' : 'OUTFIELDER',
+  })),
+);
+
+describe('stove league', () => {
+  it('requires the full workflow and resolves renewal, FA, staff, sponsor, and camp decisions', () => {
+    const created = createNewGame(
+      snapshot,
+      'a' as TeamId,
+      'stove-seed',
+      'stove-save',
+      '0.10.0',
+      seeds,
+      rules,
+    );
+    const selectedExpiring = 'a-player-0' as PlayerId;
+    const externalExpiring = 'b-player-0' as PlayerId;
+    let state: GameState = {
+      ...created,
+      seasonPhase: 'OFFSEASON',
+      currentDate: '2026-11-20',
+      playerContracts: created.playerContracts?.map((contract) =>
+        contract.playerId === selectedExpiring || contract.playerId === externalExpiring
+          ? { ...contract, endSeason: 2026 }
+          : contract,
+      ),
+    };
+    state = {
+      ...state,
+      offseason: createOffseasonState(state, SeededPrng.restore(state.rngState)),
+    };
+
+    expect(() => startNextSeason(state, rulesFor2027())).toThrow('재계약·FA');
+    state = advanceOffseasonStage(state);
+    expect(state.offseason?.stage).toBe('DOMESTIC_RENEWALS');
+
+    const renewalAsk = domesticRenewalQuote(state, selectedExpiring, 2);
+    state = submitDomesticRenewalOffer(state, selectedExpiring, 2, renewalAsk * 2);
+    expect(state.contractDecisions?.at(-1)?.accepted).toBe(true);
+
+    const released = 'a-player-1' as PlayerId;
+    state = {
+      ...state,
+      playerContracts: state.playerContracts?.map((contract) =>
+        contract.playerId === released ? { ...contract, endSeason: 2026 } : contract,
+      ),
+    };
+    state = sendDomesticPlayerToFreeAgency(state, released);
+    state = advanceOffseasonStage(state);
+    expect(state.offseason?.stage).toBe('FA_MARKET');
+    expect(state.offseason?.freeAgents.some((entry) => entry.playerId === released)).toBe(true);
+
+    const externalCandidate = state.offseason?.freeAgents.find(
+      (entry) => entry.originalTeamId !== state.selectedTeamId,
+    );
+    if (!externalCandidate) throw new Error('외부 FA 후보가 없습니다.');
+    const faAsk = freeAgentQuote(state, externalCandidate.playerId, 3);
+    state = submitFreeAgentOffer(state, externalCandidate.playerId, 3, faAsk * 2);
+    expect(state.offseason?.externalFaSignings).toBe(1);
+    expect(
+      state.organizationAssignments?.find((entry) => entry.playerId === externalCandidate.playerId),
+    ).toMatchObject({
+      teamId: 'a',
+      level: 'FUTURES',
+    });
+
+    state = advanceOffseasonStage(state);
+    state = advanceOffseasonStage(state);
+    expect(() => advanceOffseasonStage(state)).toThrow('운영안');
+    state = chooseStaffPlan(state, 'CHANGE_MANAGER');
+    state = advanceOffseasonStage(state);
+    const sponsorId = state.offseason?.sponsorOffers[0]?.id;
+    if (!sponsorId) throw new Error('스폰서 제안이 없습니다.');
+    state = selectSponsorOffer(state, sponsorId);
+    state = advanceOffseasonStage(state);
+    state = chooseSpringCampPlan(state, 'RECOVERY');
+    state = advanceOffseasonStage(state);
+
+    expect(state.offseason?.stage).toBe('READY');
+    expect(startNextSeason(state, rulesFor2027())).toMatchObject({
+      season: 2027,
+      seasonPhase: 'REGULAR_SEASON',
+      offseason: undefined,
+    });
+  });
+});
+
+function rulesFor2027(): KboSeasonRules {
+  return {
+    ...rules,
+    season: 2027,
+    rulesetId: 'test-2027',
+    sourceStatus: 'DERIVED',
+    calendar: { seasonStartDate: '2027-03-27', sourceStatus: 'GAME_GENERATED' },
+    postseason: { ...rules.postseason, sourceStatus: 'DERIVED' },
+  };
+}

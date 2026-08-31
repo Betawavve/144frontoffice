@@ -22,6 +22,8 @@ import {
   type PlayerSimulationSeed,
   type PlayerUsageIntent,
   type RegisteredPerson,
+  type SpringCampPlan,
+  type StaffPlan,
   type TeamId,
   WEEKLY_ACTIONS,
   type WeeklyActionId,
@@ -37,10 +39,13 @@ import {
 import {
   acceptGmJobOffer,
   acceptTradeProposal,
+  advanceOffseasonStage,
   advancePostingMarket,
   advanceWeek,
   approvePlayerReturn,
   assignPlayerToLevel,
+  chooseSpringCampPlan,
+  chooseStaffPlan,
   createNewGame,
   decidePostingCase,
   ensureRegisteredPlayers,
@@ -53,9 +58,13 @@ import {
   requestPlayerUsageOpinion,
   resolveWeeklyOfficeEvent,
   scoutForeignPlayerMarket,
+  selectSponsorOffer,
+  sendDomesticPlayerToFreeAgency,
   startNextSeason,
   submitDomesticExtensionOffer,
+  submitDomesticRenewalOffer,
   submitForeignRenewalOffer,
+  submitFreeAgentOffer,
   submitScoutedForeignOffer,
   submitTradeProposal,
 } from '@fo144/sim';
@@ -65,9 +74,10 @@ import ForeignContractHub from './foreign-contract-hub';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
 import MarketHub from './market-hub';
 import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
+import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.9.0');
+const build = createBuildIdentity('0.10.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -502,6 +512,60 @@ export default function GameClient({
     );
   }
 
+  async function advanceStoveStage() {
+    if (!game) return;
+    await applyMarketChange(() => advanceOffseasonStage(game), '스토브리그 단계 자동저장 완료');
+  }
+
+  async function renewDomestic(playerId: PlayerId, years: number, annualSalaryMillionsKrw: number) {
+    if (!game) return;
+    await applyMarketChange(
+      () => submitDomesticRenewalOffer(game, playerId, years, annualSalaryMillionsKrw),
+      '국내 선수 재계약 자동저장 완료',
+    );
+  }
+
+  async function sendPlayerToFa(playerId: PlayerId) {
+    if (!game) return;
+    await applyMarketChange(
+      () => sendDomesticPlayerToFreeAgency(game, playerId),
+      'FA 시장 이행 자동저장 완료',
+    );
+  }
+
+  async function offerFreeAgent(
+    playerId: PlayerId,
+    years: number,
+    annualSalaryMillionsKrw: number,
+  ) {
+    if (!game) return;
+    await applyMarketChange(
+      () => submitFreeAgentOffer(game, playerId, years, annualSalaryMillionsKrw),
+      'FA 협상 자동저장 완료',
+    );
+  }
+
+  async function setStaffPlan(plan: StaffPlan) {
+    if (!game) return;
+    await applyMarketChange(() => chooseStaffPlan(game, plan), '스태프 인사 자동저장 완료');
+  }
+
+  async function setSponsor(sponsorId: string) {
+    if (!game) return;
+    await applyMarketChange(
+      () => selectSponsorOffer(game, sponsorId),
+      '광고·스폰서 계약 자동저장 완료',
+    );
+  }
+
+  async function setSpringCamp(plan: SpringCampPlan) {
+    if (!game) return;
+    await applyMarketChange(
+      () => chooseSpringCampPlan(game, plan),
+      '스프링캠프 운영안 자동저장 완료',
+    );
+  }
+
   async function applyMarketChange(createNext: () => GameState, successMessage: string) {
     setError(undefined);
     try {
@@ -539,10 +603,17 @@ export default function GameClient({
 
   async function beginNextSeason() {
     if (!game) return;
-    const nextRules = rulesForSeason(baseRules, game.season + 1);
-    const nextGame = startNextSeason(game, nextRules);
-    const persisted = await persist(nextGame, `${nextRules.season}시즌 시작 자동저장 완료`);
-    if (persisted) setGame(persisted);
+    setError(undefined);
+    try {
+      const nextRules = rulesForSeason(baseRules, game.season + 1);
+      const nextGame = startNextSeason(game, nextRules);
+      const persisted = await persist(nextGame, `${nextRules.season}시즌 시작 자동저장 완료`);
+      if (persisted) setGame(persisted);
+    } catch (seasonError) {
+      setError(
+        seasonError instanceof Error ? seasonError.message : '다음 시즌을 시작하지 못했습니다.',
+      );
+    }
   }
 
   async function protectInCloud() {
@@ -785,20 +856,36 @@ export default function GameClient({
               />
             ) : null}
 
-            <MarketHub
-              game={game}
-              peopleSnapshot={peopleSnapshot}
-              onAcceptTrade={acceptTrade}
-              onRejectTrade={rejectTrade}
-              onProposeTrade={proposeTrade}
-              onExtension={offerDomesticExtension}
-              onPostingDecision={decidePosting}
-              onAdvancePosting={runPostingMarket}
-            />
+            {game.seasonPhase !== 'OFFSEASON' ? (
+              <MarketHub
+                game={game}
+                peopleSnapshot={peopleSnapshot}
+                onAcceptTrade={acceptTrade}
+                onRejectTrade={rejectTrade}
+                onProposeTrade={proposeTrade}
+                onExtension={offerDomesticExtension}
+                onPostingDecision={decidePosting}
+                onAdvancePosting={runPostingMarket}
+              />
+            ) : null}
           </aside>
 
           <div className="space-y-4">
             {game.postseason ? <PostseasonCard game={game} /> : null}
+
+            {game.seasonPhase === 'OFFSEASON' && game.career?.employmentStatus === 'EMPLOYED' ? (
+              <StoveLeagueHub
+                game={game}
+                peopleSnapshot={peopleSnapshot}
+                onAdvanceStage={advanceStoveStage}
+                onRenewDomestic={renewDomestic}
+                onSendToFa={sendPlayerToFa}
+                onOfferFa={offerFreeAgent}
+                onChooseStaff={setStaffPlan}
+                onChooseSponsor={setSponsor}
+                onChooseCamp={setSpringCamp}
+              />
+            ) : null}
 
             <section className="panel">
               <div className="flex items-center justify-between">
@@ -824,7 +911,7 @@ export default function GameClient({
               </div>
             </section>
 
-            {game.seasonPhase === 'OFFSEASON' ||
+            {(game.seasonPhase === 'OFFSEASON' && game.offseason?.stage === 'FOREIGN_PLAYERS') ||
             game.foreignScoutCandidates?.some(
               (candidate) => candidate.targetTeamId === game.selectedTeamId,
             ) ? (
@@ -866,12 +953,14 @@ export default function GameClient({
                 ) : (
                   <>
                     <p className="mt-3 text-sm leading-6 text-[#667085]">
-                      계약이 이어집니다. 새 시즌에는 정규시즌과 가을야구가 다시 반복되며, 미래
-                      연도는 최신 공식 규칙을 승계한 게임 생성 일정으로 진행됩니다.
+                      {game.offseason?.stage === 'READY'
+                        ? '스토브리그 준비를 마쳤습니다. 새 시즌에도 정규시즌과 가을야구가 반복됩니다.'
+                        : '재계약·FA·외국인·스태프·광고·스프링캠프 업무를 마쳐야 다음 시즌을 시작할 수 있습니다.'}
                     </p>
                     <button
                       type="button"
                       onClick={beginNextSeason}
+                      disabled={game.offseason?.stage !== 'READY'}
                       className="primary-action mt-4 w-full sm:w-auto"
                     >
                       {game.season + 1}시즌 시작
@@ -1597,6 +1686,7 @@ function organizationLevelName(level: OrganizationLevel): string {
     REHAB: '재활군',
     MILITARY: '군보류',
     OVERSEAS: '해외',
+    FREE_AGENT: 'FA',
   }[level];
 }
 

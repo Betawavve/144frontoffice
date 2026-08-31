@@ -30,6 +30,7 @@ describe('versioned KBO season rules', () => {
     });
     expect(rules.market).toMatchObject({
       tradeDeadlineDate: '2026-07-31',
+      maxExternalFaSignings: 3,
       sourceStatus: 'DERIVED',
     });
   });

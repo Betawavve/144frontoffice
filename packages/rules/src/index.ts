@@ -29,7 +29,10 @@ export function validateKboSeasonRules(rules: KboSeasonRules): KboSeasonRules {
   ) {
     throw new Error('Invalid 2026 roster or foreign-player limits.');
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(rules.market.tradeDeadlineDate)) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(rules.market.tradeDeadlineDate) ||
+    rules.market.maxExternalFaSignings <= 0
+  ) {
     throw new Error('Invalid trade deadline date.');
   }
   const rounds = rules.postseason.rounds.map((round) => round.round);

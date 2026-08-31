@@ -1,4 +1,5 @@
 import type {
+  GameState,
   KboSeasonRules,
   LeagueSnapshot,
   PlayerId,
@@ -9,6 +10,8 @@ import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
   createNewGame,
+  createOffseasonState,
+  SeededPrng,
   scoutForeignPlayerMarket,
   startNextSeason,
   submitForeignRenewalOffer,
@@ -47,7 +50,7 @@ const foreignPlayer: PlayerSimulationSeed = {
 
 describe('foreign-player stove league', () => {
   it('allows a player to reject a low renewal offer and accept an improved proposal', () => {
-    const initial = {
+    const initial = readyOffseason({
       ...createNewGame(
         snapshot,
         teamA,
@@ -58,7 +61,7 @@ describe('foreign-player stove league', () => {
         rules,
       ),
       seasonPhase: 'OFFSEASON' as const,
-    };
+    });
     const rejected = submitForeignRenewalOffer(initial, foreignPlayerId, 5);
     const negotiationAfterRejection = rejected.foreignNegotiations?.find(
       (entry) => entry.playerId === foreignPlayerId,
@@ -90,7 +93,7 @@ describe('foreign-player stove league', () => {
   });
 
   it('moves an unsigned expiring foreign player out of the active organization next season', () => {
-    const initial = {
+    const initial = readyOffseason({
       ...createNewGame(
         snapshot,
         teamA,
@@ -101,7 +104,7 @@ describe('foreign-player stove league', () => {
         rules,
       ),
       seasonPhase: 'OFFSEASON' as const,
-    };
+    });
     const nextSeason = startNextSeason(initial, rules2027());
     expect(
       nextSeason.organizationAssignments?.find((entry) => entry.playerId === foreignPlayerId)
@@ -174,5 +177,14 @@ function rules2027(): KboSeasonRules {
     sourceStatus: 'DERIVED',
     calendar: { seasonStartDate: '2027-03-27', sourceStatus: 'GAME_GENERATED' },
     postseason: { ...rules.postseason, sourceStatus: 'DERIVED' },
+  };
+}
+
+function readyOffseason(state: GameState): GameState {
+  const random = SeededPrng.restore(state.rngState);
+  return {
+    ...state,
+    offseason: { ...createOffseasonState(state, random), stage: 'READY' },
+    rngState: random.state,
   };
 }

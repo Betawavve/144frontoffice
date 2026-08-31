@@ -11,13 +11,17 @@ import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
   acceptGmJobOffer,
+  advanceOffseasonStage,
   advanceWeek,
   approvePlayerReturn,
   assignPlayerToLevel,
+  chooseSpringCampPlan,
+  chooseStaffPlan,
   createNewGame,
   ensureRegisteredPlayers,
   resolveWeeklyOfficeEvent,
   SeededPrng,
+  selectSponsorOffer,
   startNextSeason,
 } from './index';
 
@@ -328,6 +332,7 @@ describe('recurring seasons and GM career', () => {
     expect(state.selectedTeamId).toBe(otherTeamOffer?.teamId);
     expect(state.career).toMatchObject({ employmentStatus: 'EMPLOYED', jobOffers: [] });
 
+    state = completeOffseason(state);
     state = startNextSeason(state, rulesForSeason(rules, 2027));
     expect(state).toMatchObject({
       season: 2027,
@@ -361,6 +366,7 @@ describe('recurring seasons and GM career', () => {
         expect(offer).toBeDefined();
         state = acceptGmJobOffer(state, offer?.id ?? 'missing');
       }
+      state = completeOffseason(state);
       state = startNextSeason(state, rulesForSeason(rules, completedSeason + 1));
     }
 
@@ -381,4 +387,19 @@ function resolveOpenEvent(state: GameState): GameState {
   if (!event) return state;
   const option = event.options.find((entry) => !entry.followUp) ?? event.options[0];
   return resolveWeeklyOfficeEvent(state, event.id, option.id);
+}
+
+function completeOffseason(state: GameState): GameState {
+  let next = advanceOffseasonStage(state);
+  next = advanceOffseasonStage(next);
+  next = advanceOffseasonStage(next);
+  next = advanceOffseasonStage(next);
+  next = chooseStaffPlan(next, 'RETAIN');
+  next = advanceOffseasonStage(next);
+  const sponsorId = next.offseason?.sponsorOffers[0]?.id;
+  if (!sponsorId) throw new Error('테스트 스폰서 제안이 없습니다.');
+  next = selectSponsorOffer(next, sponsorId);
+  next = advanceOffseasonStage(next);
+  next = chooseSpringCampPlan(next, 'BALANCED');
+  return advanceOffseasonStage(next);
 }

@@ -110,7 +110,8 @@ export type OrganizationLevel =
   | 'DEVELOPMENT'
   | 'REHAB'
   | 'MILITARY'
-  | 'OVERSEAS';
+  | 'OVERSEAS'
+  | 'FREE_AGENT';
 
 export interface OrganizationAssignment {
   readonly playerId: PlayerId;
@@ -380,6 +381,7 @@ export interface KboSeasonRules {
     readonly sourceUrl: string;
     readonly sourceStatus: SourceStatus;
     readonly tradeDeadlineDate: string;
+    readonly maxExternalFaSignings: number;
   };
   readonly game: {
     readonly sourceStatus: SourceStatus;
@@ -716,6 +718,56 @@ export interface PostingCase {
   readonly gameGenerated: true;
 }
 
+export type OffseasonStage =
+  | 'ROSTER_REVIEW'
+  | 'DOMESTIC_RENEWALS'
+  | 'FA_MARKET'
+  | 'FOREIGN_PLAYERS'
+  | 'STAFF'
+  | 'SPONSORSHIPS'
+  | 'SPRING_CAMP'
+  | 'READY';
+
+export interface FreeAgentMarketEntry {
+  readonly playerId: PlayerId;
+  readonly originalTeamId: TeamId;
+  status: 'AVAILABLE' | 'SIGNED' | 'WITHDRAWN';
+  askingAnnualSalaryMillionsKrw: number;
+  attempts: number;
+  signingTeamId?: TeamId;
+  lastOfferId?: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export type StaffPlan = 'RETAIN' | 'CHANGE_MANAGER' | 'OVERHAUL_COACHES';
+export type SpringCampPlan = 'BALANCED' | 'DEVELOPMENT' | 'CONTENTION' | 'RECOVERY';
+
+export interface SponsorOffer {
+  readonly id: string;
+  readonly name: string;
+  readonly annualValueMillionsKrw: number;
+  readonly focus: 'FAN' | 'STABILITY' | 'PERFORMANCE';
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface OffseasonState {
+  readonly season: number;
+  readonly nextSeason: number;
+  readonly teamId: TeamId;
+  stage: OffseasonStage;
+  completedStages: OffseasonStage[];
+  freeAgents: FreeAgentMarketEntry[];
+  externalFaSignings: number;
+  readonly sponsorOffers: readonly SponsorOffer[];
+  selectedSponsorId?: string;
+  staffPlan?: StaffPlan;
+  springCampPlan?: SpringCampPlan;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
 export interface GameGeneratedReport {
   readonly id: string;
   readonly category: 'RESULT' | 'ROSTER' | 'DEVELOPMENT' | 'MEDICAL';
@@ -754,6 +806,7 @@ export interface GameState {
   weeklyEvents?: WeeklyOfficeEvent[];
   tradeProposals?: TradeProposal[];
   postingCases?: PostingCase[];
+  offseason?: OffseasonState;
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;

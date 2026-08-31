@@ -23,7 +23,8 @@
   "market": {
     "sourceUrl": "https://www.koreabaseball.com/Kbo/Board/Notice/List.aspx",
     "sourceStatus": "DERIVED",
-    "tradeDeadlineDate": "2026-07-31"
+    "tradeDeadlineDate": "2026-07-31",
+    "maxExternalFaSignings": 3
   },
   "game": {
     "sourceStatus": "DERIVED",
@@ -42,7 +43,8 @@
       "DEVELOPMENT": 0.004,
       "REHAB": 0,
       "MILITARY": 0,
-      "OVERSEAS": 0.004
+      "OVERSEAS": 0.004,
+      "FREE_AGENT": 0
     },
     "weeklyFatigueByLevel": {
       "REGISTERED": 1,
@@ -52,7 +54,8 @@
       "DEVELOPMENT": 4,
       "REHAB": -10,
       "MILITARY": -5,
-      "OVERSEAS": 6
+      "OVERSEAS": 6,
+      "FREE_AGENT": 0
     },
     "recoveryActionFatigueReduction": 12,
     "injuryDurationDays": [7, 14, 21, 28, 42, 56]

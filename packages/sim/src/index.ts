@@ -37,6 +37,7 @@ import { generateWeeklyOfficeEvent } from '@fo144/events';
 import { generatePlayerTrueRating } from '@fo144/ratings';
 import { generateScoutingReport } from '@fo144/scouting';
 import { simulateRatingBasedGame } from './game-engine';
+import { createOffseasonState } from './offseason';
 import { SeededPrng } from './prng';
 
 export {
@@ -55,6 +56,18 @@ export {
   requestCallUp,
   requestPlayerUsageOpinion,
 } from './manager-directives';
+export {
+  advanceOffseasonStage,
+  chooseSpringCampPlan,
+  chooseStaffPlan,
+  createOffseasonState,
+  domesticRenewalQuote,
+  freeAgentQuote,
+  selectSponsorOffer,
+  sendDomesticPlayerToFreeAgency,
+  submitDomesticRenewalOffer,
+  submitFreeAgentOffer,
+} from './offseason';
 export {
   advancePostingMarket,
   createPostingCase,
@@ -295,7 +308,7 @@ export function ensureRegisteredPlayers(
       )
     : combinedAssignments;
 
-  return {
+  const hydratedState: GameState = {
     ...state,
     organizationAssignments,
     playerHealth: [...health, ...healthAdditions],
@@ -313,6 +326,7 @@ export function ensureRegisteredPlayers(
     weeklyEvents: state.weeklyEvents ?? [],
     tradeProposals: state.tradeProposals ?? [],
     postingCases: state.postingCases ?? [],
+    offseason: state.offseason,
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,
@@ -327,6 +341,15 @@ export function ensureRegisteredPlayers(
           )
         : undefined),
   };
+  if (
+    hydratedState.seasonPhase === 'OFFSEASON' &&
+    (!hydratedState.offseason || hydratedState.offseason.teamId !== hydratedState.selectedTeamId)
+  ) {
+    const random = SeededPrng.restore(hydratedState.rngState);
+    hydratedState.offseason = createOffseasonState(hydratedState, random);
+    hydratedState.rngState = random.state;
+  }
+  return hydratedState;
 }
 
 function createInitialOrganizationAssignments(
@@ -482,7 +505,7 @@ export function acceptGmJobOffer(state: GameState, offerId: string): GameState {
   const offer = state.career.jobOffers.find((candidate) => candidate.id === offerId);
   if (!offer) throw new Error(`Unknown GM job offer: ${offerId}`);
   const contract: GmContract = { ...offer };
-  return {
+  const nextState: GameState = {
     ...state,
     selectedTeamId: offer.teamId,
     scoutingReports: createScoutingReportsForTeam(
@@ -510,6 +533,10 @@ export function acceptGmJobOffer(state: GameState, offerId: string): GameState {
       ...state.reports,
     ].slice(0, 6),
   };
+  const random = SeededPrng.restore(state.rngState);
+  nextState.offseason = createOffseasonState(nextState, random);
+  nextState.rngState = random.state;
+  return nextState;
 }
 
 export function startNextSeason(state: GameState, nextRules: KboSeasonRules): GameState {
@@ -518,6 +545,9 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
   if (nextRules.season !== state.season + 1) throw new Error('다음 연도의 규칙 파일이 필요합니다.');
   if (state.career?.employmentStatus !== 'EMPLOYED' || !state.career.currentContract) {
     throw new Error('다음 시즌을 시작하려면 먼저 단장 계약을 체결해야 합니다.');
+  }
+  if (!state.offseason || state.offseason.stage !== 'READY') {
+    throw new Error('재계약·FA·외국인·스태프·광고·스프링캠프 업무를 먼저 마쳐야 합니다.');
   }
   const startDate = nextRules.calendar.seasonStartDate;
   const activeForeignPlayerIds = new Set(
@@ -581,7 +611,15 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
             sourceStatus: 'GAME_GENERATED' as const,
             gameGenerated: true,
           }
-        : assignment,
+        : assignment.level === 'REHAB'
+          ? {
+              ...assignment,
+              level: 'FUTURES' as const,
+              effectiveDate: startDate,
+              sourceStatus: 'GAME_GENERATED' as const,
+              gameGenerated: true,
+            }
+          : assignment,
     ),
     playerContracts: state.playerContracts?.map((contract) =>
       contract.status === 'ACTIVE' && contract.endSeason < nextRules.season
@@ -598,6 +636,7 @@ export function startNextSeason(state: GameState, nextRules: KboSeasonRules): Ga
     ),
     seasonPhase: 'REGULAR_SEASON',
     postseason: undefined,
+    offseason: undefined,
     seasonRules: nextRules,
     rulesetId: nextRules.rulesetId,
     updatedAt: `${startDate}T00:00:00.000Z`,
@@ -637,6 +676,7 @@ export function advanceWeek(
     lastAction: action,
   };
   const prng = SeededPrng.restore(state.rngState);
+  const emergencyPromotions = ensurePlayableRosters(nextState);
   const selectedTeam = requireTeam(nextState, nextState.selectedTeamId);
   applyWeeklyAction(selectedTeam, action);
 
@@ -673,7 +713,11 @@ export function advanceWeek(
   const nextDate = addDays(state.currentDate, 7);
   nextState.lastWeekGames = games;
   const medicalReports = updatePlayerHealth(nextState, action, prng, rules, nextDate);
-  nextState.reports = [...buildReports(nextState, action), ...medicalReports].slice(0, 6);
+  nextState.reports = [
+    ...emergencyPromotionReports(nextState, emergencyPromotions),
+    ...buildReports(nextState, action),
+    ...medicalReports,
+  ].slice(0, 6);
   nextState.currentDate = nextDate;
   nextState.week = state.week + 1;
   if (regularSeasonComplete(nextState, rules)) {
@@ -1124,6 +1168,7 @@ function advancePostseasonRound(
     lastAction: action,
   };
   const prng = SeededPrng.restore(state.rngState);
+  const emergencyPromotions = ensurePlayableRosters(nextState);
   applyWeeklyAction(requireTeam(nextState, nextState.selectedTeamId), action);
   const nextPostseason = nextState.postseason;
   if (!nextPostseason) throw new Error('Postseason state clone failed.');
@@ -1185,14 +1230,16 @@ function advancePostseasonRound(
       body: `${teamShortName(nextState, winnerTeamId)}가 다음 단계로 진출${completedSeries.round === 'KOREAN_SERIES' ? '하며 우승을 확정' : ''}했습니다.`,
       gameGenerated: true,
     } satisfies GameGeneratedReport,
+    ...emergencyPromotionReports(nextState, emergencyPromotions),
     ...medicalReports,
   ].slice(0, 6);
   if (nextState.seasonPhase === 'OFFSEASON') finalizeGmSeason(nextState, rules, prng);
-  if (nextState.seasonPhase === 'OFFSEASON') {
-    nextState.foreignNegotiations = buildOffseasonForeignNegotiations(nextState);
-  }
   nextState.currentDate = nextDate;
   nextState.week = state.week + 1;
+  if (nextState.seasonPhase === 'OFFSEASON') {
+    nextState.foreignNegotiations = buildOffseasonForeignNegotiations(nextState);
+    nextState.offseason = createOffseasonState(nextState, prng);
+  }
   nextState.rngState = prng.state;
   nextState.updatedAt = `${nextDate}T00:00:00.000Z`;
   return nextState;
@@ -1518,6 +1565,104 @@ function simulateTeamGame(
   });
 }
 
+function ensurePlayableRosters(state: GameState): number {
+  if (!state.truePlayerRatings || !state.organizationAssignments) return 0;
+  const assignments = state.organizationAssignments.map((assignment) => ({ ...assignment }));
+  const assignmentByPlayer = new Map(
+    assignments.map((assignment) => [assignment.playerId, assignment]),
+  );
+  const healthByPlayer = new Map(
+    state.playerHealth?.map((health) => [health.playerId, health]) ?? [],
+  );
+  let selectedPromotions = 0;
+  for (const team of state.teams) {
+    const available = (rating: PlayerTrueRating) => {
+      const health = healthByPlayer.get(rating.playerId);
+      return !health || ['AVAILABLE', 'DAY_TO_DAY'].includes(health.availability);
+    };
+    const active = state.truePlayerRatings.filter((rating) => {
+      const level = assignmentByPlayer.get(rating.playerId)?.level;
+      return (
+        rating.teamId === team.id &&
+        (level === 'REGISTERED' || level === 'KBO_ACTIVE') &&
+        available(rating)
+      );
+    });
+    const reserves = state.truePlayerRatings
+      .filter((rating) => {
+        const level = assignmentByPlayer.get(rating.playerId)?.level;
+        return (
+          rating.teamId === team.id &&
+          (level === 'FUTURES' || level === 'KBO_INACTIVE' || level === 'DEVELOPMENT') &&
+          available(rating)
+        );
+      })
+      .sort(
+        (left, right) =>
+          right.overall - left.overall || left.playerId.localeCompare(right.playerId),
+      );
+    const promoted = new Set<PlayerId>();
+    const activeHitters = active.filter((rating) => rating.position !== 'PITCHER');
+    const activePitchers = active.filter((rating) => rating.position === 'PITCHER');
+    if (!activeHitters.some((rating) => rating.position === 'CATCHER')) {
+      const catcher = reserves.find((rating) => rating.position === 'CATCHER');
+      if (catcher) promoted.add(catcher.playerId);
+    }
+    for (const hitter of reserves.filter((rating) => rating.position !== 'PITCHER')) {
+      if (
+        activeHitters.length +
+          [...promoted].filter((playerId) => {
+            const rating = state.truePlayerRatings?.find((entry) => entry.playerId === playerId);
+            return rating?.position !== 'PITCHER';
+          }).length >=
+        9
+      )
+        break;
+      promoted.add(hitter.playerId);
+    }
+    for (const pitcher of reserves.filter((rating) => rating.position === 'PITCHER')) {
+      if (
+        activePitchers.length +
+          [...promoted].filter((playerId) => {
+            const rating = state.truePlayerRatings?.find((entry) => entry.playerId === playerId);
+            return rating?.position === 'PITCHER';
+          }).length >=
+        5
+      )
+        break;
+      promoted.add(pitcher.playerId);
+    }
+    for (const playerId of promoted) {
+      const assignment = assignmentByPlayer.get(playerId);
+      if (!assignment) continue;
+      assignment.level = 'KBO_ACTIVE';
+      assignment.effectiveDate = state.currentDate;
+      assignment.sourceStatus = 'GAME_GENERATED';
+      assignment.gameGenerated = true;
+      if (team.id === state.selectedTeamId) selectedPromotions += 1;
+    }
+  }
+  state.organizationAssignments = assignments;
+  return selectedPromotions;
+}
+
+function emergencyPromotionReports(
+  state: GameState,
+  selectedPromotions: number,
+): GameGeneratedReport[] {
+  if (selectedPromotions === 0) return [];
+  return [
+    {
+      id: `emergency-promotions:${state.season}:${state.week}`,
+      category: 'ROSTER',
+      severity: 'ACTION',
+      title: `부상 대체 긴급 콜업 ${selectedPromotions}명`,
+      body: '출전 가능한 포수·야수·투수 최소 인원을 확보하기 위해 퓨처스 선수들을 긴급 등록했습니다.',
+      gameGenerated: true,
+    },
+  ];
+}
+
 function recordRegularSeasonResult(home: TeamState, away: TeamState, game: SimulatedGame): void {
   if (game.homeRuns === game.awayRuns) {
     home.draws += 1;
@@ -1632,5 +1777,6 @@ function organizationLevelName(level: OrganizationLevel): string {
     REHAB: '재활군',
     MILITARY: '군보류',
     OVERSEAS: '해외',
+    FREE_AGENT: 'FA',
   }[level];
 }

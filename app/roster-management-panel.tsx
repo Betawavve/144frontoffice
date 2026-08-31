@@ -198,7 +198,7 @@ function groupPlayers(
       groups.FIRST_TEAM.push(player);
     } else if (player.level === 'FUTURES' || player.level === 'DEVELOPMENT') {
       groups.FUTURES.push(player);
-    } else if (!['OVERSEAS', 'MILITARY'].includes(player.level)) {
+    } else if (!['OVERSEAS', 'MILITARY', 'FREE_AGENT'].includes(player.level)) {
       groups.POOL.push(player);
     }
   }
