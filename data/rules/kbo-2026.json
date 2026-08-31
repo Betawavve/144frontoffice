@@ -20,6 +20,11 @@
     "standardForeignPlayersPerTeam": 3,
     "asianQuotaPlayersPerTeam": 1
   },
+  "market": {
+    "sourceUrl": "https://www.koreabaseball.com/Kbo/Board/Notice/List.aspx",
+    "sourceStatus": "DERIVED",
+    "tradeDeadlineDate": "2026-07-31"
+  },
   "game": {
     "sourceStatus": "DERIVED",
     "regulationInnings": 9,

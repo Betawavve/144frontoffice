@@ -376,6 +376,11 @@ export interface KboSeasonRules {
     readonly standardForeignPlayersPerTeam: number;
     readonly asianQuotaPlayersPerTeam: number;
   };
+  readonly market: {
+    readonly sourceUrl: string;
+    readonly sourceStatus: SourceStatus;
+    readonly tradeDeadlineDate: string;
+  };
   readonly game: {
     readonly sourceStatus: SourceStatus;
     readonly regulationInnings: number;
@@ -663,6 +668,54 @@ export interface WeeklyOfficeEvent {
   readonly gameGenerated: true;
 }
 
+export type TradeProposalStatus = 'OPEN' | 'ACCEPTED' | 'REJECTED';
+export type TradeValueGrade = 'A' | 'B' | 'C' | 'D';
+
+export interface TradeProposal {
+  readonly id: string;
+  readonly season: number;
+  readonly week: number;
+  readonly proposerTeamId: TeamId;
+  readonly responderTeamId: TeamId;
+  readonly offeredPlayerIds: readonly PlayerId[];
+  readonly requestedPlayerIds: readonly PlayerId[];
+  readonly offeredGrade: TradeValueGrade;
+  readonly requestedGrade: TradeValueGrade;
+  readonly direction: 'INCOMING' | 'OUTGOING';
+  status: TradeProposalStatus;
+  readonly aiDecisionScore?: number;
+  readonly createdDate: string;
+  decidedDate?: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export type PostingCaseStatus =
+  | 'REQUESTED'
+  | 'DEFERRED'
+  | 'REJECTED'
+  | 'APPROVED'
+  | 'TRANSFERRED'
+  | 'MARKET_FAILED';
+
+export interface PostingCase {
+  readonly id: string;
+  readonly playerId: PlayerId;
+  readonly teamId: TeamId;
+  readonly requestSeason: number;
+  readonly requestWeek: number;
+  readonly serviceTimeStatus: 'GAME_GENERATED_REVIEW';
+  status: PostingCaseStatus;
+  playerTrust: number;
+  expectedPostingFeeMillionsKrw: number;
+  realizedPostingFeeMillionsKrw?: number;
+  marketInterest?: 'LOW' | 'MEDIUM' | 'HIGH';
+  readonly requestedDate: string;
+  decidedDate?: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
 export interface GameGeneratedReport {
   readonly id: string;
   readonly category: 'RESULT' | 'ROSTER' | 'DEVELOPMENT' | 'MEDICAL';
@@ -699,6 +752,8 @@ export interface GameState {
   managerDirectives?: ManagerDirective[];
   managerRelationships?: ManagerRelationshipState[];
   weeklyEvents?: WeeklyOfficeEvent[];
+  tradeProposals?: TradeProposal[];
+  postingCases?: PostingCase[];
   seasonPhase?: SeasonPhase;
   postseason?: PostseasonState;
   rulesetId?: string;

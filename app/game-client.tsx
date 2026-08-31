@@ -36,12 +36,17 @@ import {
 } from '@fo144/save';
 import {
   acceptGmJobOffer,
+  acceptTradeProposal,
+  advancePostingMarket,
   advanceWeek,
   approvePlayerReturn,
   assignPlayerToLevel,
   createNewGame,
+  decidePostingCase,
   ensureRegisteredPlayers,
   forceManagerDirective,
+  type PostingDecision,
+  rejectTradeProposal,
   releaseForeignPlayer,
   requestBattingOrderOpinion,
   requestCallUp,
@@ -49,17 +54,20 @@ import {
   resolveWeeklyOfficeEvent,
   scoutForeignPlayerMarket,
   startNextSeason,
+  submitDomesticExtensionOffer,
   submitForeignRenewalOffer,
   submitScoutedForeignOffer,
+  submitTradeProposal,
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
 import ForeignContractHub from './foreign-contract-hub';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
+import MarketHub from './market-hub';
 import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.8.0');
+const build = createBuildIdentity('0.9.0');
 const repository = new LocalSaveRepository();
 
 interface GameClientProps {
@@ -170,19 +178,23 @@ export default function GameClient({
     return map;
   }, [game]);
   const managerPlayerOptions = useMemo<ManagerPlayerOption[]>(() => {
-    if (!game || !selectedOrganization) return [];
-    const officialPlayers = selectedOrganization.people.flatMap((person) =>
-      person.kind === 'PLAYER' && isPlayerPosition(person.role)
-        ? [
-            {
-              playerId: person.id as unknown as PlayerId,
-              name: person.displayName,
-              position: person.role,
-              level:
-                assignmentByPlayerId.get(person.id as unknown as PlayerId)?.level ?? 'REGISTERED',
-            },
-          ]
-        : [],
+    if (!game) return [];
+    const officialPlayers = peopleSnapshot.teams.flatMap((organization) =>
+      organization.people.flatMap((person) =>
+        person.kind === 'PLAYER' &&
+        isPlayerPosition(person.role) &&
+        assignmentByPlayerId.get(person.id as unknown as PlayerId)?.teamId === game.selectedTeamId
+          ? [
+              {
+                playerId: person.id as unknown as PlayerId,
+                name: person.displayName,
+                position: person.role,
+                level:
+                  assignmentByPlayerId.get(person.id as unknown as PlayerId)?.level ?? 'REGISTERED',
+              },
+            ]
+          : [],
+      ),
     );
     const generatedPlayers = (game.generatedPlayers ?? [])
       .filter((player) => player.teamId === game.selectedTeamId)
@@ -193,7 +205,7 @@ export default function GameClient({
         level: assignmentByPlayerId.get(player.playerId)?.level ?? ('REGISTERED' as const),
       }));
     return [...officialPlayers, ...generatedPlayers];
-  }, [assignmentByPlayerId, game, selectedOrganization]);
+  }, [assignmentByPlayerId, game, peopleSnapshot]);
   const rosterManagementPlayers = useMemo<RosterManagementPlayer[]>(
     () =>
       managerPlayerOptions.map((player) => {
@@ -430,6 +442,76 @@ export default function GameClient({
     } catch (eventError) {
       setError(
         eventError instanceof Error ? eventError.message : '주간 안건을 결정하지 못했습니다.',
+      );
+    }
+  }
+
+  async function acceptTrade(proposalId: string) {
+    if (!game) return;
+    await applyMarketChange(
+      () => acceptTradeProposal(game, proposalId),
+      '트레이드 수락 자동저장 완료',
+    );
+  }
+
+  async function rejectTrade(proposalId: string) {
+    if (!game) return;
+    await applyMarketChange(
+      () => rejectTradeProposal(game, proposalId),
+      '트레이드 거절 자동저장 완료',
+    );
+  }
+
+  async function proposeTrade(
+    targetTeamId: TeamId,
+    offeredPlayerId: PlayerId,
+    requestedPlayerId: PlayerId,
+  ) {
+    if (!game) return;
+    await applyMarketChange(
+      () => submitTradeProposal(game, targetTeamId, offeredPlayerId, requestedPlayerId),
+      '트레이드 제안 자동저장 완료',
+    );
+  }
+
+  async function offerDomesticExtension(
+    playerId: PlayerId,
+    years: number,
+    annualSalaryMillionsKrw: number,
+  ) {
+    if (!game) return;
+    await applyMarketChange(
+      () => submitDomesticExtensionOffer(game, playerId, years, annualSalaryMillionsKrw),
+      '장기계약 협상 자동저장 완료',
+    );
+  }
+
+  async function decidePosting(caseId: string, decision: PostingDecision) {
+    if (!game) return;
+    await applyMarketChange(
+      () => decidePostingCase(game, caseId, decision),
+      '포스팅 결정 자동저장 완료',
+    );
+  }
+
+  async function runPostingMarket(caseId: string) {
+    if (!game) return;
+    await applyMarketChange(
+      () => advancePostingMarket(game, caseId),
+      '포스팅 시장 결과 자동저장 완료',
+    );
+  }
+
+  async function applyMarketChange(createNext: () => GameState, successMessage: string) {
+    setError(undefined);
+    try {
+      const persisted = await persist(createNext(), successMessage);
+      if (persisted) setGame(persisted);
+    } catch (marketError) {
+      setError(
+        marketError instanceof Error
+          ? marketError.message
+          : '선수 시장 업무를 처리하지 못했습니다.',
       );
     }
   }
@@ -702,6 +784,17 @@ export default function GameClient({
                 onResolve={resolveWeeklyEvent}
               />
             ) : null}
+
+            <MarketHub
+              game={game}
+              peopleSnapshot={peopleSnapshot}
+              onAcceptTrade={acceptTrade}
+              onRejectTrade={rejectTrade}
+              onProposeTrade={proposeTrade}
+              onExtension={offerDomesticExtension}
+              onPostingDecision={decidePosting}
+              onAdvancePosting={runPostingMarket}
+            />
           </aside>
 
           <div className="space-y-4">

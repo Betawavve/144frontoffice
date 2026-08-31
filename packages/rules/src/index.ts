@@ -29,6 +29,9 @@ export function validateKboSeasonRules(rules: KboSeasonRules): KboSeasonRules {
   ) {
     throw new Error('Invalid 2026 roster or foreign-player limits.');
   }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(rules.market.tradeDeadlineDate)) {
+    throw new Error('Invalid trade deadline date.');
+  }
   const rounds = rules.postseason.rounds.map((round) => round.round);
   if (!REQUIRED_POSTSEASON_ROUNDS.every((round) => rounds.includes(round))) {
     throw new Error('KBO postseason rules must include all four rounds.');
@@ -61,6 +64,11 @@ export function rulesForSeason(baseRules: KboSeasonRules, season: number): KboSe
     calendar: {
       seasonStartDate: lastSaturdayOfMarch(season),
       sourceStatus: 'GAME_GENERATED',
+    },
+    market: {
+      ...baseRules.market,
+      tradeDeadlineDate: `${season}-${baseRules.market.tradeDeadlineDate.slice(5)}`,
+      sourceStatus: 'DERIVED',
     },
     postseason: {
       ...baseRules.postseason,

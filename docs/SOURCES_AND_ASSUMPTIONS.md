@@ -55,6 +55,7 @@ Source: KBO Futures pages.
 - Source: KBO `경기운영체제`, `https://m.koreabaseball.com/About/GameManage.aspx`.
 - 정규시즌 연장은 KBO 공식 2025 규정 개정에서 11회까지로 축소된 값을 2026 규칙 파일에 승계한다. Source: `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11353`.
 - 포스트시즌 최대 15회는 KBO 공식 포스트시즌 운영 공지의 기존 값을 사용하되, 2026 규정 원문을 직접 대조하기 전까지 ruleset 안에서는 `DERIVED`로 표시한다. Source: `https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=8522`.
+- 트레이드 마감은 7월 31일 운영 관행을 미래 시즌에도 승계하되, 2026 규약 원문에서 직접 확인하기 전까지 `DERIVED`로 표시한다. 규정 자료실 source locator: `https://www.koreabaseball.com/Kbo/Board/Notice/List.aspx`.
 
 ### 2026 부상자명단 규정 변경
 

@@ -28,6 +28,10 @@ describe('versioned KBO season rules', () => {
       asianQuotaPlayersPerTeam: 1,
       sourceStatus: 'OFFICIAL',
     });
+    expect(rules.market).toMatchObject({
+      tradeDeadlineDate: '2026-07-31',
+      sourceStatus: 'DERIVED',
+    });
   });
 
   it('derives a clearly labeled future ruleset instead of ending after 2026', () => {
@@ -36,5 +40,6 @@ describe('versioned KBO season rules', () => {
     expect(rules2027.calendar.seasonStartDate).toBe('2027-03-27');
     expect(rules2027.sourceStatus).toBe('DERIVED');
     expect(rules2027.postseason.sourceStatus).toBe('DERIVED');
+    expect(rules2027.market.tradeDeadlineDate).toBe('2027-07-31');
   });
 });

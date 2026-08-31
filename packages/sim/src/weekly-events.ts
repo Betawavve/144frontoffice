@@ -1,5 +1,7 @@
 import type { GameGeneratedReport, GameState, WeeklyOfficeEvent } from '@fo144/domain';
 import { scoutForeignPlayerMarket } from './foreign-market';
+import { createPostingCase } from './posting-market';
+import { createIncomingTradeProposal } from './trade-market';
 
 export function resolveWeeklyOfficeEvent(
   state: GameState,
@@ -74,6 +76,10 @@ export function resolveWeeklyOfficeEvent(
       targetContract?.kind === 'ASIAN_QUOTA' ? 'ASIAN_QUOTA' : 'STANDARD_FOREIGN',
       preferredPosition,
     );
+  } else if (option.followUp === 'TRADE_TALKS' && event.relatedTeamId) {
+    next = createIncomingTradeProposal(next, event.relatedTeamId);
+  } else if (option.followUp === 'POSTING_MEETING' && event.targetPlayerId) {
+    next = createPostingCase(next, event.targetPlayerId);
   }
   return next;
 }

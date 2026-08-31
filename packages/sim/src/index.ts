@@ -40,6 +40,10 @@ import { simulateRatingBasedGame } from './game-engine';
 import { SeededPrng } from './prng';
 
 export {
+  domesticExtensionQuote,
+  submitDomesticExtensionOffer,
+} from './domestic-contracts';
+export {
   releaseForeignPlayer,
   scoutForeignPlayerMarket,
   submitForeignRenewalOffer,
@@ -51,7 +55,21 @@ export {
   requestCallUp,
   requestPlayerUsageOpinion,
 } from './manager-directives';
+export {
+  advancePostingMarket,
+  createPostingCase,
+  decidePostingCase,
+  type PostingDecision,
+} from './posting-market';
 export { SeededPrng } from './prng';
+export {
+  acceptTradeProposal,
+  createIncomingTradeProposal,
+  isTradeWindowOpen,
+  rejectTradeProposal,
+  submitTradeProposal,
+  tradeDeadlineDate,
+} from './trade-market';
 export { resolveWeeklyOfficeEvent } from './weekly-events';
 
 export function createNewGame(
@@ -149,6 +167,8 @@ export function createNewGame(
       gameGenerated: true,
     })),
     weeklyEvents: [],
+    tradeProposals: [],
+    postingCases: [],
     seasonPhase: 'REGULAR_SEASON',
     seasonRules,
     rulesetId: seasonRules?.rulesetId,
@@ -203,7 +223,9 @@ export function ensureRegisteredPlayers(
       state.seasonRules as unknown as
         | { readonly game?: unknown; readonly roster?: unknown }
         | undefined
-    )?.game && (state.seasonRules as unknown as { readonly roster?: unknown } | undefined)?.roster,
+    )?.game &&
+      (state.seasonRules as unknown as { readonly roster?: unknown } | undefined)?.roster &&
+      (state.seasonRules as unknown as { readonly market?: unknown } | undefined)?.market,
   );
   const activeRules = hasCurrentRulesShape ? state.seasonRules : rules;
   const truePlayerRatings = createMissingPlayerRatings(
@@ -289,6 +311,8 @@ export function ensureRegisteredPlayers(
     managerDirectives: state.managerDirectives ?? [],
     managerRelationships,
     weeklyEvents: state.weeklyEvents ?? [],
+    tradeProposals: state.tradeProposals ?? [],
+    postingCases: state.postingCases ?? [],
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,
