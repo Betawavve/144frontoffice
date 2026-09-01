@@ -21,6 +21,7 @@ export function createPostingCase(state: GameState, playerId: PlayerId): GameSta
     (entry) => entry.playerId === playerId && entry.requestSeason === state.season,
   );
   if (existing) return state;
+  const scenario = state.overseasMarketScenarios?.find((entry) => entry.playerId === playerId);
   const postingCase: PostingCase = {
     id: `posting:${state.season}:${state.week}:${playerId}`,
     playerId,
@@ -31,6 +32,7 @@ export function createPostingCase(state: GameState, playerId: PlayerId): GameSta
     status: 'REQUESTED',
     playerTrust: 50,
     expectedPostingFeeMillionsKrw: Math.max(100, Math.round((rating.overall - 42) * 125)),
+    scenarioBasisLabel: scenario?.basisLabel,
     requestedDate: state.currentDate,
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
@@ -115,10 +117,13 @@ export function advancePostingMarket(state: GameState, caseId: string): GameStat
   const rating = state.truePlayerRatings?.find((entry) => entry.playerId === postingCase.playerId);
   if (!rating) throw new Error('포스팅 시장 평가를 찾을 수 없습니다.');
   const random = SeededPrng.restore(state.rngState);
+  const scenario = state.overseasMarketScenarios?.find(
+    (entry) => entry.playerId === postingCase.playerId,
+  );
   const interestScore = rating.overall + rating.potential * 0.25 + random.nextInt(-12, 13);
-  const transferred = interestScore >= 73;
+  const transferred = scenario?.guaranteedMlbOffer === true || interestScore >= 73;
   const marketInterest =
-    interestScore >= 88
+    scenario?.guaranteedMlbOffer || interestScore >= 88
       ? ('HIGH' as const)
       : interestScore >= 73
         ? ('MEDIUM' as const)
@@ -127,6 +132,18 @@ export function advancePostingMarket(state: GameState, caseId: string): GameStat
     ? Math.max(
         100,
         Math.round(postingCase.expectedPostingFeeMillionsKrw * (0.8 + random.nextFloat() * 0.45)),
+      )
+    : undefined;
+  const offerCount = transferred
+    ? scenario?.guaranteedMlbOffer
+      ? 2 + random.nextInt(0, 3)
+      : 1 + random.nextInt(0, 3)
+    : 0;
+  const bestOfferYears = transferred ? 3 + random.nextInt(0, 4) : undefined;
+  const bestOfferAnnualSalaryMillionsKrw = transferred
+    ? Math.max(
+        1_200,
+        Math.round(((rating.overall - 35) * 160 + random.nextInt(-250, 451)) / 50) * 50,
       )
     : undefined;
   const resolved: GameState = {
@@ -138,6 +155,11 @@ export function advancePostingMarket(state: GameState, caseId: string): GameStat
             ...entry,
             status: transferred ? ('TRANSFERRED' as const) : ('MARKET_FAILED' as const),
             marketInterest,
+            marketLeague: scenario?.guaranteedMlbOffer ? ('MLB' as const) : ('MLB' as const),
+            offerCount,
+            bestOfferYears,
+            bestOfferAnnualSalaryMillionsKrw,
+            scenarioBasisLabel: scenario?.basisLabel,
             realizedPostingFeeMillionsKrw: realizedFee,
             decidedDate: state.currentDate,
           }
@@ -181,7 +203,7 @@ export function advancePostingMarket(state: GameState, caseId: string): GameStat
         severity: 'ACTION',
         title: transferred ? '포스팅 해외 이적 성사' : '포스팅 협상 결렬·KBO 잔류',
         body: transferred
-          ? `해외 구단과 선수의 협상이 성사됐습니다. 구단은 게임 생성 포스팅 수입 ${formatMillionsKrw(realizedFee ?? 0)}을 기록합니다.`
+          ? `미국 구단 ${offerCount}곳에서 오퍼가 왔고 최고 ${bestOfferYears}년·연 ${formatMillionsKrw(bestOfferAnnualSalaryMillionsKrw ?? 0)} 제안으로 이적이 성사됐습니다. 구단은 게임 생성 포스팅 수입 ${formatMillionsKrw(realizedFee ?? 0)}을 기록합니다.`
           : '공식 게시 후 선수와 해외 구단의 협상이 성사되지 않아 기존 구단에 남습니다.',
         gameGenerated: true,
       } satisfies GameGeneratedReport,

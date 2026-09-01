@@ -1,0 +1,34 @@
+{
+  "season": 2026,
+  "source": {
+    "status": "OFFICIAL",
+    "pageUrl": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11762",
+    "attachmentUrl": "https://www.koreabaseball.com/MediaNews/Notice/View.aspx?bdSe=11762",
+    "publishedDate": "2025-11-08",
+    "accessedDate": "2026-09-01"
+  },
+  "externalSigningLimit": 3,
+  "players": [
+    { "playerId": "kbo-2026-reg-kt-p-052", "displayName": "김현수", "position": "OUTFIELDER", "originalTeamId": "lg", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-lg-p-057", "displayName": "박해민", "position": "OUTFIELDER", "originalTeamId": "lg", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kia-p-006", "displayName": "김범수", "position": "PITCHER", "originalTeamId": "hanwha", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-hanwha-p-055", "displayName": "손아섭", "position": "OUTFIELDER", "originalTeamId": "hanwha", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-nc-p-007", "displayName": "김태훈", "position": "PITCHER", "originalTeamId": "samsung", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-fa-samsung-lee-seung-hyun", "displayName": "이승현", "position": "PITCHER", "originalTeamId": "samsung", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-samsung-p-031", "displayName": "강민호", "position": "CATCHER", "originalTeamId": "samsung", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kt-p-061", "displayName": "최원준", "position": "OUTFIELDER", "originalTeamId": "nc", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-hanwha-p-037", "displayName": "강백호", "position": "INFIELDER", "originalTeamId": "kt", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kt-p-034", "displayName": "장성우", "position": "CATCHER", "originalTeamId": "kt", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-fa-kt-hwang-jae-gyun", "displayName": "황재균", "position": "INFIELDER", "originalTeamId": "kt", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-lotte-p-003", "displayName": "김상수", "position": "PITCHER", "originalTeamId": "lotte", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kia-p-015", "displayName": "양현종", "position": "PITCHER", "originalTeamId": "kia", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kia-p-023", "displayName": "이준영", "position": "PITCHER", "originalTeamId": "kia", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kia-p-031", "displayName": "조상우", "position": "PITCHER", "originalTeamId": "kia", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-kt-p-036", "displayName": "한승택", "position": "CATCHER", "originalTeamId": "kia", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-doosan-p-044", "displayName": "박찬호", "position": "INFIELDER", "originalTeamId": "kia", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-samsung-p-059", "displayName": "최형우", "position": "OUTFIELDER", "originalTeamId": "kia", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-doosan-p-018", "displayName": "이영하", "position": "PITCHER", "originalTeamId": "doosan", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-doosan-p-026", "displayName": "최원준", "position": "PITCHER", "originalTeamId": "doosan", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" },
+    { "playerId": "kbo-2026-reg-doosan-p-058", "displayName": "조수행", "position": "OUTFIELDER", "originalTeamId": "doosan", "approvalStatus": "APPROVED", "sourceStatus": "OFFICIAL" }
+  ]
+}

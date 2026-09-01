@@ -38,7 +38,31 @@ export function generateWeeklyOfficeEvent(
 
   const drafts = buildEventDrafts(state, random);
   const criticalInjuryDrafts = drafts.filter((draft) => draft.family === 'FOREIGN_INJURY');
-  const availableDrafts = criticalInjuryDrafts.length > 0 ? criticalInjuryDrafts : drafts;
+  const scenarioPlayerIds = new Set(
+    (state.overseasMarketScenarios ?? [])
+      .filter(
+        (scenario) =>
+          scenario.postingPriority > 0 &&
+          !state.postingCases?.some(
+            (postingCase) =>
+              postingCase.playerId === scenario.playerId &&
+              postingCase.requestSeason === state.season,
+          ),
+      )
+      .map((scenario) => scenario.playerId),
+  );
+  const priorityPostingDrafts = drafts.filter(
+    (draft) =>
+      draft.family === 'POSTING_REQUEST' &&
+      draft.targetPlayerId !== undefined &&
+      scenarioPlayerIds.has(draft.targetPlayerId),
+  );
+  const availableDrafts =
+    criticalInjuryDrafts.length > 0
+      ? criticalInjuryDrafts
+      : priorityPostingDrafts.length > 0
+        ? priorityPostingDrafts
+        : drafts;
   const recentFamilies = new Set(
     (state.weeklyEvents ?? [])
       .filter((event) => event.teamId === state.selectedTeamId)
@@ -385,7 +409,15 @@ function pickTopRatedPlayer(
       const contract = contractById.get(rating.playerId);
       return contract && predicate(contract, assignmentById.get(rating.playerId) ?? 'REGISTERED');
     })
-    .sort((left, right) => right[ratingKey] - left[ratingKey])[0]?.playerId;
+    .sort((left, right) => {
+      const leftPriority =
+        state.overseasMarketScenarios?.find((entry) => entry.playerId === left.playerId)
+          ?.postingPriority ?? 0;
+      const rightPriority =
+        state.overseasMarketScenarios?.find((entry) => entry.playerId === right.playerId)
+          ?.postingPriority ?? 0;
+      return rightPriority - leftPriority || right[ratingKey] - left[ratingKey];
+    })[0]?.playerId;
 }
 
 function option(

@@ -12,6 +12,7 @@ import {
   askingAnnualSalaryMillionsKrw,
   createInitialPlayerContract,
   createPlayerContractProfile,
+  domesticRenewalAskingAnnualSalaryMillionsKrw,
   evaluatePlayerContractOffer,
 } from './index';
 
@@ -59,6 +60,17 @@ describe('player-specific contract preferences', () => {
     );
 
     expect(contract).toMatchObject({ startSeason: 2026, endSeason: 2026 });
+  });
+
+  it('keeps a 0.3억원 reserve-right salary demand in a realistic one-year range', () => {
+    const asking = domesticRenewalAskingAnnualSalaryMillionsKrw({
+      currentAnnualSalaryMillionsKrw: 30,
+      rating,
+      profile: profile({ affinity: 50, salarySensitivity: 90 }),
+    });
+
+    expect(asking).toBeGreaterThanOrEqual(30);
+    expect(asking).toBeLessThanOrEqual(50);
   });
 
   it('applies game-only scenario overrides and builds affinity for every club', () => {

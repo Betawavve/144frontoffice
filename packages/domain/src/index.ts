@@ -126,6 +126,7 @@ export interface OrganizationAssignment {
 export interface PlayerSimulationSeed {
   readonly playerId: PlayerId;
   readonly teamId: TeamId;
+  readonly salaryReferenceTeamId?: TeamId;
   readonly position: PlayerPosition;
   readonly displayName?: string;
   readonly rookie?: boolean;
@@ -154,6 +155,46 @@ export interface KboSalaryReferenceSnapshot {
   readonly minimumAnnualSalaryMillionsKrw: number;
   readonly teams: readonly KboTeamSalaryReference[];
   readonly disclosedPlayers: readonly KboDisclosedPlayerSalary[];
+}
+
+export interface KboFreeAgentReferencePlayer {
+  readonly playerId: PlayerId;
+  readonly displayName: string;
+  readonly position: PlayerPosition;
+  readonly originalTeamId: TeamId;
+  readonly approvalStatus: 'APPROVED';
+  readonly sourceStatus: 'OFFICIAL';
+}
+
+export interface KboFreeAgentReferenceSnapshot {
+  readonly season: number;
+  readonly source: SourceReference;
+  readonly externalSigningLimit: number;
+  readonly players: readonly KboFreeAgentReferencePlayer[];
+}
+
+export interface FreeAgentEligibility {
+  readonly season: number;
+  readonly playerId: PlayerId;
+  readonly originalTeamId: TeamId;
+  readonly displayName?: string;
+  readonly position?: PlayerPosition;
+  readonly sourceStatus: 'OFFICIAL' | 'GAME_GENERATED';
+  readonly sourceLabel: string;
+  readonly gameGenerated: boolean;
+}
+
+export interface PlayerOverseasMarketScenario {
+  readonly playerId: PlayerId;
+  readonly postingPriority: number;
+  readonly guaranteedMlbOffer: boolean;
+  readonly basisLabel: string;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface PlayerMarketScenarioSnapshot {
+  readonly scenarios: readonly PlayerOverseasMarketScenario[];
 }
 
 export type ForeignPlayerCategory = 'STANDARD_FOREIGN' | 'ASIAN_QUOTA';
@@ -201,6 +242,7 @@ export interface PlayerContract {
   readonly annualSalaryMillionsKrw: number;
   readonly salarySourceStatus?: SourceStatus;
   readonly salarySourceLabel?: string;
+  readonly signedAsFreeAgent?: boolean;
   readonly promisedRole: ContractRole;
   readonly temporaryReplacementForPlayerId?: PlayerId;
   readonly temporaryEndDate?: string;
@@ -742,6 +784,11 @@ export interface PostingCase {
   expectedPostingFeeMillionsKrw: number;
   realizedPostingFeeMillionsKrw?: number;
   marketInterest?: 'LOW' | 'MEDIUM' | 'HIGH';
+  marketLeague?: 'MLB' | 'NPB';
+  offerCount?: number;
+  bestOfferYears?: number;
+  bestOfferAnnualSalaryMillionsKrw?: number;
+  scenarioBasisLabel?: string;
   readonly requestedDate: string;
   decidedDate?: string;
   readonly sourceStatus: 'GAME_GENERATED';
@@ -767,6 +814,18 @@ export interface FreeAgentMarketEntry {
   attempts: number;
   signingTeamId?: TeamId;
   lastOfferId?: string;
+  readonly eligibilitySourceStatus: 'OFFICIAL' | 'GAME_GENERATED';
+  readonly eligibilityLabel: string;
+  counterOffer?: FreeAgentCounterOffer;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
+export interface FreeAgentCounterOffer {
+  readonly years: number;
+  readonly annualSalaryMillionsKrw: number;
+  readonly createdDate: string;
+  status: 'PENDING' | 'ACCEPTED' | 'DECLINED';
   readonly sourceStatus: 'GAME_GENERATED';
   readonly gameGenerated: true;
 }
@@ -929,6 +988,7 @@ export interface OffseasonState {
   readonly teamId: TeamId;
   stage: OffseasonStage;
   completedStages: OffseasonStage[];
+  freeAgentEligibility: FreeAgentEligibility[];
   freeAgents: FreeAgentMarketEntry[];
   externalFaSignings: number;
   amateurDraft: AmateurDraftState;
@@ -978,6 +1038,8 @@ export interface GameState {
   weeklyEvents?: WeeklyOfficeEvent[];
   tradeProposals?: TradeProposal[];
   postingCases?: PostingCase[];
+  freeAgentEligibility?: FreeAgentEligibility[];
+  overseasMarketScenarios?: PlayerOverseasMarketScenario[];
   offseason?: OffseasonState;
   amateurScoutingBonus?: number;
   futuresStandings?: FuturesTeamStanding[];

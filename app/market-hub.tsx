@@ -278,6 +278,20 @@ function PostingCard({
           ? ` · 확정 ${formatMillions(postingCase.realizedPostingFeeMillionsKrw)}`
           : ''}
       </p>
+      {postingCase.offerCount && postingCase.bestOfferYears ? (
+        <div className="mt-3 rounded-xl bg-[#f7f3ea] px-3 py-3 text-xs text-[#526077]">
+          <strong className="text-[#172238]">
+            {postingCase.marketLeague ?? 'MLB'} 구단 {postingCase.offerCount}곳 오퍼
+          </strong>
+          <p className="mt-1">
+            최고 {postingCase.bestOfferYears}년 · 연{' '}
+            {formatMillions(postingCase.bestOfferAnnualSalaryMillionsKrw ?? 0)}
+          </p>
+        </div>
+      ) : null}
+      {postingCase.scenarioBasisLabel ? (
+        <p className="mt-2 text-[9px] font-bold text-[#8a92a0]">{postingCase.scenarioBasisLabel}</p>
+      ) : null}
       {['REQUESTED', 'DEFERRED'].includes(postingCase.status) ? (
         <div className="mt-3 grid grid-cols-3 gap-2">
           <button

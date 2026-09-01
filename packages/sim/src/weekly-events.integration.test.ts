@@ -10,9 +10,11 @@ import { generateWeeklyOfficeEvent } from '@fo144/events';
 import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
+  advancePostingMarket,
   advanceWeek,
   approvePlayerReturn,
   createNewGame,
+  decidePostingCase,
   expireTemporaryForeignReplacements,
   resolveWeeklyOfficeEvent,
   SeededPrng,
@@ -173,6 +175,55 @@ describe('varied weekly front-office events', () => {
         (assignment) => assignment.playerId === candidate.playerId,
       )?.level,
     ).toBe('OVERSEAS');
+  });
+
+  it('prioritizes a configured star and guarantees a clearly labeled MLB offer scenario', () => {
+    const scenarioPlayerId = 'a-event-player-1' as PlayerId;
+    const initial = create();
+    const scenarioState: GameState = {
+      ...initial,
+      week: 12,
+      weeklyEvents: [],
+      organizationAssignments: initial.organizationAssignments?.map((assignment) =>
+        assignment.playerId === scenarioPlayerId
+          ? { ...assignment, level: 'KBO_ACTIVE' as const }
+          : assignment,
+      ),
+      overseasMarketScenarios: [
+        {
+          playerId: scenarioPlayerId,
+          postingPriority: 100,
+          guaranteedMlbOffer: true,
+          basisLabel: '사용자 지정 게임 시나리오 · 미국 구단 관심',
+          sourceStatus: 'GAME_GENERATED',
+          gameGenerated: true,
+        },
+      ],
+    };
+    const event = generateWeeklyOfficeEvent(
+      scenarioState,
+      SeededPrng.fromSeed('priority-posting-event'),
+    );
+    expect(event).toMatchObject({
+      family: 'POSTING_REQUEST',
+      targetPlayerId: scenarioPlayerId,
+    });
+    const requested = resolveWeeklyOfficeEvent(
+      { ...scenarioState, weeklyEvents: event ? [event] : [] },
+      event?.id ?? 'missing',
+      'PROMISE_POSTING_REVIEW',
+    );
+    const postingCase = requested.postingCases?.[0];
+    if (!postingCase) throw new Error('포스팅 케이스가 없습니다.');
+    const approved = decidePostingCase(requested, postingCase.id, 'APPROVE');
+    const result = advancePostingMarket(approved, postingCase.id);
+
+    expect(result.postingCases?.[0]).toMatchObject({
+      status: 'TRANSFERRED',
+      marketLeague: 'MLB',
+      scenarioBasisLabel: '사용자 지정 게임 시나리오 · 미국 구단 관심',
+    });
+    expect(result.postingCases?.[0]?.offerCount).toBeGreaterThanOrEqual(2);
   });
 });
 

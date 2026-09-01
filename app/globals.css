@@ -511,6 +511,29 @@ button {
   color: #8f3325;
 }
 
+.draft-pick-reveal {
+  animation: draft-pick-reveal 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes draft-pick-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draft-pick-reveal {
+    animation: none;
+  }
+}
+
 @media (max-width: 520px) {
   .office-nav-track {
     min-width: 670px;

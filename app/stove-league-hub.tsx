@@ -1,6 +1,7 @@
 'use client';
 
 import type {
+  AmateurDraftState,
   AmateurProspect,
   GameState,
   PeopleSnapshot,
@@ -10,6 +11,7 @@ import type {
   StaffPlan,
 } from '@fo144/domain';
 import { domesticRenewalQuote, freeAgentQuote } from '@fo144/sim';
+import { useEffect } from 'react';
 
 const STAGES = [
   'ROSTER_REVIEW',
@@ -28,10 +30,14 @@ export default function StoveLeagueHub({
   peopleSnapshot,
   onAdvanceStage,
   onDraftProspect,
+  onRevealCpuDraftPick,
+  onAutoCompleteDraft,
   onRenewDomestic,
   onRenewAllDomestic,
-  onSendToFa,
+  onReleaseDomestic,
   onOfferFa,
+  onAcceptFaCounter,
+  onDeclineFaCounter,
   onChooseStaff,
   onChooseSponsor,
   onChooseCamp,
@@ -40,18 +46,22 @@ export default function StoveLeagueHub({
   readonly peopleSnapshot: PeopleSnapshot;
   readonly onAdvanceStage: () => Promise<void>;
   readonly onDraftProspect: (playerId: PlayerId) => Promise<void>;
+  readonly onRevealCpuDraftPick: () => Promise<void>;
+  readonly onAutoCompleteDraft: () => Promise<void>;
   readonly onRenewDomestic: (
     playerId: PlayerId,
     years: number,
     annualSalaryMillionsKrw: number,
   ) => Promise<void>;
   readonly onRenewAllDomestic: () => Promise<void>;
-  readonly onSendToFa: (playerId: PlayerId) => Promise<void>;
+  readonly onReleaseDomestic: (playerId: PlayerId) => Promise<void>;
   readonly onOfferFa: (
     playerId: PlayerId,
     years: number,
     annualSalaryMillionsKrw: number,
   ) => Promise<void>;
+  readonly onAcceptFaCounter: (playerId: PlayerId) => Promise<void>;
+  readonly onDeclineFaCounter: (playerId: PlayerId) => Promise<void>;
   readonly onChooseStaff: (plan: StaffPlan) => Promise<void>;
   readonly onChooseSponsor: (sponsorId: string) => Promise<void>;
   readonly onChooseCamp: (plan: SpringCampPlan) => Promise<void>;
@@ -65,7 +75,8 @@ export default function StoveLeagueHub({
       contract.teamId === game.selectedTeamId &&
       contract.kind === 'DOMESTIC' &&
       contract.status === 'ACTIVE' &&
-      contract.endSeason <= game.season,
+      contract.endSeason <= game.season &&
+      !offseason.freeAgentEligibility.some((entry) => entry.playerId === contract.playerId),
   );
 
   return (
@@ -100,12 +111,12 @@ export default function StoveLeagueHub({
 
       {offseason.stage === 'AMATEUR_DRAFT' ? (
         <AmateurDraftBoard
-          prospects={offseason.amateurDraft.prospects}
+          draft={offseason.amateurDraft}
+          teams={game.teams}
           selectedTeamId={game.selectedTeamId}
-          nextOverallPick={offseason.amateurDraft.nextOverallPick}
-          teamCount={offseason.amateurDraft.order.length}
-          complete={offseason.amateurDraft.status === 'COMPLETE'}
           onDraft={onDraftProspect}
+          onRevealCpuPick={onRevealCpuDraftPick}
+          onAutoComplete={onAutoCompleteDraft}
         />
       ) : null}
 
@@ -113,7 +124,7 @@ export default function StoveLeagueHub({
         <div className="mt-5">
           <StageIntro
             title="국내 선수 재계약"
-            body="보류선수 재계약은 1년 계약입니다. 전체 요구안을 한 번에 수락하거나 필요한 선수만 FA로 보낼 수 있습니다. 바로 다음 단계로 이동하면 남은 요구안은 자동 수락되며, 다년계약은 FA 시장에서만 가능합니다."
+            body="FA 승인 선수를 제외한 보류선수는 현실적인 연봉 범위의 1년 계약만 체결합니다. 전체 요구안을 한 번에 수락하거나 방출할 수 있으며, 다음 단계로 이동하면 남은 선수는 CPU 단장이 자동 재계약합니다."
           />
           {expiring.length > 0 ? (
             <button
@@ -155,9 +166,9 @@ export default function StoveLeagueHub({
                   <button
                     type="button"
                     className="mt-3 text-[10px] font-black text-[#a13d2d]"
-                    onClick={() => void onSendToFa(contract.playerId)}
+                    onClick={() => void onReleaseDomestic(contract.playerId)}
                   >
-                    보류권 포기 · FA 시장으로
+                    방출하기
                   </button>
                 </article>
               );
@@ -175,7 +186,7 @@ export default function StoveLeagueHub({
         <div className="mt-5">
           <StageIntro
             title="FA 공개 시장"
-            body={`관심도가 높은 후보 12명만 먼저 보여줍니다. 추천 계약으로 빠르게 진행하거나, 필요한 선수만 1년 단기로 제안하세요. 외부 FA는 최대 ${game.seasonRules?.market.maxExternalFaSignings ?? 3}명입니다.`}
+            body={`공식 승인 또는 게임 생성 자격을 받은 FA만 협상합니다. 최초 제안은 1회이며, 거절 시 선수의 역제안도 최대 1회만 옵니다. 외부 FA는 최대 ${game.seasonRules?.market.maxExternalFaSignings ?? 3}명입니다.`}
           />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             {offseason.freeAgents
@@ -184,7 +195,6 @@ export default function StoveLeagueHub({
                 (left, right) =>
                   right.askingAnnualSalaryMillionsKrw - left.askingAnnualSalaryMillionsKrw,
               )
-              .slice(0, 12)
               .map((entry) => {
                 const oneYearQuote = safeFaQuote(game, entry.playerId, 1);
                 const recommendedYears = recommendedFaYears(entry.askingAnnualSalaryMillionsKrw);
@@ -196,15 +206,43 @@ export default function StoveLeagueHub({
                         {names.get(entry.playerId) ?? '선수 정보 확인 중'}
                       </h3>
                       <span className="source-badge">
-                        {entry.originalTeamId === game.selectedTeamId ? '내부 FA' : '외부 FA'}
+                        {entry.eligibilitySourceStatus === 'OFFICIAL' ? '2026 공식 FA' : '게임 FA'}
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-[#667085]">
                       추천 {recommendedYears}년 · 연{' '}
                       {formatMillions(recommendedQuote ?? entry.askingAnnualSalaryMillionsKrw)} ·
-                      협상 {entry.attempts}/3
+                      {entry.originalTeamId === game.selectedTeamId ? '내부 FA' : '외부 FA'} · 최초
+                      제안 {entry.attempts}/1
                     </p>
-                    {oneYearQuote && recommendedQuote ? (
+                    <p className="mt-1 text-[9px] font-bold text-[#8a92a0]">
+                      {entry.eligibilityLabel}
+                    </p>
+                    {entry.counterOffer?.status === 'PENDING' ? (
+                      <div className="mt-3 rounded-xl bg-[#f7f3ea] p-3">
+                        <p className="text-xs font-black text-[#a13d2d]">선수 역제안 · 최종</p>
+                        <p className="mt-1 text-xs text-[#667085]">
+                          {entry.counterOffer.years}년 · 연{' '}
+                          {formatMillions(entry.counterOffer.annualSalaryMillionsKrw)}
+                        </p>
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            className="primary-action"
+                            onClick={() => void onAcceptFaCounter(entry.playerId)}
+                          >
+                            역제안 수락
+                          </button>
+                          <button
+                            type="button"
+                            className="secondary-action"
+                            onClick={() => void onDeclineFaCounter(entry.playerId)}
+                          >
+                            협상 종료
+                          </button>
+                        </div>
+                      </div>
+                    ) : oneYearQuote && recommendedQuote && entry.attempts === 0 ? (
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <button
                           type="button"
@@ -318,22 +356,24 @@ function StageIntro({ title, body }: { readonly title: string; readonly body: st
 }
 
 function AmateurDraftBoard({
-  prospects,
+  draft,
+  teams,
   selectedTeamId,
-  nextOverallPick,
-  teamCount,
-  complete,
   onDraft,
+  onRevealCpuPick,
+  onAutoComplete,
 }: {
-  readonly prospects: readonly AmateurProspect[];
+  readonly draft: AmateurDraftState;
+  readonly teams: GameState['teams'];
   readonly selectedTeamId: GameState['selectedTeamId'];
-  readonly nextOverallPick: number;
-  readonly teamCount: number;
-  readonly complete: boolean;
   readonly onDraft: (playerId: PlayerId) => Promise<void>;
+  readonly onRevealCpuPick: () => Promise<void>;
+  readonly onAutoComplete: () => Promise<void>;
 }) {
-  const selected = prospects.filter((prospect) => prospect.draftedByTeamId === selectedTeamId);
-  const available = prospects
+  const selected = draft.prospects.filter(
+    (prospect) => prospect.draftedByTeamId === selectedTeamId,
+  );
+  const available = draft.prospects
     .filter((prospect) => !prospect.draftedByTeamId)
     .sort(
       (left, right) =>
@@ -341,8 +381,25 @@ function AmateurDraftBoard({
         right.scoutingReport.overallRange.high - left.scoutingReport.overallRange.high,
     )
     .slice(0, 24);
-  const round = Math.floor((nextOverallPick - 1) / Math.max(1, teamCount)) + 1;
-  if (complete) {
+  const round = Math.floor((draft.nextOverallPick - 1) / Math.max(1, draft.order.length)) + 1;
+  const currentTeamId = draft.order[(draft.nextOverallPick - 1) % draft.order.length];
+  const currentTeam = teams.find((team) => team.id === currentTeamId);
+  const isUserTurn = currentTeamId === selectedTeamId;
+  const lastSelection = draft.selections.at(-1);
+  const lastProspect = lastSelection
+    ? draft.prospects.find((prospect) => prospect.playerId === lastSelection.playerId)
+    : undefined;
+  const lastTeam = lastSelection
+    ? teams.find((team) => team.id === lastSelection.teamId)
+    : undefined;
+
+  useEffect(() => {
+    if (draft.status !== 'IN_PROGRESS' || round > draft.directRounds || isUserTurn) return;
+    const timer = window.setTimeout(() => void onRevealCpuPick(), 950);
+    return () => window.clearTimeout(timer);
+  }, [draft.directRounds, draft.status, isUserTurn, onRevealCpuPick, round]);
+
+  if (draft.status === 'COMPLETE') {
     return (
       <div className="mt-5">
         <StageIntro
@@ -355,41 +412,105 @@ function AmateurDraftBoard({
       </div>
     );
   }
+
+  if (round > draft.directRounds) {
+    return (
+      <div className="mt-5">
+        <StageIntro
+          title="2라운드까지 순차 지명 완료"
+          body="이제 3~11라운드는 스카우트팀이 포지션 수요와 잠재력을 함께 계산해 한 번에 자동 처리합니다."
+        />
+        <button
+          type="button"
+          className="primary-action mt-3 w-full sm:w-auto"
+          onClick={() => void onAutoComplete()}
+        >
+          3~11라운드 자동 지명
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="mt-5">
       <StageIntro
-        title={`${round}라운드 우리 구단 지명`}
-        body="현재능력과 잠재력은 스카우트 추정 범위입니다. 내부 정답 능력치는 공개되지 않습니다. 2라운드 이후는 스카우트팀이 자동 진행합니다."
+        title={`${round}라운드 · ${draft.nextOverallPick}순위`}
+        body="1·2라운드는 구단별 지명이 한 팀씩 공개됩니다. 우리 차례에는 직접 고르고, 3라운드부터는 원하면 한 번에 자동 진행할 수 있습니다."
       />
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        {available.map((prospect) => (
-          <article key={prospect.playerId} className="person-card min-h-0">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[9px] font-black tracking-[0.12em] text-[#a13d2d]">
-                  {amateurOriginName(prospect)} · {personPositionName(prospect.position)}
-                </p>
-                <h3 className="mt-1 font-black">{prospect.displayName}</h3>
-              </div>
-              <span className="source-badge">예상 {prospect.projectedRound}R</span>
-            </div>
-            <p className="mt-2 text-xs leading-5 text-[#667085]">
-              {prospect.originLabel} · {prospect.age}세
-              <br />
-              현재 {prospect.scoutingReport.overallRange.low}–
-              {prospect.scoutingReport.overallRange.high} · 잠재 {prospect.potentialRange.low}–
-              {prospect.potentialRange.high}
+      <div className="mt-3 overflow-hidden rounded-2xl bg-[#172238] px-5 py-5 text-[#f7f3ea] shadow-[0_18px_40px_rgba(23,34,56,0.18)]">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-black tracking-[0.16em] text-[#e9b66f]">ON THE CLOCK</p>
+            <h3 className="mt-1 text-2xl font-black tracking-[-0.04em]">
+              {currentTeam?.shortName ?? '다음 구단'}
+            </h3>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-bold">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-[#e9b66f]" />
+            {isUserTurn ? '직접 지명' : '지명 검토 중'}
+          </span>
+        </div>
+        {lastSelection && lastProspect ? (
+          <div
+            key={lastSelection.overallPick}
+            className="draft-pick-reveal mt-4 border-t border-white/15 pt-4"
+          >
+            <p className="text-[10px] font-bold text-white/55">방금 전 지명</p>
+            <p className="mt-1 font-black">
+              {lastSelection.overallPick}순위 · {lastTeam?.shortName ?? 'CPU'} ·{' '}
+              {lastProspect.displayName}
             </p>
-            <button
-              type="button"
-              className="primary-action mt-3 w-full"
-              onClick={() => void onDraft(prospect.playerId)}
-            >
-              {round}라운드 지명
-            </button>
-          </article>
-        ))}
+            <p className="mt-1 text-xs text-white/60">
+              {personPositionName(lastProspect.position)} · {lastProspect.originLabel}
+            </p>
+          </div>
+        ) : (
+          <p className="mt-4 border-t border-white/15 pt-4 text-xs text-white/60">
+            첫 번째 지명이 곧 공개됩니다.
+          </p>
+        )}
       </div>
+
+      {isUserTurn ? (
+        <>
+          <p className="mt-4 text-xs font-bold text-[#667085]">
+            우리 차례입니다. 스카우트 추정 범위를 보고 한 명을 선택하세요.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            {available.map((prospect) => (
+              <article key={prospect.playerId} className="person-card min-h-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[9px] font-black tracking-[0.12em] text-[#a13d2d]">
+                      {amateurOriginName(prospect)} · {personPositionName(prospect.position)}
+                    </p>
+                    <h3 className="mt-1 font-black">{prospect.displayName}</h3>
+                  </div>
+                  <span className="source-badge">예상 {prospect.projectedRound}R</span>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-[#667085]">
+                  {prospect.originLabel} · {prospect.age}세
+                  <br />
+                  현재 {prospect.scoutingReport.overallRange.low}–
+                  {prospect.scoutingReport.overallRange.high} · 잠재 {prospect.potentialRange.low}–
+                  {prospect.potentialRange.high}
+                </p>
+                <button
+                  type="button"
+                  className="primary-action mt-3 w-full"
+                  onClick={() => void onDraft(prospect.playerId)}
+                >
+                  {round}라운드 지명
+                </button>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <p className="mt-3 rounded-xl bg-[#f7f3ea] px-4 py-3 text-xs text-[#667085]">
+          약 1초마다 다음 구단의 선택이 공개됩니다. 우리 차례가 오면 자동으로 멈춥니다.
+        </p>
+      )}
     </div>
   );
 }

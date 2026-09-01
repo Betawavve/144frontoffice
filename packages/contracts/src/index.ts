@@ -116,8 +116,8 @@ export function calibrateInitialPlayerContractsToSalaryReference(
       const player = playerById.get(contract.playerId);
       return (
         contract.kind === 'DOMESTIC' &&
-        contract.teamId === teamReference.teamId &&
         player !== undefined &&
+        (player.salaryReferenceTeamId ?? player.teamId) === teamReference.teamId &&
         !player.rookie
       );
     });
@@ -215,6 +215,27 @@ export function askingAnnualSalaryMillionsKrw(input: {
       ? 1 - Math.min(0.12, (input.profile.securityPreference / 100) * (input.years - 1) * 0.035)
       : 1;
   return roundToFive(market * salaryFactor * affinityFactor * securityDiscount);
+}
+
+export function domesticRenewalAskingAnnualSalaryMillionsKrw(input: {
+  readonly currentAnnualSalaryMillionsKrw: number;
+  readonly rating: PlayerTrueRating;
+  readonly profile: PlayerContractProfile;
+  readonly minimumAnnualSalaryMillionsKrw?: number;
+}): number {
+  const minimum = input.minimumAnnualSalaryMillionsKrw ?? 30;
+  const current = Math.max(minimum, input.currentAnnualSalaryMillionsKrw);
+  const market = marketAnnualSalaryMillionsKrw(input.rating);
+  const performanceAdjustment = clamp((input.rating.overall - 48) * 0.018, -0.25, 0.45);
+  const marketGap = clamp((market - current) / current, -1, 6);
+  const marketAdjustment = marketGap * 0.04;
+  const negotiationAdjustment = clamp((input.profile.salarySensitivity - 50) * 0.001, -0.025, 0.04);
+  const totalAdjustment = clamp(
+    performanceAdjustment + marketAdjustment + negotiationAdjustment,
+    -0.25,
+    0.6,
+  );
+  return Math.max(minimum, roundToFive(current * (1 + totalAdjustment)));
 }
 
 export function evaluatePlayerContractOffer(input: {

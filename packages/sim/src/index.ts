@@ -13,6 +13,7 @@ import type {
   GmContract,
   GmJobOffer,
   InjurySeverity,
+  KboFreeAgentReferenceSnapshot,
   KboSalaryReferenceSnapshot,
   KboSeasonRules,
   LeagueSnapshot,
@@ -22,6 +23,7 @@ import type {
   PlayerContractProfile,
   PlayerHealthState,
   PlayerId,
+  PlayerMarketScenarioSnapshot,
   PlayerScoutingReport,
   PlayerSimulationSeed,
   PlayerTrueRating,
@@ -50,6 +52,8 @@ import {
 } from './season-narrative';
 
 export {
+  advanceAmateurDraftPick,
+  autoCompleteAmateurDraft,
   createAmateurDraftState,
   selectAmateurProspect,
 } from './amateur-draft';
@@ -80,14 +84,16 @@ export {
 } from './manager-directives';
 export {
   acceptAllDomesticRenewalDemands,
+  acceptFreeAgentCounterOffer,
   advanceOffseasonStage,
   chooseSpringCampPlan,
   chooseStaffPlan,
   createOffseasonState,
+  declineFreeAgentCounterOffer,
   domesticRenewalQuote,
   freeAgentQuote,
+  releaseDomesticPlayer,
   selectSponsorOffer,
-  sendDomesticPlayerToFreeAgency,
   submitDomesticRenewalOffer,
   submitFreeAgentOffer,
 } from './offseason';
@@ -122,6 +128,8 @@ export function createNewGame(
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
   salaryReference?: KboSalaryReferenceSnapshot,
+  freeAgentReference?: KboFreeAgentReferenceSnapshot,
+  marketScenarios?: PlayerMarketScenarioSnapshot,
 ): GameState {
   if (!snapshot.teams.some((team) => team.id === selectedTeamId)) {
     throw new Error(`Unknown team: ${selectedTeamId}`);
@@ -212,6 +220,18 @@ export function createNewGame(
     weeklyEvents: [],
     tradeProposals: [],
     postingCases: [],
+    freeAgentEligibility:
+      freeAgentReference?.players.map((player) => ({
+        season: freeAgentReference.season,
+        playerId: player.playerId,
+        originalTeamId: player.originalTeamId,
+        displayName: player.displayName,
+        position: player.position,
+        sourceStatus: 'OFFICIAL',
+        sourceLabel: `${freeAgentReference.season} KBO FA 승인 선수`,
+        gameGenerated: false,
+      })) ?? [],
+    overseasMarketScenarios: [...(marketScenarios?.scenarios ?? [])],
     staffAppointments: [],
     seasonNarratives: [],
     seasonPhase: 'REGULAR_SEASON',
@@ -244,10 +264,12 @@ export function createNewGameFromStoveLeague(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.16.0',
+  gameVersion = '0.17.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
   salaryReference?: KboSalaryReferenceSnapshot,
+  freeAgentReference?: KboFreeAgentReferenceSnapshot,
+  marketScenarios?: PlayerMarketScenarioSnapshot,
 ): GameState {
   const targetSeason = snapshot.season;
   const priorSeason = targetSeason - 1;
@@ -261,6 +283,8 @@ export function createNewGameFromStoveLeague(
     registeredPlayers,
     seasonRules,
     salaryReference,
+    freeAgentReference,
+    marketScenarios,
   );
   const stoveState: GameState = {
     ...seeded,
@@ -326,6 +350,8 @@ export function ensureRegisteredPlayers(
   state: GameState,
   registeredPlayers: readonly PlayerSimulationSeed[],
   rules = state.seasonRules,
+  freeAgentReference?: KboFreeAgentReferenceSnapshot,
+  marketScenarios?: PlayerMarketScenarioSnapshot,
 ): GameState {
   const assignments = state.organizationAssignments ?? [];
   const playersById = new Map(registeredPlayers.map((player) => [player.playerId, player]));
@@ -444,6 +470,22 @@ export function ensureRegisteredPlayers(
     weeklyEvents: state.weeklyEvents ?? [],
     tradeProposals: state.tradeProposals ?? [],
     postingCases: state.postingCases ?? [],
+    freeAgentEligibility:
+      state.freeAgentEligibility ??
+      freeAgentReference?.players.map((player) => ({
+        season: freeAgentReference.season,
+        playerId: player.playerId,
+        originalTeamId: player.originalTeamId,
+        displayName: player.displayName,
+        position: player.position,
+        sourceStatus: 'OFFICIAL' as const,
+        sourceLabel: `${freeAgentReference.season} KBO FA 승인 선수`,
+        gameGenerated: false,
+      })) ??
+      [],
+    overseasMarketScenarios: state.overseasMarketScenarios ?? [
+      ...(marketScenarios?.scenarios ?? []),
+    ],
     staffAppointments: state.staffAppointments ?? [],
     futuresStandings:
       state.futuresStandings?.[0]?.season === state.season

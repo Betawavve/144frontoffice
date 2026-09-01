@@ -1,0 +1,28 @@
+{
+  "scenarios": [
+    {
+      "playerId": "kbo-2026-reg-kia-p-041",
+      "postingPriority": 100,
+      "guaranteedMlbOffer": true,
+      "basisLabel": "사용자 지정 게임 시나리오 · 미국 구단 관심",
+      "sourceStatus": "GAME_GENERATED",
+      "gameGenerated": true
+    },
+    {
+      "playerId": "kbo-2026-reg-doosan-p-001",
+      "postingPriority": 100,
+      "guaranteedMlbOffer": true,
+      "basisLabel": "사용자 지정 게임 시나리오 · 미국 구단 관심",
+      "sourceStatus": "GAME_GENERATED",
+      "gameGenerated": true
+    },
+    {
+      "playerId": "kbo-2026-reg-kiwoom-p-015",
+      "postingPriority": 100,
+      "guaranteedMlbOffer": true,
+      "basisLabel": "사용자 지정 게임 시나리오 · 미국 구단 관심",
+      "sourceStatus": "GAME_GENERATED",
+      "gameGenerated": true
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import {
   type ForeignScoutCandidate,
   type GameState,
   type GmJobOffer,
+  type KboFreeAgentReferenceSnapshot,
   type KboSalaryReferenceSnapshot,
   type KboSeasonRules,
   type LeagueSnapshot,
@@ -18,6 +19,7 @@ import {
   type PlayerContractProfileOverride,
   type PlayerHealthState,
   type PlayerId,
+  type PlayerMarketScenarioSnapshot,
   type PlayerPosition,
   type PlayerScoutingReport,
   type PlayerSimulationSeed,
@@ -40,22 +42,27 @@ import {
 } from '@fo144/save';
 import {
   acceptAllDomesticRenewalDemands,
+  acceptFreeAgentCounterOffer,
   acceptGmJobOffer,
   acceptTradeProposal,
+  advanceAmateurDraftPick,
   advanceOffseasonStage,
   advancePostingMarket,
   advanceWeek,
   approvePlayerReturn,
   assignPlayerToLevel,
+  autoCompleteAmateurDraft,
   chooseSpringCampPlan,
   chooseStaffPlan,
   createNewGameFromStoveLeague,
   decidePostingCase,
+  declineFreeAgentCounterOffer,
   ensureRegisteredPlayers,
   forceManagerDirective,
   nextSeasonNarrativeCheckpoint,
   type PostingDecision,
   rejectTradeProposal,
+  releaseDomesticPlayer,
   releaseForeignPlayer,
   requestBattingOrderOpinion,
   requestCallUp,
@@ -65,7 +72,6 @@ import {
   scoutForeignPlayerMarket,
   selectAmateurProspect,
   selectSponsorOffer,
-  sendDomesticPlayerToFreeAgency,
   startNextSeason,
   submitDomesticRenewalOffer,
   submitForeignRenewalOffer,
@@ -75,6 +81,8 @@ import {
 } from '@fo144/sim';
 import { type ChangeEvent, useEffect, useMemo, useRef, useState } from 'react';
 import contractProfileOverridesJson from '@/data/game/player-contract-profile-overrides.json';
+import marketScenariosJson from '@/data/game/player-market-scenarios.json';
+import freeAgentReferenceJson from '@/data/snapshots/kbo-2026-season-start/fa-2026.json';
 import salaryReferenceJson from '@/data/snapshots/kbo-2026-season-start/salaries.json';
 import FinancePanel from './finance-panel';
 import ForeignContractHub from './foreign-contract-hub';
@@ -87,9 +95,11 @@ import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.16.0');
+const build = createBuildIdentity('0.17.0');
 const repository = new LocalSaveRepository();
 const salaryReference = salaryReferenceJson as unknown as KboSalaryReferenceSnapshot;
+const freeAgentReference = freeAgentReferenceJson as unknown as KboFreeAgentReferenceSnapshot;
+const marketScenarios = marketScenariosJson as unknown as PlayerMarketScenarioSnapshot;
 
 interface GameClientProps {
   readonly snapshot: LeagueSnapshot;
@@ -120,6 +130,10 @@ export default function GameClient({
   blurbsSnapshot,
   baseRules,
 }: GameClientProps) {
+  const gamePeopleSnapshot = useMemo(
+    () => withSupplementalFaPeople(peopleSnapshot, freeAgentReference),
+    [peopleSnapshot],
+  );
   const [game, setGame] = useState<GameState>();
   const [gameView, setGameView] = useState<GameView>('HOME');
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(snapshot.teams[0].id);
@@ -144,8 +158,10 @@ export default function GameClient({
           setGame(
             ensureRegisteredPlayers(
               envelope.payload,
-              playerSeedsForLeague(peopleSnapshot),
+              playerSeedsForLeague(gamePeopleSnapshot, freeAgentReference),
               activeRules,
+              freeAgentReference,
+              marketScenarios,
             ),
           );
           setGameView(envelope.payload.seasonPhase === 'OFFSEASON' ? 'STOVE' : 'HOME');
@@ -169,7 +185,7 @@ export default function GameClient({
     return () => {
       active = false;
     };
-  }, [baseRules, peopleSnapshot]);
+  }, [baseRules, gamePeopleSnapshot]);
 
   const standings = useMemo(() => (game ? rankTeams(game) : []), [game]);
   const selectedTeam = game?.teams.find((team) => team.id === game.selectedTeamId);
@@ -184,8 +200,10 @@ export default function GameClient({
   );
   const selectedOrganization = useMemo(
     () =>
-      game ? peopleSnapshot.teams.find((team) => team.teamId === game.selectedTeamId) : undefined,
-    [game, peopleSnapshot],
+      game
+        ? gamePeopleSnapshot.teams.find((team) => team.teamId === game.selectedTeamId)
+        : undefined,
+    [game, gamePeopleSnapshot],
   );
   const assignmentByPlayerId = useMemo(
     () =>
@@ -215,7 +233,7 @@ export default function GameClient({
   }, [game]);
   const managerPlayerOptions = useMemo<ManagerPlayerOption[]>(() => {
     if (!game) return [];
-    const officialPlayers = peopleSnapshot.teams.flatMap((organization) =>
+    const officialPlayers = gamePeopleSnapshot.teams.flatMap((organization) =>
       organization.people.flatMap((person) =>
         person.kind === 'PLAYER' &&
         isPlayerPosition(person.role) &&
@@ -241,7 +259,7 @@ export default function GameClient({
         level: assignmentByPlayerId.get(player.playerId)?.level ?? ('REGISTERED' as const),
       }));
     return [...officialPlayers, ...generatedPlayers];
-  }, [assignmentByPlayerId, game, peopleSnapshot]);
+  }, [assignmentByPlayerId, game, gamePeopleSnapshot]);
   const rosterManagementPlayers = useMemo<RosterManagementPlayer[]>(
     () =>
       managerPlayerOptions.map((player) => {
@@ -295,7 +313,15 @@ export default function GameClient({
         identityResolution: 'SOURCE_POSITIONAL_PROVISIONAL',
         sourceLocator: { sheet: 'GAME_GENERATED', row: index + 1, column: 1 },
       }));
-    return [...selectedOrganization.people, ...generatedPeople].filter((person) => {
+    const officialPeople = gamePeopleSnapshot.teams.flatMap((organization) =>
+      organization.people.filter((person) =>
+        person.kind === 'PLAYER'
+          ? assignmentByPlayerId.get(person.id as unknown as PlayerId)?.teamId ===
+            selectedOrganization.teamId
+          : organization.teamId === selectedOrganization.teamId,
+      ),
+    );
+    return [...officialPeople, ...generatedPeople].filter((person) => {
       if (
         person.kind === 'PLAYER' &&
         assignmentByPlayerId.get(person.id as unknown as PlayerId)?.teamId !==
@@ -314,6 +340,7 @@ export default function GameClient({
   }, [
     assignmentByPlayerId,
     game?.generatedPlayers,
+    gamePeopleSnapshot,
     positionFilter,
     rosterQuery,
     rosterTab,
@@ -358,9 +385,11 @@ export default function GameClient({
       crypto.randomUUID(),
       crypto.randomUUID(),
       build.version,
-      playerSeedsForLeague(peopleSnapshot),
+      playerSeedsForLeague(gamePeopleSnapshot, freeAgentReference),
       baseRules,
       salaryReference,
+      freeAgentReference,
+      marketScenarios,
     );
     const persisted = await persist(nextGame, '첫 세이브 완료');
     if (persisted) {
@@ -568,6 +597,16 @@ export default function GameClient({
     );
   }
 
+  async function revealCpuDraftPick() {
+    if (!game) return;
+    await applyMarketChange(() => advanceAmateurDraftPick(game), '다음 구단 지명 공개 완료');
+  }
+
+  async function autoCompleteDraft() {
+    if (!game) return;
+    await applyMarketChange(() => autoCompleteAmateurDraft(game), '3라운드 이후 자동 지명 완료');
+  }
+
   async function renewDomestic(playerId: PlayerId, years: number, annualSalaryMillionsKrw: number) {
     if (!game) return;
     await applyMarketChange(
@@ -584,11 +623,11 @@ export default function GameClient({
     );
   }
 
-  async function sendPlayerToFa(playerId: PlayerId) {
+  async function releaseDomestic(playerId: PlayerId) {
     if (!game) return;
     await applyMarketChange(
-      () => sendDomesticPlayerToFreeAgency(game, playerId),
-      'FA 시장 이행 자동저장 완료',
+      () => releaseDomesticPlayer(game, playerId),
+      '보류선수 방출 자동저장 완료',
     );
   }
 
@@ -601,6 +640,22 @@ export default function GameClient({
     await applyMarketChange(
       () => submitFreeAgentOffer(game, playerId, years, annualSalaryMillionsKrw),
       'FA 협상 자동저장 완료',
+    );
+  }
+
+  async function acceptFaCounter(playerId: PlayerId) {
+    if (!game) return;
+    await applyMarketChange(
+      () => acceptFreeAgentCounterOffer(game, playerId),
+      'FA 역제안 수락 자동저장 완료',
+    );
+  }
+
+  async function declineFaCounter(playerId: PlayerId) {
+    if (!game) return;
+    await applyMarketChange(
+      () => declineFreeAgentCounterOffer(game, playerId),
+      'FA 역제안 거절 자동저장 완료',
     );
   }
 
@@ -727,8 +782,10 @@ export default function GameClient({
       await repository.save(envelope);
       const hydrated = ensureRegisteredPlayers(
         envelope.payload,
-        playerSeedsForLeague(peopleSnapshot),
+        playerSeedsForLeague(gamePeopleSnapshot, freeAgentReference),
         rulesForSeason(baseRules, envelope.payload.season),
+        freeAgentReference,
+        marketScenarios,
       );
       setGame(hydrated);
       setSaveStatus('가져온 세이브 저장 완료');
@@ -923,7 +980,7 @@ export default function GameClient({
                         key={`${fixture.date}-${fixture.homeTeamId}-${fixture.awayTeamId}`}
                         game={game}
                         fixture={fixture}
-                        peopleSnapshot={peopleSnapshot}
+                        peopleSnapshot={gamePeopleSnapshot}
                       />
                     ))
                   ) : (
@@ -1101,7 +1158,7 @@ export default function GameClient({
               {game.seasonPhase !== 'OFFSEASON' ? (
                 <MarketHub
                   game={game}
-                  peopleSnapshot={peopleSnapshot}
+                  peopleSnapshot={gamePeopleSnapshot}
                   onAcceptTrade={acceptTrade}
                   onRejectTrade={rejectTrade}
                   onProposeTrade={proposeTrade}
@@ -1137,7 +1194,7 @@ export default function GameClient({
               ) ? (
                 <ForeignContractHub
                   game={game}
-                  peopleSnapshot={peopleSnapshot}
+                  peopleSnapshot={gamePeopleSnapshot}
                   onRenew={renewForeignPlayer}
                   onRelease={releaseForeign}
                   onScout={scoutForeign}
@@ -1189,13 +1246,17 @@ export default function GameClient({
                 {game.career?.employmentStatus === 'EMPLOYED' ? (
                   <StoveLeagueHub
                     game={game}
-                    peopleSnapshot={peopleSnapshot}
+                    peopleSnapshot={gamePeopleSnapshot}
                     onAdvanceStage={advanceStoveStage}
                     onDraftProspect={draftAmateur}
+                    onRevealCpuDraftPick={revealCpuDraftPick}
+                    onAutoCompleteDraft={autoCompleteDraft}
                     onRenewDomestic={renewDomestic}
                     onRenewAllDomestic={renewAllDomestic}
-                    onSendToFa={sendPlayerToFa}
+                    onReleaseDomestic={releaseDomestic}
                     onOfferFa={offerFreeAgent}
+                    onAcceptFaCounter={acceptFaCounter}
+                    onDeclineFaCounter={declineFaCounter}
                     onChooseStaff={setStaffPlan}
                     onChooseSponsor={setSponsor}
                     onChooseCamp={setSpringCamp}
@@ -1205,7 +1266,7 @@ export default function GameClient({
                 {game.offseason?.stage === 'FOREIGN_PLAYERS' ? (
                   <ForeignContractHub
                     game={game}
-                    peopleSnapshot={peopleSnapshot}
+                    peopleSnapshot={gamePeopleSnapshot}
                     onRenew={renewForeignPlayer}
                     onRelease={releaseForeign}
                     onScout={scoutForeign}
@@ -1272,7 +1333,7 @@ export default function GameClient({
             </div>
 
             <div className="mt-4">
-              <FuturesLeaguePanel game={game} peopleSnapshot={peopleSnapshot} />
+              <FuturesLeaguePanel game={game} peopleSnapshot={gamePeopleSnapshot} />
             </div>
 
             <RosterManagementPanel
@@ -1915,17 +1976,26 @@ function recommendedWeeklyAction(game: GameState): (typeof WEEKLY_ACTIONS)[numbe
   return WEEKLY_ACTIONS.find((action) => action.id === recommendedId) ?? WEEKLY_ACTIONS[3];
 }
 
-function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationSeed[] {
+function playerSeedsForLeague(
+  peopleSnapshot: PeopleSnapshot,
+  freeAgents: KboFreeAgentReferenceSnapshot,
+): PlayerSimulationSeed[] {
   const overrides = contractProfileOverridesJson.profiles as Readonly<
     Record<string, PlayerContractProfileOverride>
   >;
+  const officialFaByPlayerId = new Map(
+    freeAgents.players.map((player) => [player.playerId, player]),
+  );
   return peopleSnapshot.teams.flatMap((team) =>
     team.people.flatMap((person) =>
       person.kind === 'PLAYER' && isPlayerPosition(person.role)
         ? [
             {
               playerId: person.id as unknown as PlayerId,
-              teamId: team.teamId,
+              teamId:
+                officialFaByPlayerId.get(person.id as unknown as PlayerId)?.originalTeamId ??
+                team.teamId,
+              salaryReferenceTeamId: team.teamId,
               position: person.role,
               displayName: person.displayName,
               rookie: person.tags.includes('ROOKIE'),
@@ -1940,6 +2010,52 @@ function playerSeedsForLeague(peopleSnapshot: PeopleSnapshot): PlayerSimulationS
         : [],
     ),
   );
+}
+
+function withSupplementalFaPeople(
+  peopleSnapshot: PeopleSnapshot,
+  freeAgents: KboFreeAgentReferenceSnapshot,
+): PeopleSnapshot {
+  const knownIds = new Set(
+    peopleSnapshot.teams.flatMap((team) =>
+      team.people.map((person) => person.id as unknown as string),
+    ),
+  );
+  const missingByTeam = new Map<TeamId, RegisteredPerson[]>();
+  for (const player of freeAgents.players) {
+    if (knownIds.has(player.playerId as unknown as string)) continue;
+    const additions = missingByTeam.get(player.originalTeamId) ?? [];
+    additions.push({
+      id: player.playerId as unknown as RegisteredPerson['id'],
+      teamId: player.originalTeamId,
+      kind: 'PLAYER',
+      displayName: player.displayName,
+      role: player.position,
+      rawNote: '2026 KBO FA 승인 명단 보완 인물',
+      tags: ['OTHER'],
+      sourceStatus: 'OFFICIAL',
+      identityResolution: 'SOURCE_POSITIONAL_PROVISIONAL',
+      sourceLocator: { sheet: 'FA-2026', row: additions.length + 1, column: 1 },
+    });
+    missingByTeam.set(player.originalTeamId, additions);
+  }
+  if (missingByTeam.size === 0) return peopleSnapshot;
+  return {
+    ...peopleSnapshot,
+    teams: peopleSnapshot.teams.map((team) => {
+      const additions = missingByTeam.get(team.teamId) ?? [];
+      if (additions.length === 0) return team;
+      return {
+        ...team,
+        declaredCounts: {
+          ...team.declaredCounts,
+          total: team.declaredCounts.total + additions.length,
+          players: team.declaredCounts.players + additions.length,
+        },
+        people: [...team.people, ...additions],
+      };
+    }),
+  };
 }
 
 function isPlayerPosition(role: RegisteredPerson['role']): role is PlayerPosition {

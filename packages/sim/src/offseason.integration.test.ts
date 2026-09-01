@@ -10,7 +10,10 @@ import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
   acceptAllDomesticRenewalDemands,
+  acceptFreeAgentCounterOffer,
+  advanceAmateurDraftPick,
   advanceOffseasonStage,
+  autoCompleteAmateurDraft,
   chooseSpringCampPlan,
   chooseStaffPlan,
   createNewGame,
@@ -19,11 +22,11 @@ import {
   domesticRenewalQuote,
   freeAgentQuote,
   nextSeasonNarrativeCheckpoint,
+  releaseDomesticPlayer,
   resolveSeasonNarrative,
   SeededPrng,
   selectAmateurProspect,
   selectSponsorOffer,
-  sendDomesticPlayerToFreeAgency,
   startNextSeason,
   submitDomesticRenewalOffer,
   submitFreeAgentOffer,
@@ -106,19 +109,19 @@ describe('stove league', () => {
     );
     expect(renewedDomestic).toHaveLength(35);
     expect(
-      renewedDomestic?.every(
+      renewedDomestic?.filter(
         (contract) => contract.startSeason === 2026 && contract.endSeason === 2026,
       ),
-    ).toBe(true);
+    ).toHaveLength(34);
     expect(
-      renewedOpening.contractDecisions?.slice(-35).every((decision) => decision.accepted),
+      renewedOpening.contractDecisions?.slice(-34).every((decision) => decision.accepted),
     ).toBe(true);
 
     const faMarket = advanceOffseasonStage(opening);
     expect(faMarket.offseason?.stage).toBe('FA_MARKET');
     expect(
       faMarket.offseason?.freeAgents.filter((entry) => entry.originalTeamId === ('a' as TeamId)),
-    ).toHaveLength(0);
+    ).toHaveLength(1);
     expect(
       faMarket.playerContracts?.filter(
         (contract) =>
@@ -127,7 +130,7 @@ describe('stove league', () => {
           contract.status === 'ACTIVE' &&
           contract.startSeason === 2026,
       ),
-    ).toHaveLength(35);
+    ).toHaveLength(34);
   });
 
   it('requires the full workflow and resolves renewal, FA, staff, sponsor, and camp decisions', () => {
@@ -140,14 +143,17 @@ describe('stove league', () => {
       seeds,
       rules,
     );
-    const selectedExpiring = 'a-player-0' as PlayerId;
+    const selectedExpiringA = 'a-player-0' as PlayerId;
+    const selectedExpiringB = 'a-player-1' as PlayerId;
     const externalExpiring = 'b-player-0' as PlayerId;
     let state: GameState = {
       ...created,
       seasonPhase: 'OFFSEASON',
       currentDate: '2026-11-20',
       playerContracts: created.playerContracts?.map((contract) =>
-        contract.playerId === selectedExpiring || contract.playerId === externalExpiring
+        contract.playerId === selectedExpiringA ||
+        contract.playerId === selectedExpiringB ||
+        contract.playerId === externalExpiring
           ? { ...contract, endSeason: 2026 }
           : contract,
       ),
@@ -156,11 +162,28 @@ describe('stove league', () => {
       ...state,
       offseason: createOffseasonState(state, SeededPrng.restore(state.rngState)),
     };
+    const selectedFa = state.offseason?.freeAgentEligibility.find(
+      (entry) => entry.originalTeamId === ('a' as TeamId),
+    )?.playerId;
+    if (!selectedFa) throw new Error('내부 FA 후보가 없습니다.');
+    const selectedExpiring =
+      selectedFa === selectedExpiringA ? selectedExpiringB : selectedExpiringA;
 
     expect(() => startNextSeason(state, rulesFor2027())).toThrow('재계약·FA');
     state = advanceOffseasonStage(state);
     expect(state.offseason?.stage).toBe('AMATEUR_DRAFT');
     while (state.offseason?.amateurDraft.status === 'IN_PROGRESS') {
+      const draft = state.offseason.amateurDraft;
+      const round = Math.floor((draft.nextOverallPick - 1) / draft.order.length) + 1;
+      if (round > draft.directRounds) {
+        state = autoCompleteAmateurDraft(state);
+        continue;
+      }
+      const currentTeamId = draft.order[(draft.nextOverallPick - 1) % draft.order.length];
+      if (currentTeamId !== state.selectedTeamId) {
+        state = advanceAmateurDraftPick(state);
+        continue;
+      }
       const prospect = state.offseason.amateurDraft.prospects.find(
         (entry) => !entry.draftedByTeamId,
       );
@@ -196,10 +219,13 @@ describe('stove league', () => {
         contract.playerId === released ? { ...contract, endSeason: 2026 } : contract,
       ),
     };
-    state = sendDomesticPlayerToFreeAgency(state, released);
+    state = releaseDomesticPlayer(state, released);
     state = advanceOffseasonStage(state);
     expect(state.offseason?.stage).toBe('FA_MARKET');
-    expect(state.offseason?.freeAgents.some((entry) => entry.playerId === released)).toBe(true);
+    expect(state.offseason?.freeAgents.some((entry) => entry.playerId === released)).toBe(false);
+    expect(state.organizationAssignments?.find((entry) => entry.playerId === released)?.level).toBe(
+      'FREE_AGENT',
+    );
 
     const externalCandidate = state.offseason?.freeAgents.find(
       (entry) => entry.originalTeamId !== state.selectedTeamId,
@@ -214,6 +240,21 @@ describe('stove league', () => {
       teamId: 'a',
       level: 'FUTURES',
     });
+
+    const counterCandidate = state.offseason?.freeAgents.find(
+      (entry) => entry.status === 'AVAILABLE' && entry.originalTeamId !== state.selectedTeamId,
+    );
+    if (!counterCandidate) throw new Error('역제안 테스트 FA 후보가 없습니다.');
+    const counterAsk = freeAgentQuote(state, counterCandidate.playerId, 2);
+    state = submitFreeAgentOffer(state, counterCandidate.playerId, 2, Math.round(counterAsk * 0.8));
+    expect(
+      state.offseason?.freeAgents.find((entry) => entry.playerId === counterCandidate.playerId)
+        ?.counterOffer,
+    ).toMatchObject({ status: 'PENDING' });
+    state = acceptFreeAgentCounterOffer(state, counterCandidate.playerId);
+    expect(
+      state.offseason?.freeAgents.find((entry) => entry.playerId === counterCandidate.playerId),
+    ).toMatchObject({ status: 'SIGNED', counterOffer: { status: 'ACCEPTED' } });
 
     state = advanceOffseasonStage(state);
     state = advanceOffseasonStage(state);

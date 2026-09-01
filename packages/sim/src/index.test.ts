@@ -11,10 +11,12 @@ import { describe, expect, it } from 'vitest';
 import rulesJson from '../../../data/rules/kbo-2026.json';
 import {
   acceptGmJobOffer,
+  advanceAmateurDraftPick,
   advanceOffseasonStage,
   advanceWeek,
   approvePlayerReturn,
   assignPlayerToLevel,
+  autoCompleteAmateurDraft,
   chooseSpringCampPlan,
   chooseStaffPlan,
   createNewGame,
@@ -430,7 +432,18 @@ function completeSeasonNarratives(state: GameState): GameState {
 function completeAmateurDraft(state: GameState): GameState {
   let next = state;
   while (next.offseason?.amateurDraft.status === 'IN_PROGRESS') {
-    const prospect = next.offseason.amateurDraft.prospects.find((entry) => !entry.draftedByTeamId);
+    const draft = next.offseason.amateurDraft;
+    const round = Math.floor((draft.nextOverallPick - 1) / draft.order.length) + 1;
+    if (round > draft.directRounds) {
+      next = autoCompleteAmateurDraft(next);
+      continue;
+    }
+    const currentTeamId = draft.order[(draft.nextOverallPick - 1) % draft.order.length];
+    if (currentTeamId !== next.selectedTeamId) {
+      next = advanceAmateurDraftPick(next);
+      continue;
+    }
+    const prospect = draft.prospects.find((entry) => !entry.draftedByTeamId);
     if (!prospect) throw new Error('테스트 신인 후보가 없습니다.');
     next = selectAmateurProspect(next, prospect.playerId);
   }

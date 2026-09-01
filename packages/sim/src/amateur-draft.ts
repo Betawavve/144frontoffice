@@ -81,7 +81,7 @@ export function createAmateurDraftState(state: GameState, random: RandomSource):
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
   };
-  return advanceCpuSelections(draft, state.selectedTeamId);
+  return draft;
 }
 
 export function selectAmateurProspect(state: GameState, playerId: PlayerId): GameState {
@@ -100,13 +100,12 @@ export function selectAmateurProspect(state: GameState, playerId: PlayerId): Gam
   );
   if (!prospect) throw new Error('현재 지명 가능한 신인 후보가 아닙니다.');
   makeSelection(draft, prospect, state.selectedTeamId, false);
-  const advanced = advanceCpuSelections(draft, state.selectedTeamId);
   const next: GameState = {
     ...state,
-    offseason: { ...state.offseason, amateurDraft: advanced },
+    offseason: { ...state.offseason, amateurDraft: draft },
     reports: [
       {
-        id: `draft-selection:${state.season}:${advanced.selections.length}:${playerId}`,
+        id: `draft-selection:${state.season}:${draft.selections.length}:${playerId}`,
         category: 'DEVELOPMENT',
         severity: 'ACTION',
         title: `${round}라운드 신인 지명 완료`,
@@ -116,14 +115,52 @@ export function selectAmateurProspect(state: GameState, playerId: PlayerId): Gam
       ...state.reports,
     ].slice(0, 6),
   };
-  return advanced.status === 'COMPLETE' ? finalizeDraft(next) : next;
+  return next;
 }
 
-function advanceCpuSelections(draft: AmateurDraftState, selectedTeamId: TeamId): AmateurDraftState {
+export function advanceAmateurDraftPick(state: GameState): GameState {
+  if (state.seasonPhase !== 'OFFSEASON' || state.offseason?.stage !== 'AMATEUR_DRAFT') {
+    throw new Error('신인드래프트 단계에서만 CPU 지명을 진행할 수 있습니다.');
+  }
+  const draft = cloneDraft(state.offseason.amateurDraft);
+  if (draft.status !== 'IN_PROGRESS') throw new Error('이번 시즌 신인드래프트가 종료됐습니다.');
+  const teamId = teamForPick(draft, draft.nextOverallPick);
+  const round = roundForPick(draft, draft.nextOverallPick);
+  if (round > draft.directRounds) throw new Error('3라운드부터는 일괄 자동 지명을 사용하세요.');
+  if (teamId === state.selectedTeamId) throw new Error('현재 우리 구단의 직접 지명 순서입니다.');
+  const prospect = bestAvailableProspect(draft, teamId);
+  if (!prospect) throw new Error('지명 가능한 신인 후보가 없습니다.');
+  makeSelection(draft, prospect, teamId, true);
+  const teamName = state.teams.find((team) => team.id === teamId)?.shortName ?? teamId;
+  const next: GameState = {
+    ...state,
+    offseason: { ...state.offseason, amateurDraft: draft },
+    reports: [
+      {
+        id: `draft-cpu-pick:${state.season}:${draft.selections.length}:${prospect.playerId}`,
+        category: 'DEVELOPMENT',
+        severity: 'INFO',
+        title: `${teamName} ${round}라운드 지명`,
+        body: `${draft.selections.at(-1)?.overallPick}순위로 ${prospect.displayName} 선수를 지명했습니다.`,
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...state.reports,
+    ].slice(0, 6),
+  };
+  return next;
+}
+
+export function autoCompleteAmateurDraft(state: GameState): GameState {
+  if (state.seasonPhase !== 'OFFSEASON' || state.offseason?.stage !== 'AMATEUR_DRAFT') {
+    throw new Error('신인드래프트 단계에서만 자동 지명을 진행할 수 있습니다.');
+  }
+  const draft = cloneDraft(state.offseason.amateurDraft);
+  if (draft.status !== 'IN_PROGRESS') return state;
+  if (roundForPick(draft, draft.nextOverallPick) <= draft.directRounds) {
+    throw new Error('1·2라운드 순차 지명을 먼저 마쳐야 합니다.');
+  }
   while (draft.nextOverallPick <= draft.order.length * draft.totalRounds) {
     const teamId = teamForPick(draft, draft.nextOverallPick);
-    const round = roundForPick(draft, draft.nextOverallPick);
-    if (teamId === selectedTeamId && round <= draft.directRounds) break;
     const prospect = bestAvailableProspect(draft, teamId);
     if (!prospect) break;
     makeSelection(draft, prospect, teamId, true);
@@ -131,7 +168,11 @@ function advanceCpuSelections(draft: AmateurDraftState, selectedTeamId: TeamId):
   if (draft.nextOverallPick > draft.order.length * draft.totalRounds) {
     draft.status = 'COMPLETE';
   }
-  return draft;
+  const next: GameState = {
+    ...state,
+    offseason: { ...state.offseason, amateurDraft: draft },
+  };
+  return draft.status === 'COMPLETE' ? finalizeDraft(next) : next;
 }
 
 function makeSelection(
@@ -222,7 +263,7 @@ function finalizeDraft(state: GameState): GameState {
       teamId: selection.teamId,
       kind: 'DOMESTIC',
       startSeason: draft.season + 1,
-      endSeason: draft.season + 3,
+      endSeason: draft.season + 1,
       annualSalaryMillionsKrw: Math.max(30, 120 - selection.round * 7),
       promisedRole: expectedRole(rating),
       status: 'ACTIVE',
@@ -294,7 +335,10 @@ function trimRosters(
     );
     const excess = Math.max(0, registered.length - rosterLimit);
     const candidates = registered
-      .filter((assignment) => !draftedPlayerIds.has(assignment.playerId))
+      .filter(
+        (assignment) =>
+          !draftedPlayerIds.has(assignment.playerId) && assignment.level !== 'KBO_ACTIVE',
+      )
       .sort(
         (left, right) =>
           (ratings.get(left.playerId)?.overall ?? 20) -

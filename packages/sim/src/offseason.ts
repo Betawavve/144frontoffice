@@ -1,10 +1,12 @@
 import {
   askingAnnualSalaryMillionsKrw,
+  domesticRenewalAskingAnnualSalaryMillionsKrw,
   evaluatePlayerContractOffer,
   expectedRole,
   marketAnnualSalaryMillionsKrw,
 } from '@fo144/contracts';
 import type {
+  FreeAgentEligibility,
   FreeAgentMarketEntry,
   GameGeneratedReport,
   GameState,
@@ -44,6 +46,7 @@ export function createOffseasonState(state: GameState, random: RandomSource): Of
     teamId: state.selectedTeamId,
     stage: 'ROSTER_REVIEW',
     completedStages: [],
+    freeAgentEligibility: createFreeAgentEligibility(state),
     freeAgents: [],
     externalFaSignings: 0,
     amateurDraft: createAmateurDraftState(state, random),
@@ -107,18 +110,22 @@ export function submitDomesticRenewalOffer(
   if (!Number.isFinite(annualSalaryMillionsKrw) || annualSalaryMillionsKrw <= 0) {
     throw new Error('재계약 연봉은 0보다 커야 합니다.');
   }
+  if (offseason.freeAgentEligibility.some((entry) => entry.playerId === playerId)) {
+    throw new Error('FA 승인 선수는 국내 재계약이 아니라 FA 시장에서 협상해야 합니다.');
+  }
   const current = requireExpiringDomesticContract(state, playerId);
-  const attempts = (state.contractOffers ?? []).filter(
-    (offer) =>
-      offer.playerId === playerId &&
-      offer.type === 'RENEWAL' &&
-      offer.offeredSeason === state.season,
-  ).length;
-  if (attempts >= 3) throw new Error('이 선수와의 재계약 협상 3회를 모두 사용했습니다.');
   const rating = requireRating(state, playerId);
   const profile = requireProfile(state, playerId);
+  const asking = domesticRenewalAskingAnnualSalaryMillionsKrw({
+    currentAnnualSalaryMillionsKrw: current.annualSalaryMillionsKrw,
+    rating,
+    profile,
+  });
+  if (annualSalaryMillionsKrw < asking) {
+    throw new Error(`보류선수 1년 재계약 요구액 ${formatMillions(asking)} 이상이 필요합니다.`);
+  }
   const offer: PlayerContractOffer = {
-    id: `domestic-renewal:${state.season}:${playerId}:${attempts + 1}`,
+    id: `domestic-renewal:${state.season}:${playerId}:reserve-rights`,
     playerId,
     teamId: state.selectedTeamId,
     type: 'RENEWAL',
@@ -130,41 +137,41 @@ export function submitDomesticRenewalOffer(
     sourceStatus: 'GAME_GENERATED',
     gameGenerated: true,
   };
-  const random = SeededPrng.restore(state.rngState);
-  const decision = evaluatePlayerContractOffer({
-    offer,
-    rating,
-    profile,
-    random,
+  const decision: PlayerContractDecision = {
+    offerId: offer.id,
+    playerId,
+    accepted: true,
+    decisionScore: 100,
+    requiredScore: 100,
+    marketAnnualSalaryMillionsKrw: marketAnnualSalaryMillionsKrw(rating),
+    askingAnnualSalaryMillionsKrw: asking,
+    reasons: ['보류권 적용 1년 재계약', '선수 요구액 충족'],
     decidedDate: state.currentDate,
-  });
-  const renewed: PlayerContract | undefined = decision.accepted
-    ? {
-        id: `player-contract:${offseason.nextSeason}:${playerId}:renewal`,
-        playerId,
-        teamId: state.selectedTeamId,
-        kind: 'DOMESTIC',
-        startSeason: offseason.nextSeason,
-        endSeason: offseason.nextSeason + years - 1,
-        annualSalaryMillionsKrw,
-        salarySourceStatus: 'GAME_GENERATED',
-        salarySourceLabel: '스토브리그 선수 요구액 협상',
-        promisedRole: offer.promisedRole,
-        status: 'ACTIVE',
-        sourceStatus: 'GAME_GENERATED',
-        gameGenerated: true,
-      }
-    : undefined;
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  };
+  const renewed: PlayerContract = {
+    id: `player-contract:${offseason.nextSeason}:${playerId}:renewal`,
+    playerId,
+    teamId: state.selectedTeamId,
+    kind: 'DOMESTIC',
+    startSeason: offseason.nextSeason,
+    endSeason: offseason.nextSeason,
+    annualSalaryMillionsKrw,
+    salarySourceStatus: 'GAME_GENERATED',
+    salarySourceLabel: '보류권 적용 1년 연봉 재계약',
+    promisedRole: offer.promisedRole,
+    status: 'ACTIVE',
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  };
   return {
     ...state,
-    rngState: random.state,
     playerContracts: [
       ...(state.playerContracts ?? []).map((contract) =>
-        decision.accepted && contract.id === current.id
-          ? { ...contract, status: 'EXPIRED' as const }
-          : contract,
+        contract.id === current.id ? { ...contract, status: 'EXPIRED' as const } : contract,
       ),
-      ...(renewed ? [renewed] : []),
+      renewed,
     ],
     contractOffers: [...(state.contractOffers ?? []), offer],
     contractDecisions: [...(state.contractDecisions ?? []), decision],
@@ -172,11 +179,9 @@ export function submitDomesticRenewalOffer(
       {
         id: `domestic-renewal-result:${offer.id}`,
         category: 'ROSTER',
-        severity: decision.accepted ? 'ACTION' : 'INFO',
-        title: decision.accepted ? '국내 선수 재계약 합의' : '국내 선수 재계약 거절',
-        body: decision.accepted
-          ? `${years}년·연평균 ${formatMillions(annualSalaryMillionsKrw)} 조건으로 합의했습니다.`
-          : `${formatMillions(annualSalaryMillionsKrw)} 제안을 거절했습니다. ${decision.reasons.join(' · ')}`,
+        severity: 'ACTION',
+        title: '보류선수 1년 재계약 완료',
+        body: `기존 ${formatMillions(current.annualSalaryMillionsKrw)}에서 ${formatMillions(annualSalaryMillionsKrw)}으로 다음 시즌 연봉을 정했습니다.`,
         gameGenerated: true,
       } satisfies GameGeneratedReport,
       ...state.reports,
@@ -186,12 +191,15 @@ export function submitDomesticRenewalOffer(
 
 export function domesticRenewalQuote(state: GameState, playerId: PlayerId, years: number): number {
   if (years !== 1) throw new Error('비FA 국내 선수 재계약은 1년 계약만 가능합니다.');
-  requireExpiringDomesticContract(state, playerId);
-  return askingAnnualSalaryMillionsKrw({
+  const offseason = requireStage(state, 'DOMESTIC_RENEWALS');
+  if (offseason.freeAgentEligibility.some((entry) => entry.playerId === playerId)) {
+    throw new Error('FA 승인 선수는 FA 시장에서 협상해야 합니다.');
+  }
+  const current = requireExpiringDomesticContract(state, playerId);
+  return domesticRenewalAskingAnnualSalaryMillionsKrw({
+    currentAnnualSalaryMillionsKrw: current.annualSalaryMillionsKrw,
     rating: requireRating(state, playerId),
     profile: requireProfile(state, playerId),
-    teamId: state.selectedTeamId,
-    years,
   });
 }
 
@@ -202,7 +210,8 @@ export function acceptAllDomesticRenewalDemands(state: GameState): GameState {
       contract.teamId === state.selectedTeamId &&
       contract.kind === 'DOMESTIC' &&
       contract.status === 'ACTIVE' &&
-      contract.endSeason <= state.season,
+      contract.endSeason <= state.season &&
+      !offseason.freeAgentEligibility.some((entry) => entry.playerId === contract.playerId),
   );
   if (expiring.length === 0) return state;
 
@@ -212,11 +221,10 @@ export function acceptAllDomesticRenewalDemands(state: GameState): GameState {
   for (const current of expiring) {
     const rating = requireRating(state, current.playerId);
     const profile = requireProfile(state, current.playerId);
-    const asking = askingAnnualSalaryMillionsKrw({
+    const asking = domesticRenewalAskingAnnualSalaryMillionsKrw({
+      currentAnnualSalaryMillionsKrw: current.annualSalaryMillionsKrw,
       rating,
       profile,
-      teamId: state.selectedTeamId,
-      years: 1,
     });
     const offer: PlayerContractOffer = {
       id: `domestic-renewal:${state.season}:${current.playerId}:accept-demand`,
@@ -254,7 +262,7 @@ export function acceptAllDomesticRenewalDemands(state: GameState): GameState {
       endSeason: offseason.nextSeason,
       annualSalaryMillionsKrw: asking,
       salarySourceStatus: 'GAME_GENERATED',
-      salarySourceLabel: '스토브리그 선수 요구액 일괄 수용',
+      salarySourceLabel: '보류권 적용 1년 연봉 일괄 재계약',
       promisedRole: offer.promisedRole,
       status: 'ACTIVE',
       sourceStatus: 'GAME_GENERATED',
@@ -292,11 +300,17 @@ export function acceptAllDomesticRenewalDemands(state: GameState): GameState {
   };
 }
 
-export function sendDomesticPlayerToFreeAgency(state: GameState, playerId: PlayerId): GameState {
-  requireStage(state, 'DOMESTIC_RENEWALS');
-  requireExpiringDomesticContract(state, playerId);
+export function releaseDomesticPlayer(state: GameState, playerId: PlayerId): GameState {
+  const offseason = requireStage(state, 'DOMESTIC_RENEWALS');
+  if (offseason.freeAgentEligibility.some((entry) => entry.playerId === playerId)) {
+    throw new Error('FA 승인 선수는 방출 대상이 아니라 FA 시장으로 자동 이동합니다.');
+  }
+  const current = requireExpiringDomesticContract(state, playerId);
   return {
     ...state,
+    playerContracts: state.playerContracts?.map((contract) =>
+      contract.id === current.id ? { ...contract, status: 'RELEASED' as const } : contract,
+    ),
     organizationAssignments: state.organizationAssignments?.map((assignment) =>
       assignment.playerId === playerId
         ? {
@@ -310,11 +324,11 @@ export function sendDomesticPlayerToFreeAgency(state: GameState, playerId: Playe
     ),
     reports: [
       {
-        id: `domestic-fa-release:${state.season}:${playerId}`,
+        id: `domestic-release:${state.season}:${playerId}`,
         category: 'ROSTER',
         severity: 'ACTION',
-        title: '선수를 FA 시장으로 보냄',
-        body: '보류선수 재계약을 종료하고 공개 FA 시장에서 다시 경쟁할 수 있도록 했습니다.',
+        title: '보류선수 방출',
+        body: '1년 재계약을 체결하지 않고 보류권을 포기해 선수단에서 방출했습니다. KBO FA 승인 선수 시장과는 별도 처리됩니다.',
         gameGenerated: true,
       } satisfies GameGeneratedReport,
       ...state.reports,
@@ -341,11 +355,15 @@ export function submitFreeAgentOffer(
   if (external && offseason.externalFaSignings >= limit) {
     throw new Error(`외부 FA 영입 한도 ${limit}명을 모두 사용했습니다.`);
   }
-  if (entry.attempts >= 3) throw new Error('이 FA 선수와의 협상 3회를 모두 사용했습니다.');
+  if (entry.attempts >= 1)
+    throw new Error('최초 제안은 한 번만 가능합니다. 선수 역제안을 확인하세요.');
+  if (entry.counterOffer?.status === 'PENDING') {
+    throw new Error('선수의 역제안에 먼저 답해야 합니다.');
+  }
   const rating = requireRating(state, playerId);
   const profile = requireProfile(state, playerId);
   const offer: PlayerContractOffer = {
-    id: `fa-offer:${offseason.nextSeason}:${playerId}:${entry.attempts + 1}`,
+    id: `fa-offer:${offseason.nextSeason}:${playerId}:initial`,
     playerId,
     teamId: state.selectedTeamId,
     type: 'FA',
@@ -365,103 +383,164 @@ export function submitFreeAgentOffer(
     random,
     decidedDate: state.currentDate,
   });
-  const signedContract: PlayerContract | undefined = decision.accepted
-    ? {
-        id: `player-contract:${offseason.nextSeason}:${playerId}:fa`,
-        playerId,
+  if (decision.accepted) {
+    return completeUserFreeAgentSigning({
+      state,
+      offseason,
+      entry,
+      offer,
+      decision,
+      years,
+      annualSalaryMillionsKrw,
+      random,
+      resultLabel: '최초 제안 수락',
+    });
+  }
+  const offerRatio = annualSalaryMillionsKrw / Math.max(1, decision.askingAnnualSalaryMillionsKrw);
+  const willCounter = offerRatio >= 0.72 || decision.decisionScore >= decision.requiredScore - 14;
+  const counterYears = Math.min(
+    6,
+    Math.max(
+      years,
+      profile.securityPreference >= 65 ? 3 : profile.securityPreference >= 48 ? 2 : 1,
+    ),
+  );
+  const counterSalary = roundToFive(
+    Math.max(
+      decision.askingAnnualSalaryMillionsKrw,
+      askingAnnualSalaryMillionsKrw({
+        rating,
+        profile,
         teamId: state.selectedTeamId,
-        kind: 'DOMESTIC',
-        startSeason: offseason.nextSeason,
-        endSeason: offseason.nextSeason + years - 1,
-        annualSalaryMillionsKrw,
-        salarySourceStatus: 'GAME_GENERATED',
-        salarySourceLabel: 'FA 공개시장 협상',
-        promisedRole: offer.promisedRole,
-        status: 'ACTIVE',
-        sourceStatus: 'GAME_GENERATED',
-        gameGenerated: true,
-      }
-    : undefined;
-  const acquiredReport = decision.accepted
-    ? generateScoutingReport(
-        { ...rating, teamId: state.selectedTeamId },
-        {
-          organizationId: state.selectedTeamId,
-          observedAt: state.currentDate,
-          observationLevel: 'LIVE_SHORT',
-          evaluatorAbility: 62,
-          familiarity: 55,
-          observationCount: 6,
-        },
-        random,
-      )
-    : undefined;
+        years: counterYears,
+      }),
+    ),
+  );
   return {
     ...state,
     rngState: random.state,
     offseason: {
       ...offseason,
-      externalFaSignings: offseason.externalFaSignings + (decision.accepted && external ? 1 : 0),
       freeAgents: offseason.freeAgents.map((candidate) =>
         candidate.playerId === playerId
           ? {
               ...candidate,
-              attempts: candidate.attempts + 1,
+              attempts: 1,
               lastOfferId: offer.id,
-              status: decision.accepted
-                ? ('SIGNED' as const)
-                : candidate.attempts + 1 >= 3
-                  ? ('WITHDRAWN' as const)
-                  : candidate.status,
-              signingTeamId: decision.accepted ? state.selectedTeamId : undefined,
+              status: willCounter ? ('AVAILABLE' as const) : ('WITHDRAWN' as const),
+              counterOffer: willCounter
+                ? {
+                    years: counterYears,
+                    annualSalaryMillionsKrw: counterSalary,
+                    createdDate: state.currentDate,
+                    status: 'PENDING' as const,
+                    sourceStatus: 'GAME_GENERATED' as const,
+                    gameGenerated: true as const,
+                  }
+                : undefined,
             }
           : candidate,
       ),
     },
-    playerContracts: [
-      ...(state.playerContracts ?? []),
-      ...(signedContract ? [signedContract] : []),
-    ],
     contractOffers: [...(state.contractOffers ?? []), offer],
     contractDecisions: [...(state.contractDecisions ?? []), decision],
-    organizationAssignments: decision.accepted
-      ? state.organizationAssignments?.map((assignment) =>
-          assignment.playerId === playerId
-            ? {
-                ...assignment,
-                teamId: state.selectedTeamId,
-                level: 'FUTURES' as const,
-                effectiveDate: state.currentDate,
-                sourceStatus: 'GAME_GENERATED' as const,
-                gameGenerated: true,
-              }
-            : assignment,
-        )
-      : state.organizationAssignments,
-    playerHealth: decision.accepted
-      ? state.playerHealth?.map((health) =>
-          health.playerId === playerId ? { ...health, teamId: state.selectedTeamId } : health,
-        )
-      : state.playerHealth,
-    truePlayerRatings: decision.accepted
-      ? state.truePlayerRatings?.map((playerRating) =>
-          playerRating.playerId === playerId
-            ? { ...playerRating, teamId: state.selectedTeamId }
-            : playerRating,
-        )
-      : state.truePlayerRatings,
-    scoutingReports: acquiredReport
-      ? [...(state.scoutingReports ?? []), acquiredReport]
-      : state.scoutingReports,
     reports: [
       {
         id: `fa-result:${offer.id}`,
         category: 'ROSTER',
-        severity: decision.accepted ? 'ACTION' : 'INFO',
-        title: decision.accepted ? 'FA 계약 체결' : 'FA 제안 거절',
-        body: decision.accepted
-          ? `${years}년·연평균 ${formatMillions(annualSalaryMillionsKrw)}에 합의했습니다.`
-          : `${formatMillions(annualSalaryMillionsKrw)} 제안을 거절했습니다.`,
+        severity: willCounter ? 'ACTION' : 'INFO',
+        title: willCounter ? 'FA 선수 역제안 도착' : 'FA 제안 최종 거절',
+        body: willCounter
+          ? `${formatMillions(annualSalaryMillionsKrw)} 최초 제안은 거절했지만, ${counterYears}년·연 ${formatMillions(counterSalary)}으로 한 번 역제안했습니다.`
+          : `${formatMillions(annualSalaryMillionsKrw)} 최초 제안을 거절하고 협상을 종료했습니다.`,
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...state.reports,
+    ].slice(0, 6),
+  };
+}
+
+export function acceptFreeAgentCounterOffer(state: GameState, playerId: PlayerId): GameState {
+  const offseason = requireStage(state, 'FA_MARKET');
+  const entry = offseason.freeAgents.find((candidate) => candidate.playerId === playerId);
+  const counter = entry?.counterOffer;
+  if (!entry || entry.status !== 'AVAILABLE' || counter?.status !== 'PENDING') {
+    throw new Error('수락할 수 있는 FA 역제안이 없습니다.');
+  }
+  const external = entry.originalTeamId !== state.selectedTeamId;
+  const limit = state.seasonRules?.market.maxExternalFaSignings ?? 3;
+  if (external && offseason.externalFaSignings >= limit) {
+    throw new Error(`외부 FA 영입 한도 ${limit}명을 모두 사용했습니다.`);
+  }
+  const rating = requireRating(state, playerId);
+  const offer: PlayerContractOffer = {
+    id: `fa-counter:${offseason.nextSeason}:${playerId}`,
+    playerId,
+    teamId: state.selectedTeamId,
+    type: 'FA',
+    offeredSeason: state.season,
+    years: counter.years,
+    annualSalaryMillionsKrw: counter.annualSalaryMillionsKrw,
+    promisedRole: expectedRole(rating),
+    createdDate: state.currentDate,
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  };
+  const decision: PlayerContractDecision = {
+    offerId: offer.id,
+    playerId,
+    accepted: true,
+    decisionScore: 100,
+    requiredScore: 100,
+    marketAnnualSalaryMillionsKrw: marketAnnualSalaryMillionsKrw(rating),
+    askingAnnualSalaryMillionsKrw: counter.annualSalaryMillionsKrw,
+    reasons: ['선수 역제안 수락', '최종 합의'],
+    decidedDate: state.currentDate,
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  };
+  return completeUserFreeAgentSigning({
+    state,
+    offseason,
+    entry,
+    offer,
+    decision,
+    years: counter.years,
+    annualSalaryMillionsKrw: counter.annualSalaryMillionsKrw,
+    random: SeededPrng.restore(state.rngState),
+    resultLabel: '선수 역제안 수락',
+  });
+}
+
+export function declineFreeAgentCounterOffer(state: GameState, playerId: PlayerId): GameState {
+  const offseason = requireStage(state, 'FA_MARKET');
+  const entry = offseason.freeAgents.find((candidate) => candidate.playerId === playerId);
+  if (!entry || entry.counterOffer?.status !== 'PENDING') {
+    throw new Error('거절할 수 있는 FA 역제안이 없습니다.');
+  }
+  return {
+    ...state,
+    offseason: {
+      ...offseason,
+      freeAgents: offseason.freeAgents.map((candidate) =>
+        candidate.playerId === playerId
+          ? {
+              ...candidate,
+              status: 'WITHDRAWN' as const,
+              counterOffer: candidate.counterOffer
+                ? { ...candidate.counterOffer, status: 'DECLINED' as const }
+                : undefined,
+            }
+          : candidate,
+      ),
+    },
+    reports: [
+      {
+        id: `fa-counter-declined:${state.season}:${playerId}`,
+        category: 'ROSTER',
+        severity: 'INFO',
+        title: 'FA 역제안 거절',
+        body: '선수의 한 차례 역제안을 거절해 협상을 종료했습니다.',
         gameGenerated: true,
       } satisfies GameGeneratedReport,
       ...state.reports,
@@ -475,6 +554,7 @@ export function freeAgentQuote(state: GameState, playerId: PlayerId, years: numb
     (candidate) => candidate.playerId === playerId && candidate.status === 'AVAILABLE',
   );
   if (!entry) throw new Error('현재 협상 가능한 FA 선수가 아닙니다.');
+  if (entry.counterOffer?.status === 'PENDING') throw new Error('선수의 역제안에 먼저 답하세요.');
   return askingAnnualSalaryMillionsKrw({
     rating: requireRating(state, playerId),
     profile: requireProfile(state, playerId),
@@ -632,32 +712,21 @@ function openFreeAgentMarket(
           other.startSeason > state.season,
       ),
   );
-  const ratings = new Map(
-    state.truePlayerRatings?.map((rating) => [rating.playerId, rating]) ?? [],
+  const eligibilityByPlayerId = new Map(
+    offseason.freeAgentEligibility.map((entry) => [entry.playerId, entry]),
   );
-  const assignmentByPlayerId = new Map(
-    state.organizationAssignments?.map((assignment) => [assignment.playerId, assignment]) ?? [],
+  const marketContracts = expiring.filter((contract) =>
+    eligibilityByPlayerId.has(contract.playerId),
   );
-  const selectedReleased = expiring.filter(
-    (contract) =>
-      contract.teamId === state.selectedTeamId &&
-      assignmentByPlayerId.get(contract.playerId)?.level === 'FREE_AGENT',
-  );
-  const outsideCandidates = expiring
-    .filter((contract) => contract.teamId !== state.selectedTeamId)
-    .sort(
-      (left, right) =>
-        (ratings.get(right.playerId)?.overall ?? 20) - (ratings.get(left.playerId)?.overall ?? 20),
-    )
-    .slice(0, 24);
-  const marketContracts = [...selectedReleased, ...outsideCandidates];
   const marketIds = new Set(marketContracts.map((contract) => contract.playerId));
   const freeAgents: FreeAgentMarketEntry[] = marketContracts.map((contract) => {
     const rating = requireRating(state, contract.playerId);
     const profile = requireProfile(state, contract.playerId);
+    const eligibility = eligibilityByPlayerId.get(contract.playerId);
+    if (!eligibility) throw new Error('FA 자격 데이터를 찾을 수 없습니다.');
     return {
       playerId: contract.playerId,
-      originalTeamId: contract.teamId,
+      originalTeamId: eligibility.originalTeamId,
       status: 'AVAILABLE',
       askingAnnualSalaryMillionsKrw: askingAnnualSalaryMillionsKrw({
         rating,
@@ -666,6 +735,8 @@ function openFreeAgentMarket(
         years: 3,
       }),
       attempts: 0,
+      eligibilitySourceStatus: eligibility.sourceStatus,
+      eligibilityLabel: eligibility.sourceLabel,
       sourceStatus: 'GAME_GENERATED',
       gameGenerated: true,
     };
@@ -678,11 +749,10 @@ function openFreeAgentMarket(
   const aiExtensions: PlayerContract[] = expiring
     .filter((contract) => extendedIds.has(contract.playerId))
     .map((contract) => {
-      const annualSalaryMillionsKrw = askingAnnualSalaryMillionsKrw({
+      const annualSalaryMillionsKrw = domesticRenewalAskingAnnualSalaryMillionsKrw({
+        currentAnnualSalaryMillionsKrw: contract.annualSalaryMillionsKrw,
         rating: requireRating(state, contract.playerId),
         profile: requireProfile(state, contract.playerId),
-        teamId: contract.teamId,
-        years: 1,
       });
       return {
         ...contract,
@@ -691,7 +761,7 @@ function openFreeAgentMarket(
         endSeason: offseason.nextSeason,
         annualSalaryMillionsKrw,
         salarySourceStatus: 'GAME_GENERATED',
-        salarySourceLabel: '1년 재계약 요구안 자동 수락',
+        salarySourceLabel: 'CPU 단장 보류권 적용 1년 재계약',
         status: 'ACTIVE',
         sourceStatus: 'GAME_GENERATED',
         gameGenerated: true,
@@ -721,6 +791,167 @@ function openFreeAgentMarket(
       ),
     },
     offseason: { ...offseason, freeAgents },
+  };
+}
+
+function createFreeAgentEligibility(state: GameState): FreeAgentEligibility[] {
+  const nextSeason = state.season + 1;
+  const referenced = (state.freeAgentEligibility ?? []).filter(
+    (entry) => entry.season === nextSeason,
+  );
+  if (referenced.length > 0) return referenced.map((entry) => ({ ...entry }));
+
+  const activeDomestic = (state.playerContracts ?? []).filter(
+    (contract) =>
+      contract.kind === 'DOMESTIC' &&
+      contract.status === 'ACTIVE' &&
+      contract.endSeason <= state.season,
+  );
+  const recentFaPlayers = new Set(
+    (state.contractOffers ?? [])
+      .filter((offer) => offer.type === 'FA' && offer.offeredSeason >= state.season - 3)
+      .map((offer) => offer.playerId),
+  );
+  const eligibility: FreeAgentEligibility[] = [];
+  for (const team of state.teams) {
+    const teamContracts = activeDomestic.filter((contract) => contract.teamId === team.id);
+    const priorFa = teamContracts.filter((contract) => contract.signedAsFreeAgent);
+    const candidate = teamContracts
+      .filter((contract) => !recentFaPlayers.has(contract.playerId))
+      .sort(
+        (left, right) =>
+          requireRating(state, right.playerId).overall -
+            requireRating(state, left.playerId).overall ||
+          left.playerId.localeCompare(right.playerId),
+      )[0];
+    const selected = new Map(
+      [...priorFa, ...(candidate ? [candidate] : [])].map((contract) => [
+        contract.playerId,
+        contract,
+      ]),
+    );
+    for (const contract of selected.values()) {
+      if (requireRating(state, contract.playerId).overall < 50) continue;
+      eligibility.push({
+        season: nextSeason,
+        playerId: contract.playerId,
+        originalTeamId: contract.teamId,
+        sourceStatus: 'GAME_GENERATED',
+        sourceLabel: `${nextSeason} 게임 생성 FA 자격`,
+        gameGenerated: true,
+      });
+    }
+  }
+  return eligibility;
+}
+
+function completeUserFreeAgentSigning({
+  state,
+  offseason,
+  entry,
+  offer,
+  decision,
+  years,
+  annualSalaryMillionsKrw,
+  random,
+  resultLabel,
+}: {
+  readonly state: GameState;
+  readonly offseason: OffseasonState;
+  readonly entry: FreeAgentMarketEntry;
+  readonly offer: PlayerContractOffer;
+  readonly decision: PlayerContractDecision;
+  readonly years: number;
+  readonly annualSalaryMillionsKrw: number;
+  readonly random: SeededPrng;
+  readonly resultLabel: string;
+}): GameState {
+  const external = entry.originalTeamId !== state.selectedTeamId;
+  const rating = requireRating(state, entry.playerId);
+  const contract: PlayerContract = {
+    id: `player-contract:${offseason.nextSeason}:${entry.playerId}:fa`,
+    playerId: entry.playerId,
+    teamId: state.selectedTeamId,
+    kind: 'DOMESTIC',
+    startSeason: offseason.nextSeason,
+    endSeason: offseason.nextSeason + years - 1,
+    annualSalaryMillionsKrw,
+    salarySourceStatus: 'GAME_GENERATED',
+    salarySourceLabel: `FA 공개시장 협상 · ${resultLabel}`,
+    signedAsFreeAgent: true,
+    promisedRole: offer.promisedRole,
+    status: 'ACTIVE',
+    sourceStatus: 'GAME_GENERATED',
+    gameGenerated: true,
+  };
+  const acquiredReport = generateScoutingReport(
+    { ...rating, teamId: state.selectedTeamId },
+    {
+      organizationId: state.selectedTeamId,
+      observedAt: state.currentDate,
+      observationLevel: 'LIVE_SHORT',
+      evaluatorAbility: 62,
+      familiarity: 55,
+      observationCount: 6,
+    },
+    random,
+  );
+  return {
+    ...state,
+    rngState: random.state,
+    offseason: {
+      ...offseason,
+      externalFaSignings: offseason.externalFaSignings + (external ? 1 : 0),
+      freeAgents: offseason.freeAgents.map((candidate) =>
+        candidate.playerId === entry.playerId
+          ? {
+              ...candidate,
+              attempts: Math.max(1, candidate.attempts),
+              lastOfferId: offer.id,
+              status: 'SIGNED' as const,
+              signingTeamId: state.selectedTeamId,
+              counterOffer: candidate.counterOffer
+                ? { ...candidate.counterOffer, status: 'ACCEPTED' as const }
+                : undefined,
+            }
+          : candidate,
+      ),
+    },
+    playerContracts: [...(state.playerContracts ?? []), contract],
+    contractOffers: [...(state.contractOffers ?? []), offer],
+    contractDecisions: [...(state.contractDecisions ?? []), decision],
+    organizationAssignments: state.organizationAssignments?.map((assignment) =>
+      assignment.playerId === entry.playerId
+        ? {
+            ...assignment,
+            teamId: state.selectedTeamId,
+            level: 'FUTURES' as const,
+            effectiveDate: state.currentDate,
+            sourceStatus: 'GAME_GENERATED' as const,
+            gameGenerated: true,
+          }
+        : assignment,
+    ),
+    playerHealth: state.playerHealth?.map((health) =>
+      health.playerId === entry.playerId ? { ...health, teamId: state.selectedTeamId } : health,
+    ),
+    truePlayerRatings: state.truePlayerRatings?.map((playerRating) =>
+      playerRating.playerId === entry.playerId
+        ? { ...playerRating, teamId: state.selectedTeamId }
+        : playerRating,
+    ),
+    scoutingReports: [...(state.scoutingReports ?? []), acquiredReport],
+    reports: [
+      {
+        id: `fa-result:${offer.id}`,
+        category: 'ROSTER',
+        severity: 'ACTION',
+        title: 'FA 계약 체결',
+        body: `${resultLabel}으로 ${years}년·연평균 ${formatMillions(annualSalaryMillionsKrw)}에 합의했습니다.`,
+        gameGenerated: true,
+      } satisfies GameGeneratedReport,
+      ...state.reports,
+    ].slice(0, 6),
   };
 }
 
@@ -795,6 +1026,7 @@ function closeFreeAgentMarket(
         annualSalaryMillionsKrw: entry.askingAnnualSalaryMillionsKrw,
         salarySourceStatus: 'GAME_GENERATED',
         salarySourceLabel: 'FA 시장 AI 협상',
+        signedAsFreeAgent: true,
         promisedRole: expectedRole(requireRating(state, entry.playerId)),
         status: 'ACTIVE',
         sourceStatus: 'GAME_GENERATED',
@@ -966,4 +1198,8 @@ function clamp(value: number): number {
 
 function formatMillions(value: number): string {
   return `${(value / 100).toFixed(1)}억원`;
+}
+
+function roundToFive(value: number): number {
+  return Math.max(5, Math.round(value / 5) * 5);
 }
