@@ -78,6 +78,50 @@ describe('official 2026 registration pool game integration', () => {
           game.awayPlan?.lineupPlayerIds.length === 9,
       ),
     ).toBe(true);
+    const regularStats = next.playerSeasonStats?.filter(
+      (stat) => stat.season === 2026 && stat.scope === 'REGULAR_SEASON',
+    );
+    expect(regularStats?.length).toBeGreaterThan(100);
+    for (const team of league.teams) {
+      const teamStats = regularStats?.filter((stat) => stat.teamId === team.id) ?? [];
+      const gameHits = next.lastWeekGames.reduce(
+        (total, game) =>
+          total +
+          (game.homeTeamId === team.id ? (game.homeHits ?? 0) : 0) +
+          (game.awayTeamId === team.id ? (game.awayHits ?? 0) : 0),
+        0,
+      );
+      const gameRuns = next.lastWeekGames.reduce(
+        (total, game) =>
+          total +
+          (game.homeTeamId === team.id ? game.homeRuns : 0) +
+          (game.awayTeamId === team.id ? game.awayRuns : 0),
+        0,
+      );
+      expect(teamStats.reduce((total, stat) => total + stat.hits, 0)).toBe(gameHits);
+      expect(teamStats.reduce((total, stat) => total + stat.runsBattedIn, 0)).toBe(gameRuns);
+    }
+
+    const replayInitial = createNewGame(
+      league,
+      'lg' as TeamId,
+      'real-roster-integration',
+      'real-roster-save',
+      '0.7.0',
+      players,
+      rules,
+    );
+    const replayEvent = replayInitial.weeklyEvents?.find((entry) => entry.status === 'OPEN');
+    const replayPrepared = replayEvent
+      ? resolveWeeklyOfficeEvent(
+          replayInitial,
+          replayEvent.id,
+          (replayEvent.options.find((option) => !option.followUp) ?? replayEvent.options[0]).id,
+        )
+      : replayInitial;
+    expect(advanceWeek(replayPrepared, 'ALIGN', rules).playerSeasonStats).toEqual(
+      next.playerSeasonStats,
+    );
   });
 });
 

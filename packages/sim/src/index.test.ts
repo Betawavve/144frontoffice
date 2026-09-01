@@ -328,6 +328,12 @@ describe('recurring seasons and GM career', () => {
       'KOREAN_SERIES',
     ]);
     expect(state.postseason?.championTeamId).toBeDefined();
+    const postseasonStats = state.playerSeasonStats?.filter(
+      (stat) => stat.season === 2026 && stat.scope === 'POSTSEASON',
+    );
+    expect(postseasonStats?.length).toBeGreaterThan(0);
+    expect(postseasonStats?.some((stat) => stat.plateAppearances > 0)).toBe(true);
+    expect(postseasonStats?.some((stat) => stat.inningsOuts > 0)).toBe(true);
     expect(state.career).toMatchObject({ employmentStatus: 'FREE_AGENT' });
     expect(state.career?.history).toHaveLength(1);
 
@@ -347,6 +353,9 @@ describe('recurring seasons and GM career', () => {
       rulesetId: 'kbo-2027-inherited-from-2026',
     });
     expect(state.teams.every((team) => team.games === 0)).toBe(true);
+    expect(
+      state.playerSeasonStats?.some((stat) => stat.season === 2026 && stat.scope === 'POSTSEASON'),
+    ).toBe(true);
     expect(state.career?.history).toHaveLength(1);
 
     for (const completedSeason of [2027, 2028, 2029]) {

@@ -629,6 +629,36 @@ export interface SimulatedGame {
   readonly simulationModel?: 'PLAYER_RATINGS_V1';
 }
 
+export type PlayerStatScope = 'REGULAR_SEASON' | 'POSTSEASON';
+
+export interface PlayerSeasonStat {
+  readonly playerId: PlayerId;
+  teamId: TeamId;
+  readonly season: number;
+  readonly scope: PlayerStatScope;
+  games: number;
+  plateAppearances: number;
+  atBats: number;
+  hits: number;
+  homeRuns: number;
+  runsBattedIn: number;
+  walks: number;
+  strikeouts: number;
+  stolenBases: number;
+  pitchingAppearances: number;
+  gamesStarted: number;
+  wins: number;
+  losses: number;
+  saves: number;
+  inningsOuts: number;
+  hitsAllowed: number;
+  earnedRuns: number;
+  walksAllowed: number;
+  strikeoutsPitched: number;
+  readonly sourceStatus: 'GAME_GENERATED';
+  readonly gameGenerated: true;
+}
+
 export interface InningScore {
   readonly inning: number;
   readonly homeRuns: number;
@@ -1021,6 +1051,7 @@ export interface GameState {
   selectedTeamId: TeamId;
   teams: TeamState[];
   lastWeekGames: SimulatedGame[];
+  playerSeasonStats?: PlayerSeasonStat[];
   reports: GameGeneratedReport[];
   organizationAssignments?: OrganizationAssignment[];
   playerHealth?: PlayerHealthState[];

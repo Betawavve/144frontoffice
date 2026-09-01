@@ -22,6 +22,7 @@ import {
   type PlayerMarketScenarioSnapshot,
   type PlayerPosition,
   type PlayerScoutingReport,
+  type PlayerSeasonStat,
   type PlayerSimulationSeed,
   type PlayerUsageIntent,
   type RegisteredPerson,
@@ -87,6 +88,7 @@ import salaryReferenceJson from '@/data/snapshots/kbo-2026-season-start/salaries
 import FinancePanel from './finance-panel';
 import ForeignContractHub from './foreign-contract-hub';
 import FuturesLeaguePanel from './futures-league-panel';
+import LeagueRecordsPanel from './league-records-panel';
 import ManagerDirectivePanel, { type ManagerPlayerOption } from './manager-directive-panel';
 import MarketHub from './market-hub';
 import RosterManagementPanel, { type RosterManagementPlayer } from './roster-management-panel';
@@ -95,7 +97,7 @@ import StaffOfficePanel from './staff-office-panel';
 import StoveLeagueHub from './stove-league-hub';
 import WeeklyEventPanel from './weekly-event-panel';
 
-const build = createBuildIdentity('0.17.0');
+const build = createBuildIdentity('0.18.0');
 const repository = new LocalSaveRepository();
 const salaryReference = salaryReferenceJson as unknown as KboSalaryReferenceSnapshot;
 const freeAgentReference = freeAgentReferenceJson as unknown as KboFreeAgentReferenceSnapshot;
@@ -110,7 +112,7 @@ interface GameClientProps {
 
 type RosterTab = 'PLAYERS' | 'STAFF';
 type PositionFilter = 'ALL' | PlayerPosition;
-type GameView = 'HOME' | 'ROSTER' | 'MARKET' | 'FINANCE' | 'STOVE';
+type GameView = 'HOME' | 'LEAGUE' | 'ROSTER' | 'MARKET' | 'FINANCE' | 'STOVE';
 
 const GAME_VIEWS: readonly {
   readonly id: GameView;
@@ -118,6 +120,7 @@ const GAME_VIEWS: readonly {
   readonly description: string;
 }[] = [
   { id: 'HOME', label: '구단 홈', description: '주간 보고·경기 진행' },
+  { id: 'LEAGUE', label: '리그 기록실', description: '순위·타격·투수 기록' },
   { id: 'ROSTER', label: '선수단', description: '1군·2군·재활·기용' },
   { id: 'MARKET', label: '트레이드·계약', description: '거래·연장·외국인' },
   { id: 'FINANCE', label: '재정·구단', description: '예산·스태프·단장직' },
@@ -1007,6 +1010,8 @@ export default function GameClient({
             <div className="space-y-4">
               {game.postseason ? <PostseasonCard game={game} /> : null}
 
+              <LeagueRecordsPanel game={game} peopleSnapshot={gamePeopleSnapshot} compact />
+
               {narrativeCheckpoint?.type === 'PRESS_MIDSEASON' ? (
                 <SeasonNarrativePanel
                   game={game}
@@ -1145,6 +1150,10 @@ export default function GameClient({
               </div>
             </aside>
           </div>
+        ) : null}
+
+        {gameView === 'LEAGUE' ? (
+          <LeagueRecordsPanel game={game} peopleSnapshot={gamePeopleSnapshot} />
         ) : null}
 
         {gameView === 'MARKET' ? (
@@ -1479,6 +1488,14 @@ export default function GameClient({
                         ? activeContractByPlayerId.get(person.id as unknown as PlayerId)
                         : undefined
                     }
+                    stats={
+                      person.kind === 'PLAYER'
+                        ? (game.playerSeasonStats?.filter(
+                            (stat) => stat.playerId === (person.id as unknown as PlayerId),
+                          ) ?? [])
+                        : []
+                    }
+                    season={game.season}
                     onAssign={changePlayerLevel}
                     onApproveReturn={approveReturn}
                   />
@@ -1704,6 +1721,8 @@ function PersonCard({
   scoutingReport,
   contractProfile,
   playerContract,
+  stats,
+  season,
   onAssign,
   onApproveReturn,
 }: {
@@ -1714,6 +1733,8 @@ function PersonCard({
   readonly scoutingReport?: PlayerScoutingReport;
   readonly contractProfile?: PlayerContractProfile;
   readonly playerContract?: PlayerContract;
+  readonly stats: readonly PlayerSeasonStat[];
+  readonly season: number;
   readonly onAssign: (playerId: PlayerId, level: OrganizationLevel) => Promise<void>;
   readonly onApproveReturn: (playerId: PlayerId) => Promise<void>;
 }) {
@@ -1734,6 +1755,9 @@ function PersonCard({
       </div>
       {person.rawNote ? (
         <p className="mt-3 text-[10px] font-bold text-[#a13d2d]">{person.rawNote}</p>
+      ) : null}
+      {person.kind === 'PLAYER' ? (
+        <PlayerSeasonSummary stats={stats} season={season} position={person.role} />
       ) : null}
       {scoutingReport ? <PlayerRatingCard report={scoutingReport} /> : null}
       {contractProfile ? (
@@ -1796,6 +1820,80 @@ function PersonCard({
         </div>
       ) : null}
     </article>
+  );
+}
+
+function PlayerSeasonSummary({
+  stats,
+  season,
+  position,
+}: {
+  readonly stats: readonly PlayerSeasonStat[];
+  readonly season: number;
+  readonly position: RegisteredPerson['role'];
+}) {
+  const regularStats = stats.filter((stat) => stat.scope === 'REGULAR_SEASON');
+  const current = regularStats.find((stat) => stat.season === season);
+  const isPitcher = position === 'PITCHER';
+  const career = regularStats.reduce(
+    (total, stat) => ({
+      atBats: total.atBats + stat.atBats,
+      hits: total.hits + stat.hits,
+      homeRuns: total.homeRuns + stat.homeRuns,
+      runsBattedIn: total.runsBattedIn + stat.runsBattedIn,
+      stolenBases: total.stolenBases + stat.stolenBases,
+      wins: total.wins + stat.wins,
+      saves: total.saves + stat.saves,
+      inningsOuts: total.inningsOuts + stat.inningsOuts,
+      earnedRuns: total.earnedRuns + stat.earnedRuns,
+      strikeoutsPitched: total.strikeoutsPitched + stat.strikeoutsPitched,
+    }),
+    {
+      atBats: 0,
+      hits: 0,
+      homeRuns: 0,
+      runsBattedIn: 0,
+      stolenBases: 0,
+      wins: 0,
+      saves: 0,
+      inningsOuts: 0,
+      earnedRuns: 0,
+      strikeoutsPitched: 0,
+    },
+  );
+  const currentValues = isPitcher
+    ? [
+        ['W', current?.wins ?? 0],
+        ['ERA', formatPlayerEra(current?.earnedRuns ?? 0, current?.inningsOuts ?? 0)],
+        ['SO', current?.strikeoutsPitched ?? 0],
+        ['SV', current?.saves ?? 0],
+      ]
+    : [
+        ['AVG', formatPlayerAverage(current?.hits ?? 0, current?.atBats ?? 0)],
+        ['HR', current?.homeRuns ?? 0],
+        ['RBI', current?.runsBattedIn ?? 0],
+        ['SB', current?.stolenBases ?? 0],
+      ];
+  const careerLine = isPitcher
+    ? `통산 ${career.wins}승 · ERA ${formatPlayerEra(career.earnedRuns, career.inningsOuts)} · ${career.strikeoutsPitched}K`
+    : `통산 ${formatPlayerAverage(career.hits, career.atBats)} · ${career.homeRuns}HR · ${career.runsBattedIn}RBI`;
+
+  return (
+    <div className="player-stat-strip">
+      <div className="flex items-center justify-between gap-2">
+        <strong>{season} 정규시즌</strong>
+        <span>{current ? '경기 반영' : '개막 전'}</span>
+      </div>
+      <div className="mt-2 grid grid-cols-4 gap-1.5 text-center">
+        {currentValues.map(([label, value]) => (
+          <div key={label}>
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      <p>{careerLine}</p>
+    </div>
   );
 }
 
@@ -2139,6 +2237,14 @@ function formatGmSalary(millionsKrw: number): string {
 
 function formatPlayerSalary(millionsKrw: number): string {
   return `${(millionsKrw / 100).toFixed(1)}억원`;
+}
+
+function formatPlayerAverage(hits: number, atBats: number): string {
+  return (atBats > 0 ? hits / atBats : 0).toFixed(3).replace(/^0/, '');
+}
+
+function formatPlayerEra(earnedRuns: number, inningsOuts: number): string {
+  return (inningsOuts > 0 ? (earnedRuns * 27) / inningsOuts : 0).toFixed(2);
 }
 
 function ratingRangeMidpoint(range: PlayerScoutingReport['overallRange']): number {

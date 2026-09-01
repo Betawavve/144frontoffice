@@ -414,6 +414,70 @@ button {
   color: #8f3325;
 }
 
+.leader-card {
+  min-height: 12rem;
+  border: 1px solid rgba(23, 34, 56, 0.09);
+  border-radius: 1rem;
+  background: #faf8f3;
+  padding: 0.9rem;
+}
+
+.leader-card h3 {
+  font-size: 0.86rem;
+  font-weight: 900;
+}
+
+.leader-card > div > span {
+  color: #a13d2d;
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+.leader-rank {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  background: rgba(23, 34, 56, 0.08);
+  color: #667085;
+  font-size: 0.58rem;
+  font-weight: 900;
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 0.68rem;
+}
+
+.records-table th,
+.records-table td {
+  border-bottom: 1px solid rgba(23, 34, 56, 0.07);
+  padding: 0.52rem 0.36rem;
+  text-align: right;
+}
+
+.records-table th {
+  color: #8a92a0;
+  font-size: 0.58rem;
+}
+
+.records-table th:first-child,
+.records-table td:first-child {
+  text-align: left;
+}
+
+.records-table td:first-child {
+  max-width: 8rem;
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
 .result-pill {
   display: grid;
   width: 1.35rem;
@@ -476,6 +540,51 @@ button {
   padding: 1rem;
 }
 
+.player-stat-strip {
+  margin-top: 0.75rem;
+  border: 1px solid rgba(161, 61, 45, 0.14);
+  border-radius: 0.75rem;
+  background: rgba(161, 61, 45, 0.055);
+  padding: 0.7rem;
+  font-size: 0.6rem;
+}
+
+.player-stat-strip > div:first-child > strong {
+  color: #8f3325;
+  font-size: 0.64rem;
+}
+
+.player-stat-strip > div:first-child > span,
+.player-stat-strip > p {
+  color: #77808f;
+  font-weight: 700;
+}
+
+.player-stat-strip > div:nth-child(2) div {
+  border-radius: 0.45rem;
+  background: rgba(255, 255, 255, 0.68);
+  padding: 0.38rem 0.2rem;
+}
+
+.player-stat-strip > div:nth-child(2) span {
+  display: block;
+  color: #8a92a0;
+  font-size: 0.5rem;
+  font-weight: 900;
+}
+
+.player-stat-strip > div:nth-child(2) strong {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.72rem;
+}
+
+.player-stat-strip > p {
+  margin-top: 0.5rem;
+  border-top: 1px solid rgba(23, 34, 56, 0.06);
+  padding-top: 0.45rem;
+}
+
 .person-role,
 .source-badge {
   border-radius: 999px;
@@ -536,7 +645,7 @@ button {
 
 @media (max-width: 520px) {
   .office-nav-track {
-    min-width: 670px;
+    min-width: 805px;
   }
 
   .office-nav-item {

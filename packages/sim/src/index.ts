@@ -45,6 +45,7 @@ import { expireTemporaryForeignReplacements } from './foreign-market';
 import { createFuturesStandings, simulateFuturesWeek } from './futures-league';
 import { simulateRatingBasedGame } from './game-engine';
 import { createOffseasonState } from './offseason';
+import { recordPlayerStatsForGame } from './player-stats';
 import { SeededPrng } from './prng';
 import {
   assertMidseasonPressConferenceComplete,
@@ -189,6 +190,7 @@ export function createNewGame(
     selectedTeamId,
     teams,
     lastWeekGames: [],
+    playerSeasonStats: [],
     organizationAssignments: createInitialOrganizationAssignments(
       registeredPlayers,
       truePlayerRatings,
@@ -264,7 +266,7 @@ export function createNewGameFromStoveLeague(
   selectedTeamId: TeamId,
   seed: string,
   saveId: string,
-  gameVersion = '0.17.0',
+  gameVersion = '0.18.0',
   registeredPlayers: readonly PlayerSimulationSeed[] = [],
   seasonRules?: KboSeasonRules,
   salaryReference?: KboSalaryReferenceSnapshot,
@@ -505,6 +507,7 @@ export function ensureRegisteredPlayers(
     weeklyEvents: state.weeklyEvents ?? [],
     tradeProposals: state.tradeProposals ?? [],
     postingCases: state.postingCases ?? [],
+    playerSeasonStats: state.playerSeasonStats ?? [],
     freeAgentEligibility: hydratedFreeAgentEligibility,
     overseasMarketScenarios: state.overseasMarketScenarios ?? [
       ...(marketScenarios?.scenarios ?? []),
@@ -913,6 +916,7 @@ export function advanceWeek(
         rules.game.regularSeasonMaximumInnings,
       );
       recordRegularSeasonResult(home, away, game);
+      nextState.playerSeasonStats = recordPlayerStatsForGame(nextState, game, 'REGULAR_SEASON');
       games.push(game);
     }
   }
@@ -1439,6 +1443,7 @@ function advancePostseasonRound(
       prng,
     );
     series.games.push(game);
+    nextState.playerSeasonStats = recordPlayerStatsForGame(nextState, game, 'POSTSEASON');
     applyPostseasonResult(series, game);
     guard += 1;
   }
