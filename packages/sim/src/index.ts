@@ -451,6 +451,41 @@ export function ensureRegisteredPlayers(
         activeRules?.roster.activeRosterLimit ?? 29,
       )
     : combinedAssignments;
+  const hydratedFreeAgentEligibility =
+    state.freeAgentEligibility ??
+    freeAgentReference?.players.map((player) => ({
+      season: freeAgentReference.season,
+      playerId: player.playerId,
+      originalTeamId: player.originalTeamId,
+      displayName: player.displayName,
+      position: player.position,
+      sourceStatus: 'OFFICIAL' as const,
+      sourceLabel: `${freeAgentReference.season} KBO FA 승인 선수`,
+      gameGenerated: false,
+    })) ??
+    [];
+  const hydratedOffseason = state.offseason
+    ? {
+        ...state.offseason,
+        freeAgentEligibility:
+          state.offseason.freeAgentEligibility ??
+          hydratedFreeAgentEligibility.filter(
+            (entry) => entry.season === state.offseason?.nextSeason,
+          ),
+        freeAgents: (state.offseason.freeAgents ?? []).map((entry) => {
+          const eligibility = hydratedFreeAgentEligibility.find(
+            (candidate) => candidate.playerId === entry.playerId,
+          );
+          return {
+            ...entry,
+            eligibilitySourceStatus:
+              entry.eligibilitySourceStatus ?? eligibility?.sourceStatus ?? 'GAME_GENERATED',
+            eligibilityLabel:
+              entry.eligibilityLabel ?? eligibility?.sourceLabel ?? '기존 세이브 게임 생성 FA',
+          };
+        }),
+      }
+    : undefined;
 
   const hydratedState: GameState = {
     ...state,
@@ -470,19 +505,7 @@ export function ensureRegisteredPlayers(
     weeklyEvents: state.weeklyEvents ?? [],
     tradeProposals: state.tradeProposals ?? [],
     postingCases: state.postingCases ?? [],
-    freeAgentEligibility:
-      state.freeAgentEligibility ??
-      freeAgentReference?.players.map((player) => ({
-        season: freeAgentReference.season,
-        playerId: player.playerId,
-        originalTeamId: player.originalTeamId,
-        displayName: player.displayName,
-        position: player.position,
-        sourceStatus: 'OFFICIAL' as const,
-        sourceLabel: `${freeAgentReference.season} KBO FA 승인 선수`,
-        gameGenerated: false,
-      })) ??
-      [],
+    freeAgentEligibility: hydratedFreeAgentEligibility,
     overseasMarketScenarios: state.overseasMarketScenarios ?? [
       ...(marketScenarios?.scenarios ?? []),
     ],
@@ -494,7 +517,7 @@ export function ensureRegisteredPlayers(
     futuresPlayerStats:
       state.futuresPlayerStats?.filter((stat) => stat.season === state.season) ?? [],
     clubFinances: state.clubFinances ?? createClubFinances(state),
-    offseason: state.offseason,
+    offseason: hydratedOffseason,
     seasonPhase: state.seasonPhase ?? 'REGULAR_SEASON',
     seasonRules: activeRules,
     rulesetId: state.rulesetId ?? activeRules?.rulesetId,

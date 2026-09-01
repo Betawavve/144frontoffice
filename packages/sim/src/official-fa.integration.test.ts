@@ -11,7 +11,11 @@ import rulesJson from '../../../data/rules/kbo-2026.json';
 import faJson from '../../../data/snapshots/kbo-2026-season-start/fa-2026.json';
 import leagueJson from '../../../data/snapshots/kbo-2026-season-start/league.json';
 import peopleJson from '../../../data/snapshots/kbo-2026-season-start/people.json';
-import { advanceOffseasonStage, createNewGameFromStoveLeague } from './index';
+import {
+  advanceOffseasonStage,
+  createNewGameFromStoveLeague,
+  ensureRegisteredPlayers,
+} from './index';
 
 const rules = rulesJson as KboSeasonRules;
 const league = leagueJson as unknown as LeagueSnapshot;
@@ -46,6 +50,30 @@ describe('official 2026 KBO free-agent class', () => {
     expect(
       entries.find((entry) => entry.playerId === ('kbo-2026-reg-hanwha-p-037' as PlayerId)),
     ).toMatchObject({ originalTeamId: 'kt' });
+  });
+
+  it('hydrates the official eligibility list into an older offseason save', () => {
+    const seeds = playerSeeds();
+    const opening = createNewGameFromStoveLeague(
+      league,
+      league.teams[0].id,
+      'official-fa-migration',
+      'official-fa-old-save',
+      '0.16.0',
+      seeds,
+      rules,
+    );
+    const oldSave = {
+      ...opening,
+      freeAgentEligibility: undefined,
+      offseason: opening.offseason
+        ? { ...opening.offseason, freeAgentEligibility: undefined }
+        : undefined,
+    } as unknown as typeof opening;
+    const hydrated = ensureRegisteredPlayers(oldSave, seeds, rules, faReference);
+
+    expect(hydrated.offseason?.freeAgentEligibility).toHaveLength(21);
+    expect(hydrated.freeAgentEligibility).toHaveLength(21);
   });
 });
 
